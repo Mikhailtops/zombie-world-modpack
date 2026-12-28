@@ -41,7 +41,9 @@ cache/**
 packwiz-installer-bootstrap.jar
 packwiz-installer.jar
 setup-server.bat
+setup-server.txt
 setup-client.bat
+setup-client.txt
 SERVER_SETUP.md
 start-server.bat
 

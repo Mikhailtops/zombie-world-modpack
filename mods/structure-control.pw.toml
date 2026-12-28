@@ -3,11 +3,11 @@ filename = "structurecontrol-1.20.1-1.8.5.jar"
 side = "both"
 
 [download]
+url = "https://cdn.modrinth.com/data/hBWEcrIL/versions/i8ZHIgHa/structurecontrol-1.20.1-1.8.5.jar"
 hash-format = "sha1"
 hash = "86be0be5322c36a6a73880fef0e555d23a177cd1"
-mode = "metadata:curseforge"
 
 [update]
-[update.curseforge]
-file-id = 7384432
-project-id = 1236071
+[update.modrinth]
+mod-id = "hBWEcrIL"
+version = "i8ZHIgHa"

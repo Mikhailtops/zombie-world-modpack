@@ -32,7 +32,7 @@ Write-Host "================================================================" -F
 Write-Host ""
 
 # ------------------------------------------------------------------
-# Helper: проверить, что java.exe — это Java 17
+# Helpers
 # ------------------------------------------------------------------
 function Test-Java17([string]$javaExe) {
     if (-not $javaExe -or -not (Test-Path -LiteralPath $javaExe)) { return $false }
@@ -50,6 +50,67 @@ function Test-Java17([string]$javaExe) {
         return ($out -match 'version\s+"17(\.|")')
     } catch {
         return $false
+    }
+}
+
+function Find-LauncherInfo([string]$name) {
+    $dataDirs = New-Object System.Collections.Generic.List[string]
+    $exePaths = New-Object System.Collections.Generic.List[string]
+    $appDirs  = New-Object System.Collections.Generic.List[string]
+
+    foreach ($p in @(
+        (Join-Path $env:APPDATA $name),
+        (Join-Path $env:LOCALAPPDATA $name)
+    )) {
+        if ($p -and (Test-Path -LiteralPath $p)) {
+            if (-not $dataDirs.Contains($p)) { $dataDirs.Add($p) }
+        }
+    }
+
+    $exeBases = @(
+        (Join-Path $env:LOCALAPPDATA "Programs"),
+        $env:LOCALAPPDATA,
+        $env:ProgramFiles,
+        ${env:ProgramFiles(x86)}
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+
+    $exeName = "$name.exe"
+    foreach ($base in $exeBases) {
+        $folder = Join-Path $base $name
+        $exeInFolder = Join-Path $folder $exeName
+        if (Test-Path -LiteralPath $exeInFolder) {
+            if (-not $exePaths.Contains($exeInFolder)) { $exePaths.Add($exeInFolder) }
+            if (-not $appDirs.Contains($folder))       { $appDirs.Add($folder) }
+        }
+        $exeDirect = Join-Path $base $exeName
+        if (Test-Path -LiteralPath $exeDirect) {
+            if (-not $exePaths.Contains($exeDirect)) { $exePaths.Add($exeDirect) }
+        }
+    }
+
+    # Check if there is an uninstall entry or portable instances folder
+    $dataWithInstances = $null
+    foreach ($dd in $dataDirs) {
+        if (Test-Path -LiteralPath (Join-Path $dd "instances")) {
+            $dataWithInstances = $dd
+            break
+        }
+    }
+    if (-not $dataWithInstances -and $exePaths.Count -gt 0) {
+        $exeParent = Split-Path -Parent $exePaths[0]
+        if (Test-Path -LiteralPath (Join-Path $exeParent "instances")) {
+            $dataWithInstances = $exeParent
+        }
+    }
+
+    return [PSCustomObject]@{
+        Name              = $name
+        HasExe            = ($exePaths.Count -gt 0)
+        ExePaths          = $exePaths
+        AppDirs           = $appDirs
+        DataDirs          = $dataDirs
+        DataWithInstances = $dataWithInstances
+        ExistsAtAll       = ($exePaths.Count -gt 0 -or $dataDirs.Count -gt 0)
     }
 }
 
@@ -110,137 +171,133 @@ if ($foundJava) {
 }
 
 # ------------------------------------------------------------------
-# 2. Проверка лаунчера (Prism-семейство)
+# 2. Лаунчер: приоритет FreesmLauncher + очистка хвостов других на 'y'
 # ------------------------------------------------------------------
 Write-Host ""
-Write-Host "[2/5] Проверка лаунчера (Prism-семейство)..." -ForegroundColor Yellow
+Write-Host "[2/5] Проверка лаунчера (приоритет: FreesmLauncher)..." -ForegroundColor Yellow
 
-$launchers = @(
-    @{ Name = "ElyPrismLauncher"; DataDirs = @("ElyPrismLauncher"); Exes = @("ElyPrismLauncher.exe") },
-    @{ Name = "PineconeMC";       DataDirs = @("PineconeMC");       Exes = @("PineconeMC.exe") },
-    @{ Name = "FreesmLauncher";   DataDirs = @("FreesmLauncher");   Exes = @("FreesmLauncher.exe") },
-    @{ Name = "PrismLauncher";    DataDirs = @("PrismLauncher");    Exes = @("PrismLauncher.exe") }
-)
+$freesmInfo = Find-LauncherInfo "FreesmLauncher"
+$otherNames = @("ElyPrismLauncher", "PrismLauncher", "PineconeMC")
+$othersFound = @($otherNames | ForEach-Object { Find-LauncherInfo $_ } | Where-Object { $_.ExistsAtAll })
+
+if ($othersFound.Count -gt 0) {
+    Write-Host "[!] Найдены другие лаунчеры / их хвосты после удаления:" -ForegroundColor Yellow
+    foreach ($o in $othersFound) {
+        $kind = if ($o.HasExe) { "УСТАНОВЛЕН" } else { "ХВОСТЫ (exe не найден)" }
+        Write-Host "    - $($o.Name) [$kind]" -ForegroundColor Yellow
+        foreach ($d in $o.AppDirs)  { Write-Host "        папка программы: $d" -ForegroundColor Gray }
+        foreach ($d in $o.DataDirs) { Write-Host "        папка данных:    $d" -ForegroundColor Gray }
+    }
+    Write-Host ""
+    $cleanAns = Read-Host "Удалить все найденные хвосты и эти лаунчеры (кроме FreesmLauncher)? [y/N]"
+    if ($cleanAns -match '^(y|yes|д|да)$') {
+        $winget = Get-Command "winget" -ErrorAction SilentlyContinue
+        foreach ($o in $othersFound) {
+            # 1) Штатный uninstaller, если есть
+            foreach ($appDir in $o.AppDirs) {
+                $unins = Get-ChildItem -LiteralPath $appDir -Filter "*unins*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($unins) {
+                    Write-Host "    Запускаю деинсталлятор $($unins.Name) для $($o.Name)..." -ForegroundColor Gray
+                    try {
+                        Start-Process -FilePath $unins.FullName -ArgumentList "/VERYSILENT","/NORESTART" -Wait
+                    } catch {
+                        Write-Host "    [!] Ошибка деинсталлятора: $($_.Exception.Message)" -ForegroundColor Yellow
+                    }
+                }
+            }
+            # 2) Остановить процессы, если запущены
+            Get-Process -Name $o.Name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            # 3) Удалить оставшиеся папки программ и данных
+            foreach ($p in @($o.AppDirs) + @($o.DataDirs)) {
+                if (Test-Path -LiteralPath $p) {
+                    try {
+                        Remove-Item -LiteralPath $p -Recurse -Force
+                        Write-Host "    [УДАЛЕНО] $p" -ForegroundColor Green
+                    } catch {
+                        Write-Host "    [!] Не удалось удалить $p : $($_.Exception.Message)" -ForegroundColor Red
+                    }
+                }
+            }
+            $summary.Add("[УДАЛЕНО] $($o.Name) (лаунчер / хвосты)")
+        }
+        $othersFound = @()
+    } else {
+        Write-Host "[ПРОПУЩЕНО] Другие лаунчеры/хвосты не тронуты." -ForegroundColor DarkGray
+    }
+}
 
 $foundLauncherName = $null
 $foundLauncherData = $null
-$foundLauncherExe  = $null
 
-foreach ($l in $launchers) {
-    $dataHit = $null
-    $exeHit  = $null
-
-    foreach ($dd in $l.DataDirs) {
-        $pAppData = Join-Path $env:APPDATA $dd
-        if (Test-Path -LiteralPath (Join-Path $pAppData "instances")) {
-            $dataHit = $pAppData
-            break
-        }
-        $pLocal = Join-Path $env:LOCALAPPDATA $dd
-        if (Test-Path -LiteralPath (Join-Path $pLocal "instances")) {
-            $dataHit = $pLocal
-            break
-        }
-    }
-
-    $exeSearchBases = @(
-        (Join-Path $env:LOCALAPPDATA "Programs"),
-        $env:LOCALAPPDATA,
-        $env:ProgramFiles
-    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
-
-    foreach ($base in $exeSearchBases) {
-        foreach ($exeName in $l.Exes) {
-            $direct = Join-Path (Join-Path $base $l.Name) $exeName
-            if (Test-Path -LiteralPath $direct) {
-                $exeHit = $direct
-                break
-            }
-            $direct2 = Join-Path $base $exeName
-            if (Test-Path -LiteralPath $direct2) {
-                $exeHit = $direct2
-                break
-            }
-        }
-        if ($exeHit) { break }
-    }
-
-    # Portable check: exe рядом с instances
-    if ($exeHit -and -not $dataHit) {
-        $portableInst = Join-Path (Split-Path -Parent $exeHit) "instances"
-        if (Test-Path -LiteralPath $portableInst) {
-            $dataHit = Split-Path -Parent $exeHit
-        }
-    }
-
-    if ($dataHit -or $exeHit) {
-        $foundLauncherName = $l.Name
-        $foundLauncherData = $dataHit
-        $foundLauncherExe  = $exeHit
-        break
-    }
-}
-
-if ($foundLauncherName) {
-    Write-Host "[OK] Лаунчер найден: $foundLauncherName" -ForegroundColor Green
-    if ($foundLauncherData) {
-        Write-Host "     Папка данных: $foundLauncherData" -ForegroundColor Gray
-    }
-    $summary.Add("[OK] Лаунчер найден: $foundLauncherName")
-} else {
-    Write-Host "[!] Ни один из лаунчеров (ElyPrismLauncher / PineconeMC / FreesmLauncher / PrismLauncher) не найден." -ForegroundColor Yellow
-    $ans = Read-Host "Установить Freesm Launcher автоматически? (Y/n)"
-    if ($ans -match '^(n|no|н|нет)$') {
-        Write-Host "[ПРОПУЩЕНО] Установи лаунчер вручную: $FREESM_RELEASES" -ForegroundColor Yellow
-        $summary.Add("[ПРОПУЩЕНО] Лаунчер не установлен (отменено пользователем)")
-        exit 0
-    }
-
-    $installed = $false
-    $winget = Get-Command "winget" -ErrorAction SilentlyContinue
-    if ($winget) {
-        Write-Host "     Пробую установить FreesmTeam.FreesmLauncher через winget..." -ForegroundColor Gray
-        & winget install --id FreesmTeam.FreesmLauncher -e --silent --accept-package-agreements --accept-source-agreements
-        if ($LASTEXITCODE -eq 0) {
-            $installed = $true
-        }
-    }
-
-    if (-not $installed) {
-        Write-Host "     Пробую скачать последний Windows-установщик Freesm Launcher с GitHub..." -ForegroundColor Gray
-        try {
-            $apiHeaders = @{ "User-Agent" = "ZombieWorldSetup/1.0" }
-            $release = Invoke-RestMethod -Uri "https://api.github.com/repos/FreesmTeam/FreesmLauncher/releases/latest" -Headers $apiHeaders
-            $asset = $release.assets | Where-Object { $_.name -match "Windows.*Setup.*\.exe$" } | Select-Object -First 1
-            if ($asset) {
-                $setupPath = Join-Path $env:TEMP $asset.name
-                Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $setupPath
-                Write-Host "     Запускаю установщик $($asset.name)..." -ForegroundColor Gray
-                Start-Process -FilePath $setupPath -Wait
-                $installed = $true
-            }
-        } catch {
-            Write-Host "     [!] Не удалось скачать установщик автоматически: $($_.Exception.Message)" -ForegroundColor Yellow
-        }
-    }
-
-    if (-not $installed) {
-        Write-Host "[!] Открываю страницу релизов Freesm Launcher в браузере..." -ForegroundColor Yellow
-        Start-Process $FREESM_RELEASES | Out-Null
-        Write-Host "    Скачай и установи FreesmLauncher-Windows-MSVC-Setup-*.exe, 1 раз открой и закрой лаунчер," -ForegroundColor White
-        Write-Host "    затем запусти setup-client.bat ещё раз." -ForegroundColor White
-        $summary.Add("[ТРЕБУЕТСЯ ДЕЙСТВИЕ] Установи Freesm Launcher вручную и перезапусти скрипт")
-        exit 0
-    }
-
+# Приоритет №1: реально установленный FreesmLauncher (есть exe)
+if ($freesmInfo.HasExe) {
     $foundLauncherName = "FreesmLauncher"
-    $foundLauncherData = Join-Path $env:APPDATA "FreesmLauncher"
-    $summary.Add("[УСТАНОВЛЕНО] Freesm Launcher")
-    Write-Host "[УСТАНОВЛЕНО] Freesm Launcher установлен." -ForegroundColor Green
-}
+    $foundLauncherData = if ($freesmInfo.DataWithInstances) { $freesmInfo.DataWithInstances } else { Join-Path $env:APPDATA "FreesmLauncher" }
+    Write-Host "[OK] Основной лаунчер найден: FreesmLauncher" -ForegroundColor Green
+    $summary.Add("[OK] Лаунчер найден: FreesmLauncher")
+} else {
+    # Проверяем, не остался ли какой-нибудь реально установленный (С EXE!) альтернативный лаунчер
+    $workingOther = $othersFound | Where-Object { $_.HasExe } | Select-Object -First 1
 
-if (-not $foundLauncherData) {
-    $foundLauncherData = Join-Path $env:APPDATA $foundLauncherName
+    Write-Host "[!] Основной лаунчер FreesmLauncher не установлен." -ForegroundColor Yellow
+    $promptText = if ($workingOther) {
+        "Установить основной FreesmLauncher? (Y — поставить FreesmLauncher, n — использовать $($workingOther.Name))"
+    } else {
+        "Установить основной FreesmLauncher автоматически? (Y/n)"
+    }
+    $ans = Read-Host $promptText
+    if ($ans -match '^(n|no|н|нет)$') {
+        if ($workingOther) {
+            $foundLauncherName = $workingOther.Name
+            $foundLauncherData = if ($workingOther.DataWithInstances) { $workingOther.DataWithInstances } else { Join-Path $env:APPDATA $workingOther.Name }
+            Write-Host "[OK] Используется существующий лаунчер: $foundLauncherName" -ForegroundColor Green
+            $summary.Add("[OK] Используется лаунчер: $foundLauncherName")
+        } else {
+            Write-Host "[ПРОПУЩЕНО] Установи FreesmLauncher вручную: $FREESM_RELEASES" -ForegroundColor Yellow
+            $summary.Add("[ПРОПУЩЕНО] FreesmLauncher не установлен (отменено пользователем)")
+            exit 0
+        }
+    } else {
+        $installed = $false
+        $winget = Get-Command "winget" -ErrorAction SilentlyContinue
+        if ($winget) {
+            Write-Host "    Пробую установить FreesmTeam.FreesmLauncher через winget..." -ForegroundColor Gray
+            & winget install --id FreesmTeam.FreesmLauncher -e --silent --accept-package-agreements --accept-source-agreements
+            if ($LASTEXITCODE -eq 0) { $installed = $true }
+        }
+
+        if (-not $installed) {
+            Write-Host "    Пробую скачать последний Windows-установщик Freesm Launcher с GitHub..." -ForegroundColor Gray
+            try {
+                $apiHeaders = @{ "User-Agent" = "ZombieWorldSetup/1.0" }
+                $release = Invoke-RestMethod -Uri "https://api.github.com/repos/FreesmTeam/FreesmLauncher/releases/latest" -Headers $apiHeaders
+                $asset = $release.assets | Where-Object { $_.name -match "Windows.*Setup.*\.exe$" } | Select-Object -First 1
+                if ($asset) {
+                    $setupPath = Join-Path $env:TEMP $asset.name
+                    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $setupPath
+                    Write-Host "    Запускаю установщик $($asset.name)..." -ForegroundColor Gray
+                    Start-Process -FilePath $setupPath -Wait
+                    $installed = $true
+                }
+            } catch {
+                Write-Host "    [!] Не удалось скачать установщик автоматически: $($_.Exception.Message)" -ForegroundColor Yellow
+            }
+        }
+
+        if (-not $installed) {
+            Write-Host "[!] Открываю страницу релизов Freesm Launcher в браузере..." -ForegroundColor Yellow
+            Start-Process $FREESM_RELEASES | Out-Null
+            Write-Host "    Скачай и установи FreesmLauncher-Windows-MSVC-Setup-*.exe, 1 раз открой и закрой лаунчер," -ForegroundColor White
+            Write-Host "    затем запусти setup-client.bat ещё раз." -ForegroundColor White
+            $summary.Add("[ТРЕБУЕТСЯ ДЕЙСТВИЕ] Установи Freesm Launcher вручную и перезапусти скрипт")
+            exit 0
+        }
+
+        $foundLauncherName = "FreesmLauncher"
+        $foundLauncherData = Join-Path $env:APPDATA "FreesmLauncher"
+        $summary.Add("[УСТАНОВЛЕНО] Freesm Launcher")
+        Write-Host "[УСТАНОВЛЕНО] Freesm Launcher установлен." -ForegroundColor Green
+    }
 }
 
 $instancesRoot = Join-Path $foundLauncherData "instances"
@@ -364,7 +421,7 @@ if (Test-Path -LiteralPath $bootstrapPath) {
     Write-Host "[OK] packwiz-installer-bootstrap.jar уже на месте." -ForegroundColor Green
     $summary.Add("[OK] packwiz-installer-bootstrap.jar уже на месте")
 } else {
-    Write-Host "     Скачиваю packwiz-installer-bootstrap.jar (v0.0.3)..." -ForegroundColor Gray
+    Write-Host "    Скачиваю packwiz-installer-bootstrap.jar (v0.0.3)..." -ForegroundColor Gray
     try {
         Invoke-WebRequest -Uri $BOOTSTRAP_URL -OutFile $bootstrapPath
         Write-Host "[УСТАНОВЛЕНО] packwiz-installer-bootstrap.jar сохранён в: $bootstrapPath" -ForegroundColor Green

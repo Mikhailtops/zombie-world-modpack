@@ -3,11 +3,11 @@ filename = "ecologic_fixes-0.0.1.jar"
 side = "both"
 
 [download]
+url = "https://cdn.modrinth.com/data/4V7oKHlL/versions/HtQOXQ6W/ecologic_fixes-0.0.1.jar"
 hash-format = "sha1"
 hash = "2763ce49f2a14681d87e0c953ba3655c2766dd5f"
-mode = "metadata:curseforge"
 
 [update]
-[update.curseforge]
-file-id = 6849055
-project-id = 1321036
+[update.modrinth]
+mod-id = "4V7oKHlL"
+version = "HtQOXQ6W"

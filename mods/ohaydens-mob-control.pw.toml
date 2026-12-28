@@ -3,11 +3,11 @@ filename = "mobcontrol-1.20.1-1.5.15.jar"
 side = "both"
 
 [download]
+url = "https://cdn.modrinth.com/data/4gTwBSot/versions/87IMfmSl/mobcontrol-1.20.1-1.5.15.jar"
 hash-format = "sha1"
 hash = "d1a265b0ce602a73173d147d29fce61d52010162"
-mode = "metadata:curseforge"
 
 [update]
-[update.curseforge]
-file-id = 7266115
-project-id = 1261370
+[update.modrinth]
+mod-id = "4gTwBSot"
+version = "87IMfmSl"

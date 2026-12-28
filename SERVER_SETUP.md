@@ -16,6 +16,8 @@
 5. В дальнейшем всегда запускай сервер через **`start-server.bat`**.
 
 > При желании дополнительно выставь `max-players=3`, `white-list=true`, `difficulty=normal`, `allow-flight=true` (удобно для `Immersive Aircraft`). Файлы состояния мира (`world/`, `server.properties`, `whitelist.json`, `ops.json`, `logs/`, `*.bak`) **не перезаписываются** `packwiz`.
+>
+> Если мессенджер/браузер блокирует `.bat`, используй текстовые копии **`setup-client.txt`** / **`setup-server.txt`** — просто скачай и переименуй `.txt` → `.bat` перед запуском.
 
 ---
 

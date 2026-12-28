@@ -3,11 +3,11 @@ filename = "Cubic Leaves 1.6 (compat).zip"
 side = "client"
 
 [download]
+url = "https://cdn.modrinth.com/data/6nx7bid1/versions/SjyJgIbZ/Cubic%20Leaves%201.6%20%28compat%29.zip"
 hash-format = "sha1"
 hash = "2a9811cdad527abdd4076a8b1ef8041eac7c7951"
-mode = "metadata:curseforge"
 
 [update]
-[update.curseforge]
-file-id = 6465164
-project-id = 1252004
+[update.modrinth]
+mod-id = "6nx7bid1"
+version = "SjyJgIbZ"

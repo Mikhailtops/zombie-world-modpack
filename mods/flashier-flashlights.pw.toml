@@ -3,11 +3,11 @@ filename = "Flashier Flashlights 1.2.0.jar"
 side = "both"
 
 [download]
+url = "https://cdn.modrinth.com/data/2SOPUyLT/versions/idDIE0HV/Flashier%20Flashlights%201.2.0.jar"
 hash-format = "sha1"
 hash = "d85e7e8f89e674eb029a1ba2f113a99a8430530b"
-mode = "metadata:curseforge"
 
 [update]
-[update.curseforge]
-file-id = 8453760
-project-id = 1604184
+[update.modrinth]
+mod-id = "2SOPUyLT"
+version = "idDIE0HV"
