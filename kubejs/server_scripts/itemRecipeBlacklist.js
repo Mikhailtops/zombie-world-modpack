@@ -7,123 +7,28 @@
 // Ignore the above if you are not Pond or OnMod. If you must edit this file, please report changes to both of us in a thread.
 
 global.bannedItems = [
-  "the_deep_void:void_cloak_chestplate",
-  "the_deep_void:void_core",
-  "the_deep_void:rotten_dart",
-  "the_deep_void:stalker_treat",
-  "the_deep_void:void_dagger",
-  "the_deep_void:void_pendant",
-  "the_deep_void:licker_hook",
-  "the_deep_void:grim_scythe",
-  "the_deep_void:voidrium_boots",
-  "the_deep_void:voidrium_leggings",
-  "the_deep_void:voidrium_chestplate",
-  "the_deep_void:voidrium_helmet",
-  "the_deep_void:forbidden_tome",
 
 // ADDITIONS
 
 
 // removing flesh items
-  "the_deep_void:flesh_bricks", 
-  "the_deep_void:flesh_brick_stairs", 
-  "the_deep_void:flesh_brick_slab", 
-  "the_deep_void:teeth_trap", 
-  "the_deep_void:pustulent_flesh_bricks", 
-  "the_deep_void:pustulent_flesh_brick_stairs", 
-  "the_deep_void:pustulent_flesh_brick_slab",
-  "the_deep_void:flesh_brick_wall",  
-  "the_deep__void:flesh_block",
-  "the_deep__void:pustulent_flesh_block",
-  "the_deep__void:pus_flower",
-  "the_deep_void:pus_sack",
-  "the_deep__void:pus_ball",
 
 
 // removing random things that I don't know how to categorize
 
-  "the_deep_void:corpse",
-  "the_deep_void:wall_corpse",
-  "the_deep_void:stalker_scythe_claw",
-  "the_deep_void:mourner_hide",
-  "the_deep_void:forgotten_token",
-  "the_deep_void:onyx_needle",
-  "the_deep_void:licker_spawn_egg",
-  "the_deep_void:bloody_tongue",
-  "the_deep_void:rotten_tongue_hook",
-  "the_deep_void:void_matter", //?
-  "the_deep_void:eye_lens",
-  "the_deep_void:eye_shield",
-  "the_deep_void:devourer_tendril",
-  "the_deep_void:devourer_shield",
-  "the_deep_void:devourer_hook",
-  "the_deep_void:lavendite_devourer_hook",
-  "the_deep_void:rotten_bone",
 
 // removing spawn eggs
 
-  "the_deep_void:mourner_spawn_egg",
-  "the_deep_void:fool_eater_spawn_egg",
-  "the_deep_void:damned_spawn_egg",
-  "the_deep_void:stalker_spawn_egg",
-  "the_deep_void:nightmare_spawn_egg",
-  "the_deep_void:rotten_corpse_spawn_egg",
-  "the_deep_void:hallucination_spawn_egg",
-  "the_deep_void:abductor_spawn_egg",
-  "the_deep_void:lurker_spawn_egg",
-  "the_deep_void:gravekeeper_spawn_egg",
-  "the_deep_void:roamer_spawn_egg",
-  "the_deep_void:spore_spewer_spawn_egg",
-  "the_deep_void:flesh_cube_spawn_egg",
-  "the_deep_void:devourer_spawn_egg",
-  "the_deep_void:wanderer_spawn_egg",
  
 // removing pure lavendite gear
-  "the_deep_void:lavendite_shield",
-  "the_deep_void:lavendite_boots", // may be erroneous
-  "the_deep_void:lavendite_leggings",
-  "the_deep_void:lavendite_chestplate",
-  "the_deep_void:lavendite_helmet",
-  "the_deep_void:lavendite_sword",
 
 // removing lavendite enhanced gear
-  "the_deep_void:lavendite_wooden_sword",
-  "the_deep_void:lavendite_stone_sword",
-  "the_deep_void:lavendite_bone_sword",
-  "the_deep_void:lavendite_onyx_sword",
-  "the_deep_void:lavendite_golden_sword",
-  "the_deep_void:lavendite_iron_sword",
-  "the_deep_void:lavendite_diamond_sword",
-  "the_deep_void:lavendite_netherite_sword",
 
 // removing bone gear
-  "the_deep_void:bone_sword",
-  "the_deep_void:bone_pickaxe",
-  "the_deep_void:bone_axe",
-  "the_deep_void:bone_shovel",
-  "the_deep_void:bone_hoe",
 
 // removing rotten bone gear
-  "the_deep_void:rotten_bone_armor_helmet",
-  "the_deep_void:rotten_bone_armor_chestplate",
-  "the_deep_void:rotten_bone_armor_leggings",
-  "the_deep_void:rotten_bone_armor_boots",
-  "the_deep_void:rotten_wooden_sword",
-  "the_deep_void:rotten_stone_sword",
-  "the_deep_void:rotten_bone_sword",
-  "the_deep_void:rotten_onyx_sword",
-  "the_deep_void:rotten_golden_sword",
-  "the_deep_void:rotten_iron_sword",
-  "the_deep_void:rotten_diamond_sword",
-  "the_deep_void:rotten_netherite_sword",
-  "the_deep_void:rotten_sickle", 
 
   // removing grim gear and gem
-  "the_deep__void:grim_gem",
-  "the_deep_void:grim_rotten_bone_armor_helmet",
-  "the_deep_void:grim_rotten_bone_armor_chestplate",
-  "the_deep_void:grim_rotten_bone_armor_leggings",
-  "the_deep_void:grim_rotten_bone_armor_boots",
 
   //removing alexs mobs stuff
   "alexsmobs:transmutation_table",
@@ -156,7 +61,6 @@ global.recipeBlacklist = [
   "immersive_weathering:iron_ingot_from_rusted_block_blasting",
   "immersive_weathering:iron_ingot_from_weathered_block",
   "immersive_weathering:iron_ingot_from_weathered_block_blasting",
-  "the_deep_void:refined_bismuth",
   "minecraft:gunpowder",
   "marbledsfirstaid:curative_pills",
   "create:splashing/gravel", //recipe for infinite iron
@@ -181,7 +85,6 @@ ServerEvents.recipes(event => {
 
   // Removes gunpowder recipes from tacz and the deep void
   event.remove({id: 'tacz:gunpowder'});
-  event.remove({id: 'the_deep_void:gunpowder'});
 
   //Script written by MC7 / AdversePond
  event.shaped(

@@ -9,14 +9,6 @@
 	id: "6F4003AFAB4D1D8D"
 	images: [
 		{
-			height: 0.0d
-			image: "the_deep_void:textures/entities/pure_white.png"
-			rotation: 0.0d
-			width: 10.25d
-			x: 0.0d
-			y: -4.5d
-		}
-		{
 			height: 3.5d
 			image: "cw:textures/quests/cwtitle.png"
 			rotation: 0.0d

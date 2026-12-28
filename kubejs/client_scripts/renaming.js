@@ -34,12 +34,6 @@ ClientEvents.lang("en_us", event => {
 
     event.renameItem('minecraft:nether_star', 'Energy Core')
 
-    event.renameItem('the_deep_void:voidlight', 'Depths Light')
-    event.renameItem('the_deep_void:void_roots', 'Deep Cave Roots')
-    event.renameItem('the_deep_void:void_rose', 'Deep Cave Rose')
-    event.renameItem('the_deep_void:void_fern', 'Deep Cave Fern')
 
-    event.renameItem('the_deeper_void:void_berry', 'Suspicious Berry')
-    event.renameItem('the_deeper_void:void_crystal', 'Depths Crystal')
 })
 

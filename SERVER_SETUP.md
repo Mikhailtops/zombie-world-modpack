@@ -1,0 +1,40 @@
+# Zombie World — настройка сервера и клиентов
+
+## 1. Как поднять сервер (Windows, ПК 32 ГБ ОЗУ)
+
+1. Убедись, что установлена **Java 17 (64-bit)**:  
+   https://adoptium.net/temurin/releases/?version=17
+2. Создай отдельную пустую папку под сервер (например, `C:\mc-server\zombie-world`).
+3. Скопируй туда файл **`setup-server.bat`** из этого репозитория и запусти его.
+   - Скрипт сам проверит Java 17, скачает `packwiz-installer-bootstrap.jar`, установит серверный Forge `1.20.1-47.4.0`, подтянет все серверные/общие моды и конфиги с GitHub, создаст `user_jvm_args.txt` (`-Xms8G -Xmx10G`, G1GC) и `start-server.bat`.
+4. Первый раз запусти `start-server.bat` — появится `eula.txt`. Открой его и замени `eula=false` на `eula=true`.
+5. После этого всегда запускай сервер через **`start-server.bat`**: перед каждым стартом он автоматически обновляет сборку с GitHub (`-s server`).
+
+> При необходимости правь `server.properties` (порт, `max-players=3`, `white-list=true`, `difficulty=normal`, `allow-flight=true` для `Immersive Aircraft`). Файлы состояния мира (`world/`, `server.properties`, `whitelist.json`, `ops.json`, `logs/`) **не перезаписываются** `packwiz`.
+
+---
+
+## 2. ВАЖНО про Lost Cities
+
+> **НЕ включай Lost Cities вручную при создании мира!**
+
+В базе Cursed Walking v3.3 генерация Lost Cities уже прописана в `config/lostcities/common.toml` (`dimensionsWithProfiles`). Повторное включение вручную сломает генерацию мира.
+
+*(На Этапе 1, когда перейдём на гибрид с основной скачанной картой, измерение Lost Cities будет вынесено отдельно от `minecraft:overworld`.)*
+
+---
+
+## 3. Подключение игроков через ElyPrismLauncher
+
+1. Создай новый инстанс: **Minecraft `1.20.1` + Forge `47.4.0`**.
+2. В настройках инстанса → **Java**:
+   - На **8 ГБ ОЗУ** клиенте (ноутбук): максимум **4.5–5 ГБ** (`4608`–`5120 МБ`).
+   - Дальность прорисовки в игре: `6–8` чанков.
+3. Положи `packwiz-installer-bootstrap.jar` в папку `.minecraft` инстанса (взять с [GitHub Releases](https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest)).
+4. В настройках инстанса → **Custom commands** → **Pre-launch command** вставь:
+
+```text
+"$INST_JAVA" -jar packwiz-installer-bootstrap.jar https://raw.githubusercontent.com/Mikhailtops/zombie-world-modpack/main/pack.toml
+```
+
+*(Опциональная тяжёлая графика — `Distant Horizons`, `Oculus`, `Iris & Oculus Search`, `Euphoria Patches`, `Colorwheel`, `Colorwheel Patcher`, `Complementary Shaders` — помечена как `optional = true, default = false`: по умолчанию она **не ставится** на слабые ПК, при желании её можно включить в окне установщика `packwiz`.)*

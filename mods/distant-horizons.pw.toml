@@ -1,6 +1,11 @@
 name = "Distant Horizons: A Level of Detail mod"
 filename = "DistantHorizons-3.2.0-b-1.20.1-fabric-forge.jar"
-side = "both"
+side = "client"
+
+[option]
+optional = true
+default = false
+description = "Optional LOD rendering (disabled by default for 8 GB RAM clients)."
 
 [download]
 hash-format = "sha1"

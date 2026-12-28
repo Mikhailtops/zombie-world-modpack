@@ -1,6 +1,11 @@
 name = "Euphoria Patches"
 filename = "EuphoriaPatcher-1.9.2-r5.8.1-forge.jar"
-side = "both"
+side = "client"
+
+[option]
+optional = true
+default = false
+description = "Optional Euphoria Patches addon for Complementary Shaders."
 
 [download]
 hash-format = "sha1"

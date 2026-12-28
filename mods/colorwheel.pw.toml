@@ -1,6 +1,11 @@
 name = "Colorwheel"
 filename = "colorwheel-forge-1.2.2+mc1.20.1.jar"
-side = "both"
+side = "client"
+
+[option]
+optional = true
+default = false
+description = "Optional Flywheel compatibility for Oculus shaders."
 
 [download]
 hash-format = "sha1"

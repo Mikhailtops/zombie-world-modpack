@@ -1,6 +1,6 @@
 name = "Better Zombie Horse"
 filename = "CW_Zombie_Horse.zip"
-side = "both"
+side = "client"
 
 [download]
 hash-format = "sha1"

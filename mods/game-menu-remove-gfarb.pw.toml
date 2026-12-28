@@ -1,6 +1,6 @@
 name = "Game Menu Remove GFARB"
 filename = "gamemenuremovegfarb-forge-mc1.19.4-2.1.2.jar"
-side = "both"
+side = "client"
 
 [download]
 hash-format = "sha1"

@@ -1,6 +1,11 @@
 name = "Iris & Oculus Search"
 filename = "IrisSearch-1.2.0-forge.jar"
-side = "both"
+side = "client"
+
+[option]
+optional = true
+default = false
+description = "Optional shader search helper for Oculus."
 
 [download]
 hash-format = "sha1"

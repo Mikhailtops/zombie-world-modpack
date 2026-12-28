@@ -1,6 +1,6 @@
 name = "Cubic Leaves"
 filename = "Cubic Leaves 1.6 (compat).zip"
-side = "both"
+side = "client"
 
 [download]
 hash-format = "sha1"

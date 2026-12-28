@@ -1,6 +1,11 @@
 name = "Oculus"
 filename = "oculus-mc1.20.1-1.8.0.jar"
-side = "both"
+side = "client"
+
+[option]
+optional = true
+default = false
+description = "Optional shader loader (disabled by default for 8 GB RAM clients)."
 
 [download]
 hash-format = "sha1"

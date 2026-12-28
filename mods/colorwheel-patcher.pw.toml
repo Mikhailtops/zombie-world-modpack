@@ -1,6 +1,11 @@
 name = "Colorwheel Patcher"
 filename = "colorwheel_patcher-forge-1.0.4+mc1.20.1.jar"
-side = "both"
+side = "client"
+
+[option]
+optional = true
+default = false
+description = "Optional patcher for Colorwheel + Oculus shaders."
 
 [download]
 hash-format = "sha1"
