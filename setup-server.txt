@@ -56,7 +56,7 @@ Write-Host "Папка сервера: $WORK_DIR" -ForegroundColor Gray
 Write-Host ""
 
 # ------------------------------------------------------------------
-# 1. Проверка Java 17
+# 1. Проверка Java 17 (через ProcessStartInfo, чтобы stderr от java -version не ломал PS 5.1)
 # ------------------------------------------------------------------
 $javaCmd = Get-Command "java" -ErrorAction SilentlyContinue
 if (-not $javaCmd) {
@@ -66,7 +66,20 @@ if (-not $javaCmd) {
     exit 1
 }
 
-$javaVerOut = (& java -version 2>&1) -join " "
+try {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $javaCmd.Source
+    $psi.Arguments = "-version"
+    $psi.RedirectStandardError = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $javaVerOut = $proc.StandardError.ReadToEnd() + "`n" + $proc.StandardOutput.ReadToEnd()
+    $proc.WaitForExit(5000) | Out-Null
+} catch {
+    $javaVerOut = ""
+}
 if ($javaVerOut -match 'version\s+"([^"]+)"') {
     $javaVer = $Matches[1]
 } else {
