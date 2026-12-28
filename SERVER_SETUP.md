@@ -3,14 +3,19 @@
 ## 1. Как поднять сервер (Windows, ПК 32 ГБ ОЗУ)
 
 1. Убедись, что установлена **Java 17 (64-bit)**:  
-   https://adoptium.net/temurin/releases/?version=17
+   https://adoptium.net/temurin/releases/?version=17&os=windows&arch=x64
 2. Создай отдельную пустую папку под сервер (например, `C:\mc-server\zombie-world`).
 3. Скопируй туда файл **`setup-server.bat`** из этого репозитория и запусти его.
-   - Скрипт сам проверит Java 17, скачает `packwiz-installer-bootstrap.jar`, установит серверный Forge `1.20.1-47.4.0`, подтянет все серверные/общие моды и конфиги с GitHub, создаст `user_jvm_args.txt` (`-Xms8G -Xmx10G`, G1GC) и `start-server.bat`.
-4. Первый раз запусти `start-server.bat` — появится `eula.txt`. Открой его и замени `eula=false` на `eula=true`.
-5. После этого всегда запускай сервер через **`start-server.bat`**: перед каждым стартом он автоматически обновляет сборку с GitHub (`-s server`).
+   - Скрипт работает **идемпотентно** (не трогает `world/`, `ops.json`, `whitelist.json`, `banned-*.json`, а перед первой правкой существующих `server.properties` / `eula.txt` / `user_jvm_args.txt` создаёт `.bak`).
+   - Автоматически проверяет Java 17, скачивает `packwiz-installer-bootstrap.jar` (`v0.0.3`), ставит Forge `1.20.1-47.4.0`, синхронизирует серверные моды (`-s server`), выставляет:
+     - `user_jvm_args.txt`: `-Xms8G -Xmx10G` + флаги G1GC
+     - `eula.txt`: `eula=true`
+     - `server.properties`: `online-mode=false`, `server-port=25565`, `enable-command-block=true`, и (если ещё не заданы) `view-distance=8`, `simulation-distance=6`
+     - `start-server.bat`: синхронизация `packwiz -s server` → копирование только **недостающих** файлов из `defaultconfigs/` в `world/serverconfig/` (без перезаписи ручных правок) → запуск `run.bat nogui`.
+4. При первом запуске **`start-server.bat`** обязательно разреши доступ для **Java** в **Брандмауэре Windows** (порт `25565`).
+5. В дальнейшем всегда запускай сервер через **`start-server.bat`**.
 
-> При необходимости правь `server.properties` (порт, `max-players=3`, `white-list=true`, `difficulty=normal`, `allow-flight=true` для `Immersive Aircraft`). Файлы состояния мира (`world/`, `server.properties`, `whitelist.json`, `ops.json`, `logs/`) **не перезаписываются** `packwiz`.
+> При желании дополнительно выставь `max-players=3`, `white-list=true`, `difficulty=normal`, `allow-flight=true` (удобно для `Immersive Aircraft`). Файлы состояния мира (`world/`, `server.properties`, `whitelist.json`, `ops.json`, `logs/`, `*.bak`) **не перезаписываются** `packwiz`.
 
 ---
 
