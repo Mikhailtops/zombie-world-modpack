@@ -298,7 +298,7 @@ ServerEvents.recipes(event => {
     ],
     {
       A: 'createdeco:netherite_nugget',
-      B: 'mcore:titanium_ingot', // Stage 0: replaced removed the_deeper_void:raw_rutile
+      B: 'mcore:titanium_ingot', // balanced for stage 1
       C: 'create:copper_sheet',
       D: 'minecraft:emerald'
     }
@@ -348,7 +348,7 @@ ServerEvents.recipes(event => {
     ],
     {
       A: 'createdeco:netherite_sheet',
-      B: 'mcore:titanium_ingot', // Stage 0: replaced removed the_deeper_void:raw_rutile
+      B: 'mcore:titanium_ingot', // balanced for stage 1
       C: 'create:copper_sheet',
       D: 'minecraft:emerald'
     }

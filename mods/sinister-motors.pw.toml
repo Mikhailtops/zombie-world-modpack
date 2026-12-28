@@ -1,0 +1,13 @@
+name = "Sinister Motors"
+filename = "sinister-motors-1.31.1-forge-1.20.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "6473d6ac4b96c525aab393614f0d1c4e69ac4d26"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10673473
+project-id = 1897222

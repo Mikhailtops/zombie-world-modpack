@@ -3454,11 +3454,11 @@ hash = "d438aea41ca41e93697e059f523686935c0add482f6abe96b532bbf10c6ed80a"
 
 [[files]]
 file = "config/xaerominimap-common.txt"
-hash = "1dcee38470c2939f7265891203775b7631c81822bf2506a451727fcaaf2cc4a2"
+hash = "a9bbdedc031c5fb39c88c7cd6977bbadbcbf69cf70fcac5af139206ee9a38ac6"
 
 [[files]]
 file = "config/xaerominimap.txt"
-hash = "440884a966a062dba515caf558016ada6b62c229b4d2560aa2e6560a02dab783"
+hash = "d1637c04a75f516e26b7a552e43dd74c9d54f388344f58532dcd105bb1dda6ac"
 
 [[files]]
 file = "config/xaerominimap_entities.json"
@@ -3470,11 +3470,11 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "config/xaeroworldmap-common.txt"
-hash = "f02ca95d7246bd4b9c7de895c46108fff42fd5fcf9d56816b7bdba821597b58f"
+hash = "bad5cff08e3541458a6dcfd6c74a144558ca18fbd1da6848975527f606401014"
 
 [[files]]
 file = "config/xaeroworldmap.txt"
-hash = "8f612a03a3e01a57558c8dc9ce064533d42e03645d41be0f17323521ec0cdcd9"
+hash = "777ea7193e1f9bcb9f4d503996e3c5c20e78dcdd6e417cf1a10d67c545c3ab77"
 
 [[files]]
 file = "config/zombieawareness/ClientConfig.toml"
@@ -6273,8 +6273,12 @@ file = "kubejs/config/common.properties"
 hash = "74c894fc10232f4be0812bdc2c9acae9fcb584afd4a9d6b5208f8b4369f5869d"
 
 [[files]]
+file = "kubejs/server_scripts/concussion_death.js"
+hash = "10cc031bbf60b9a191d0d6336bc30fac531c9a24295ca8a3c71ed3199d314957"
+
+[[files]]
 file = "kubejs/server_scripts/cwTweaks.js"
-hash = "d4a081baab912adb4a41f6d5ddf20a6e3db40bf413616ffadd4df3a9c189e064"
+hash = "702f7407ed9760a0bff926c2d6b9eed96bcfd96184aaf7b9e10f27296e20a056"
 
 [[files]]
 file = "kubejs/server_scripts/itemRecipeBlacklist.js"
@@ -6287,6 +6291,10 @@ hash = "aaaa42484ea0533224a2e9bc516083662d098f1a644f65769c909e18047ffb87"
 [[files]]
 file = "kubejs/server_scripts/matt's_stims_server.js"
 hash = "86fe06b327136496d775d98edc9a20ff17ad00acecfc111bb4eb5d2fe958c68d"
+
+[[files]]
+file = "kubejs/startup_scripts/concussion_medical_event.js"
+hash = "f1e14461ccf81462e55f69028a3bf4dbbe8549e7ca24800a41c9f4ac2dea1106"
 
 [[files]]
 file = "kubejs/startup_scripts/cwstartuptweaks.js"
@@ -7237,6 +7245,11 @@ hash = "24a4a16b6e4061937962a911309cfe8b61a71ff34f59740f5e15a57790af0dd2"
 metafile = true
 
 [[files]]
+file = "mods/sinister-motors.pw.toml"
+hash = "9f28b56ba55bf89a506b65d5a9e03a52cbae10b8829b8b6ac61a163b20c25af1"
+metafile = true
+
+[[files]]
 file = "mods/skys-overworld-netherite.pw.toml"
 hash = "ae392406a7e866a9bef04af463b8756cf0920e3ed6eae5098986689da772d8c1"
 metafile = true
@@ -7333,7 +7346,7 @@ metafile = true
 
 [[files]]
 file = "mods/third-person-shooting.pw.toml"
-hash = "989294bd5a949b20e2f0d40af68bd94d35de09661301dd65679ca0f03f5e309e"
+hash = "ab9571a6901dd14fbc424ebc834d2206c2dbbe39bf65e2f234286baa496538a9"
 metafile = true
 
 [[files]]
@@ -7384,6 +7397,11 @@ metafile = true
 [[files]]
 file = "mods/u-team-core.pw.toml"
 hash = "8e30477baba55d418718ec4e603a6f7e928992a278c853d1a7be579f7e380e2c"
+metafile = true
+
+[[files]]
+file = "mods/ultimate-car-mod.pw.toml"
+hash = "9cad7b228a8e966b36398fbc644a420bf1b818f90352e1e8c90bca52dfef2cc0"
 metafile = true
 
 [[files]]
