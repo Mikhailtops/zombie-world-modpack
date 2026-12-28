@@ -1,0 +1,13 @@
+name = "Scaling Mob Difficulty"
+filename = "ScalingMobs-2.4.3.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "e49f7f77099959274db9807a150723e35dc4457f"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7398187
+project-id = 506521

@@ -1,0 +1,47 @@
+# Source modpack archive (kept locally, not tracked in Git)
+/*.zip
+/*.mrpack
+
+# Packwiz / installer runtime artifacts
+packwiz-installer-bootstrap.jar
+packwiz-installer.jar
+.packwiz-cache/
+
+# Minecraft server & world state
+world/
+world_nether/
+world_the_end/
+saves/
+server.properties
+whitelist.json
+ops.json
+banned-ips.json
+banned-players.json
+usercache.json
+usernamecache.json
+eula.txt
+run.bat
+run.sh
+user_jvm_args.txt
+
+# Client / runtime temporary files
+logs/
+crash-reports/
+backups/
+screenshots/
+local/
+cache/
+.cache/
+*.log
+*.tmp
+*.bak
+*.backup0
+hs_err_pid*.log
+replay_*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

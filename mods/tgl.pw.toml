@@ -1,0 +1,13 @@
+name = "ThreatenGL"
+filename = "threatengl-forge-2.0.4-release.10.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "79478bbc21b1258b64d22dacaac6177618c1ed9d"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7179999
+project-id = 1288635

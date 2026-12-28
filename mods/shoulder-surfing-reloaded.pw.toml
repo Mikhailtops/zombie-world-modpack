@@ -1,0 +1,13 @@
+name = "Shoulder Surfing Reloaded"
+filename = "ShoulderSurfing-Forge-1.20.1-4.22.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "9fdd51554eef1f06fe9181f2d6566530c5c63625"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7720579
+project-id = 243190

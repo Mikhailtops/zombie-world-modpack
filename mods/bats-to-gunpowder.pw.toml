@@ -1,0 +1,13 @@
+name = "Bats to Gunpowder"
+filename = "powderedup-0.7.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "e93998905ff09a0b71756395bcb0ee684dfc30fe"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8599564
+project-id = 1317742

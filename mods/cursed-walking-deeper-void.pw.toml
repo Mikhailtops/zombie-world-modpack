@@ -1,0 +1,13 @@
+name = "[CWD] CW - Depths"
+filename = "the_deeper_void-2.0.5-forge-1.20.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "947d22465b4fc5938751bb3f98f7a31ec019212a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8145376
+project-id = 1196357

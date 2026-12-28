@@ -1,0 +1,13 @@
+name = "Extra Zombie Drops"
+filename = "extra_zombie_drops-1.0.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "8ca6422cac3f7067c0f2d8a5062fcd651c84ded6"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6765912
+project-id = 822109

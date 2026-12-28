@@ -1,0 +1,13 @@
+name = "Iris & Oculus Search"
+filename = "IrisSearch-1.2.0-forge.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ea5898e5b4e83661b0bfec66fe5d947f1b12f2e7"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8307310
+project-id = 1583035

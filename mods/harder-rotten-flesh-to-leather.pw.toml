@@ -1,0 +1,13 @@
+name = "Harder Rotten Flesh to Leather "
+filename = "rotten_flesh_to_leather-1.0.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "4b7f0937a748d3fbb41309ac52c170cc4b6309c7"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6762699
+project-id = 1305813

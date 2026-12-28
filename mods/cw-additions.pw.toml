@@ -1,0 +1,13 @@
+name = "CW Additions"
+filename = "feralzombie-0.5-BETA.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "37c70fdcebe4ef13acbf2879afe6682102899c9d"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8070799
+project-id = 1495731

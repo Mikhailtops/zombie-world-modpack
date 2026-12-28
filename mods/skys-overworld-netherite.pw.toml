@@ -1,0 +1,13 @@
+name = "Sky's Overworld Netherite"
+filename = "Sky's Overworld Netherite 2.8 1.20.1 Forge.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "3a714a1105ceacea9490c165883739e760ab78d3"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7457417
+project-id = 625133

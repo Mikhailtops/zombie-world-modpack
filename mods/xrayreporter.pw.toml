@@ -1,0 +1,13 @@
+name = "XrayReporter"
+filename = "xrayreporter-1.1.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ded2399aacef1ad5069d92bc5be3e92b4bd805b5"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7865679
+project-id = 1394450

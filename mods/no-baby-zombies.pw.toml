@@ -1,0 +1,13 @@
+name = "No Baby Zombies"
+filename = "nobz-1.3.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "917e161fa73a25b7da3df967b8225cb7c5817424"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7266607
+project-id = 959336

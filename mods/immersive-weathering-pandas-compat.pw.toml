@@ -1,0 +1,13 @@
+name = "Immersive Weathering Panda's Compat"
+filename = "immersive_weathering_pandas_compat-1.0.0-all.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "e5298e3b41699877aa2cf196bebc3fa6d0683bbb"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7351462
+project-id = 1408485

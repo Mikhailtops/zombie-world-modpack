@@ -1,0 +1,13 @@
+name = "TslatEffectsLib"
+filename = "TslatEffectsLib-forge-1.20.1-1.8.7.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "d5b09eb6d6fde5ddcab5caf19ae37cf44dae71ad"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7004994
+project-id = 700382

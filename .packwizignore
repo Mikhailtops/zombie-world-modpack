@@ -1,0 +1,49 @@
+# Ignore Git metadata & local archives (do NOT ignore nested zips under config/openloader/)
+.git/**
+.git
+.gitignore
+.gitattributes
+.packwizignore
+/*.zip
+/*.mrpack
+
+# Ignore server & world state
+world/**
+world_nether/**
+world_the_end/**
+saves/**
+server.properties
+whitelist.json
+ops.json
+banned-ips.json
+banned-players.json
+usercache.json
+usernamecache.json
+eula.txt
+run.bat
+run.sh
+user_jvm_args.txt
+
+# Ignore logs, crashes, backups, runtime caches
+logs/**
+crash-reports/**
+backups/**
+screenshots/**
+local/**
+cache/**
+.cache/**
+*.log
+*.tmp
+*.bak
+*.backup0
+
+# Ignore installer JARs
+packwiz-installer-bootstrap.jar
+packwiz-installer.jar
+
+# Ignore OS/IDE junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/**
+.idea/**

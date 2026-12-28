@@ -1,0 +1,13 @@
+name = "Ecologic Fixes"
+filename = "ecologic_fixes-0.0.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "2763ce49f2a14681d87e0c953ba3655c2766dd5f"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6849055
+project-id = 1321036

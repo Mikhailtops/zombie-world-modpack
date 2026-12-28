@@ -1,0 +1,13 @@
+name = "[JCWS] Jeff's Cursed Walking Structures"
+filename = "jeffs_cursed_walking_structures-3.3.0-forge-1.20.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "0616cf798c6282ffdb3a067f638813dcb1177d52"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8502762
+project-id = 1140880

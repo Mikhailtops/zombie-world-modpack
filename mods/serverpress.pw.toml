@@ -1,0 +1,13 @@
+name = "ServerPress"
+filename = "serverpress-Forge-1.20.1-0.8.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ee54b1e65f25f63e1379814127a64ffcc9c36b4a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8228358
+project-id = 1570887

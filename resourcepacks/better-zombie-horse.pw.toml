@@ -1,0 +1,13 @@
+name = "Better Zombie Horse"
+filename = "CW_Zombie_Horse.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "5a4f4d4610b6ae5e5423b28f04a1c498df33012c"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6831018
+project-id = 1317745
