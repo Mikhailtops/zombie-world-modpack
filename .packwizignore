@@ -37,10 +37,11 @@ cache/**
 *.bak
 *.backup0
 
-# Ignore installer JARs & server setup docs/scripts (not needed in client .minecraft)
+# Ignore installer JARs & setup docs/scripts (not needed in client .minecraft)
 packwiz-installer-bootstrap.jar
 packwiz-installer.jar
 setup-server.bat
+setup-client.bat
 SERVER_SETUP.md
 start-server.bat
 

@@ -24,13 +24,17 @@
 
 ---
 
-## 3. Подключение игроков через ElyPrismLauncher
+## 3. Подключение игроков через `setup-client.bat` (быстрый способ)
+
+1. Скачай и запусти **`setup-client.bat`** из этого репозитория (скрипт сам проверит Java 17, лаунчер, создаст/обновит инстанс `Zombie World` с автообновлением `packwiz` и напомнит про Tailscale; существующие миры и настройки не трогает).
+2. Перезапусти лаунчер и в настройках инстанса → **Java** выстави ОЗУ (на **8 ГБ ОЗУ** клиенте — **4500–5120 МБ** / 4.5–5 ГБ, прорисовка `6–8` чанков).
+3. Нажми **Играть** — при первом запуске `packwiz` сам скачает все моды и конфиги.
+
+### Ручная настройка в ElyPrismLauncher / FreesmLauncher
 
 1. Создай новый инстанс: **Minecraft `1.20.1` + Forge `47.4.0`**.
-2. В настройках инстанса → **Java**:
-   - На **8 ГБ ОЗУ** клиенте (ноутбук): максимум **4.5–5 ГБ** (`4608`–`5120 МБ`).
-   - Дальность прорисовки в игре: `6–8` чанков.
-3. Положи `packwiz-installer-bootstrap.jar` в папку `.minecraft` инстанса (взять с [GitHub Releases](https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest)).
+2. В настройках инстанса → **Java**: на **8 ГБ ОЗУ** клиенте максимум **4.5–5 ГБ** (`4608`–`5120 МБ`).
+3. Положи `packwiz-installer-bootstrap.jar` в папку `.minecraft` инстанса (взять с [GitHub Releases](https://github.com/packwiz/packwiz-installer-bootstrap/releases/download/v0.0.3/packwiz-installer-bootstrap.jar)).
 4. В настройках инстанса → **Custom commands** → **Pre-launch command** вставь:
 
 ```text
