@@ -2814,7 +2814,7 @@ hash = "168ba9c29ea9a80f9fbb37724626af6ef200f2d0edeed5036709bf0625a158c3"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_common.json"
-hash = "572875a2d3de43d322163e979719f7a565621a25b0cea830056d7d09aec9e7f2"
+hash = "e1b151bde956586bab312dc5b222ff23c0cd541c0cec7e48a4d79dfb8c6ed794"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_medical.json"
@@ -7406,8 +7406,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.6.0.jar"
-hash = "d63b9135af5980488ef455dfd3ed8f92fd78afe53db2331601fcc742b9f66cc9"
+file = "mods/zombieworld-0.6.1.jar"
+hash = "30f85dac8af419579d8056609d2e1b94367a730a0e0be677c53806d7c9e9262a"
 
 [[files]]
 file = "options.txt"

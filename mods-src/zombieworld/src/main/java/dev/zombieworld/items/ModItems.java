@@ -18,10 +18,14 @@ public final class ModItems {
     public static final RegistryObject<Item> FLARE_RED = ITEMS.register("flare_red",
             () -> new FlareItem(FlareItem.Kind.RED, new Item.Properties().stacksTo(8)));
 
+    public static final RegistryObject<Item> WALLET = ITEMS.register("wallet",
+            () -> new WalletItem(new Item.Properties().stacksTo(1)));
+
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FLARE_GREEN.get());
             event.accept(FLARE_RED.get());
+            event.accept(WALLET.get());
         }
     }
 

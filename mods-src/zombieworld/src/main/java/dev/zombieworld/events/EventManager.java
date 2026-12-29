@@ -15,12 +15,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -33,6 +37,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Monster;
@@ -62,6 +68,8 @@ public final class EventManager {
     private static final double BOSSBAR_RANGE_SQ = 280.0 * 280.0;
     private static final int SIREN_MAX_EXTRA_WAVES = 5;
     private static final long SIREN_WAVE_INTERVAL_TICKS = 400L; // 20s
+    private static final int BORDER_WARN_MARGIN = 64;
+    private static final String AIRDROP_VISUAL_TAG = "zombieworld_airdrop_visual";
 
     private static final DustParticleOptions RED_SMOKE = new DustParticleOptions(new Vector3f(1.0f, 0.16f, 0.16f), 1.8f);
     private static final DustParticleOptions GREEN_SMOKE = new DustParticleOptions(new Vector3f(0.18f, 0.92f, 0.35f), 1.8f);
@@ -88,11 +96,12 @@ public final class EventManager {
     private final Random random = new Random();
     private final Map<Integer, ServerBossEvent> bossBars = new HashMap<>();
     private final Map<Integer, Double> droppingY = new HashMap<>();
+    private final Map<Integer, List<UUID>> dropVisuals = new HashMap<>();
+    private final Map<UUID, Long> borderWarnCooldown = new HashMap<>();
     private final List<ActiveFlare> activeFlares = new ArrayList<>();
     private EventConfig config = EventConfig.DEFAULT;
     private ClaimProtection claims;
     private int tickCounter = 0;
-    private int fastTickCounter = 0;
 
     public static void setInstance(EventManager manager) {
         instance = manager;
@@ -114,11 +123,19 @@ public final class EventManager {
     }
 
     public void serverStopping(ServerStoppingEvent event) {
+        ServerLevel city = event.getServer().getLevel(CITY_KEY);
+        if (city != null) {
+            for (int id : List.copyOf(dropVisuals.keySet())) {
+                discardDropVisuals(city, id);
+            }
+        }
         for (ServerBossEvent bar : bossBars.values()) {
             bar.removeAllPlayers();
         }
         bossBars.clear();
         droppingY.clear();
+        dropVisuals.clear();
+        borderWarnCooldown.clear();
         activeFlares.clear();
         claims = null;
     }
@@ -137,7 +154,14 @@ public final class EventManager {
         return config;
     }
 
-    public void onEventsStopped(MinecraftServer server) {
+    public void onEventsStopped(MinecraftServer server, List<EventData.ActiveEvent> stopped) {
+        ServerLevel city = server.getLevel(CITY_KEY);
+        if (city != null) {
+            for (EventData.ActiveEvent ev : stopped) {
+                discardDropVisuals(city, ev.id);
+                cleanupEventWorld(city, ev);
+            }
+        }
         EventData data = EventData.get(server);
         var aliveIds = data.active().stream().map(e -> e.id).toList();
         bossBars.entrySet().removeIf(entry -> {
@@ -204,9 +228,8 @@ public final class EventManager {
         }
         MinecraftServer server = event.getServer();
 
-        // Fast loop (every 2 ticks) only when something is descending from the sky
-        if (!droppingY.isEmpty() && ++fastTickCounter >= 2) {
-            fastTickCounter = 0;
+        // Smooth 1-tick sky-drop loop only while an airdrop is descending
+        if (!droppingY.isEmpty()) {
             tickSkyDrops(server);
         }
 
@@ -221,6 +244,7 @@ public final class EventManager {
         if (city == null) {
             return;
         }
+        enforceCityBorder(city);
         long now = city.getGameTime();
         EventData data = EventData.get(server);
         boolean zonesChanged = false;
@@ -304,10 +328,137 @@ public final class EventManager {
         }
     }
 
+    private void enforceCityBorder(ServerLevel city) {
+        long now = city.getGameTime();
+        int minX = config.cityMinX();
+        int maxX = config.cityMaxX();
+        int minZ = config.cityMinZ();
+        int maxZ = config.cityMaxZ();
+        for (ServerPlayer player : city.players()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            double x = player.getX();
+            double z = player.getZ();
+            boolean out = x < minX || x > maxX || z < minZ || z > maxZ;
+            if (out) {
+                double safeX = Math.max(minX + 4, Math.min(maxX - 4, x));
+                double safeZ = Math.max(minZ + 4, Math.min(maxZ - 4, z));
+                int groundY = city.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) safeX, (int) safeZ);
+                double safeY = Math.max(player.getY(), groundY + 0.1);
+                player.teleportTo(city, safeX, safeY, safeZ, player.getYRot(), player.getXRot());
+                player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.get(), SoundSource.PLAYERS, 1.0f, 0.55f);
+                player.displayClientMessage(Component.literal("§c[Периметр] Граница города — дальше радиационная зона!"), true);
+                borderWarnCooldown.put(player.getUUID(), now + 60L);
+            } else {
+                double distEdge = Math.min(Math.min(x - minX, maxX - x), Math.min(z - minZ, maxZ - z));
+                if (distEdge <= BORDER_WARN_MARGIN) {
+                    long nextAllowed = borderWarnCooldown.getOrDefault(player.getUUID(), 0L);
+                    if (now >= nextAllowed) {
+                        player.displayClientMessage(Component.literal(
+                                "§e[Периметр] До границы города ~" + (int) Math.max(1, distEdge) + " м"), true);
+                        borderWarnCooldown.put(player.getUUID(), now + 80L);
+                    }
+                }
+            }
+        }
+    }
+
+    private void spawnDropVisuals(ServerLevel city, EventData.ActiveEvent ev, double y) {
+        discardDropVisuals(city, ev.id);
+        double cx = ev.pos.getX() + 0.5;
+        double cz = ev.pos.getZ() + 0.5;
+        List<UUID> ids = new ArrayList<>(6);
+        addDisplayPart(city, ids, cx, y, cz,
+                "zombieworld:airdrop_crate", Map.of("locked", "true"),
+                -0.5f, 0.0f, -0.5f, 1.0f, 1.0f, 1.0f, 1.0f);
+        addDisplayPart(city, ids, cx, y, cz,
+                "minecraft:white_wool", Map.of(),
+                -1.4f, 2.55f, -1.4f, 2.8f, 0.35f, 2.8f, 0.0f);
+        float cord = 0.08f;
+        addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
+                -0.46f, 0.9f, -0.46f, cord, 1.75f, cord, 0.0f);
+        addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
+                0.38f, 0.9f, -0.46f, cord, 1.75f, cord, 0.0f);
+        addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
+                -0.46f, 0.9f, 0.38f, cord, 1.75f, cord, 0.0f);
+        addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
+                0.38f, 0.9f, 0.38f, cord, 1.75f, cord, 0.0f);
+        dropVisuals.put(ev.id, ids);
+    }
+
+    private void addDisplayPart(ServerLevel city, List<UUID> out, double x, double y, double z,
+                                String blockName, Map<String, String> props,
+                                float tx, float ty, float tz, float sx, float sy, float sz,
+                                float shadowRadius) {
+        Display.BlockDisplay entity = EntityType.BLOCK_DISPLAY.create(city);
+        if (entity == null) {
+            return;
+        }
+        CompoundTag nbt = new CompoundTag();
+        CompoundTag blockState = new CompoundTag();
+        blockState.putString("Name", blockName);
+        if (!props.isEmpty()) {
+            CompoundTag p = new CompoundTag();
+            props.forEach(p::putString);
+            blockState.put("Properties", p);
+        }
+        nbt.put("block_state", blockState);
+        CompoundTag transform = new CompoundTag();
+        transform.put("translation", floatList(tx, ty, tz));
+        transform.put("left_rotation", floatList(0f, 0f, 0f, 1f));
+        transform.put("scale", floatList(sx, sy, sz));
+        transform.put("right_rotation", floatList(0f, 0f, 0f, 1f));
+        nbt.put("transformation", transform);
+        nbt.putFloat("view_range", 3.5f);
+        nbt.putFloat("shadow_radius", shadowRadius);
+        nbt.putFloat("shadow_strength", shadowRadius > 0 ? 0.7f : 0.0f);
+        entity.load(nbt);
+        entity.moveTo(x, y, z, 0f, 0f);
+        entity.addTag(AIRDROP_VISUAL_TAG);
+        city.addFreshEntity(entity);
+        out.add(entity.getUUID());
+    }
+
+    private static ListTag floatList(float... values) {
+        ListTag list = new ListTag();
+        for (float v : values) {
+            list.add(FloatTag.valueOf(v));
+        }
+        return list;
+    }
+
+    private void moveDropVisuals(ServerLevel city, int id, double cx, double y, double cz) {
+        List<UUID> ids = dropVisuals.get(id);
+        if (ids == null) {
+            return;
+        }
+        for (UUID uuid : ids) {
+            Entity e = city.getEntity(uuid);
+            if (e != null) {
+                e.setPos(cx, y, cz);
+            }
+        }
+    }
+
+    private void discardDropVisuals(ServerLevel city, int id) {
+        List<UUID> ids = dropVisuals.remove(id);
+        if (ids == null) {
+            return;
+        }
+        for (UUID uuid : ids) {
+            Entity e = city.getEntity(uuid);
+            if (e != null) {
+                e.discard();
+            }
+        }
+    }
+
     private void tickSkyDrops(MinecraftServer server) {
         ServerLevel city = server.getLevel(CITY_KEY);
         if (city == null) {
             droppingY.clear();
+            dropVisuals.clear();
             return;
         }
         long now = city.getGameTime();
@@ -318,30 +469,29 @@ public final class EventManager {
             int id = entry.getKey();
             EventData.ActiveEvent ev = data.active().stream().filter(e -> e.id == id).findFirst().orElse(null);
             if (ev == null || ev.landed || !city.hasChunkAt(ev.pos)) {
+                discardDropVisuals(city, id);
                 finished.add(id);
                 continue;
             }
-            double y = entry.getValue() - 1.0;
+            double y = entry.getValue() - 0.5;
+            double cx = ev.pos.getX() + 0.5;
+            double cz = ev.pos.getZ() + 0.5;
             if (y <= ev.pos.getY()) {
+                discardDropVisuals(city, id);
                 landAirdrop(city, ev, now);
                 data.markDirty();
                 changed = true;
                 finished.add(id);
             } else {
                 droppingY.put(id, y);
-                // White parachute canopy + smoke trail
-                city.sendParticles(ParticleTypes.CLOUD,
-                        ev.pos.getX() + 0.5, y + 2.4, ev.pos.getZ() + 0.5,
-                        8, 0.9, 0.25, 0.9, 0.01);
-                city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE,
-                        ev.pos.getX() + 0.5, y + 0.5, ev.pos.getZ() + 0.5,
-                        4, 0.25, 0.2, 0.25, 0.02);
-                city.sendParticles(ParticleTypes.CRIT,
-                        ev.pos.getX() + 0.5, y + 0.8, ev.pos.getZ() + 0.5,
-                        3, 0.3, 0.3, 0.3, 0.02);
-                if (((int) y) % 5 == 0) {
-                    city.playSound(null, ev.pos.getX(), y, ev.pos.getZ(),
-                            SoundEvents.PHANTOM_FLAP, SoundSource.WEATHER, 1.8f, 0.55f);
+                moveDropVisuals(city, id, cx, y, cz);
+                int step = (int) Math.round(y * 2.0);
+                if (step % 2 == 0) {
+                    city.sendParticles(ParticleTypes.CLOUD, cx, y + 2.7, cz, 5, 0.9, 0.2, 0.9, 0.01);
+                    city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, cx, y + 0.4, cz, 3, 0.2, 0.15, 0.2, 0.02);
+                }
+                if (step % 10 == 0) {
+                    city.playSound(null, cx, y, cz, SoundEvents.PHANTOM_FLAP, SoundSource.WEATHER, 1.8f, 0.55f);
                 }
             }
         }
@@ -654,7 +804,9 @@ public final class EventManager {
         switch (ev.type) {
             case AIRDROP -> {
                 ev.landed = false;
-                droppingY.put(ev.id, (double) (ev.pos.getY() + 45));
+                double startY = ev.pos.getY() + 45.0;
+                droppingY.put(ev.id, startY);
+                spawnDropVisuals(city, ev, startY);
                 broadcastWithWaypoint(city.getServer(),
                         "§6[104.2 FM] §eАирдроп #" + ev.id
                                 + " сброшен на парашюте у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§e!",
@@ -709,6 +861,7 @@ public final class EventManager {
     }
 
     private void landAirdrop(ServerLevel city, EventData.ActiveEvent ev, long now) {
+        discardDropVisuals(city, ev.id);
         ev.landed = true;
         ev.unlockGameTime = now + config.airdropUnlockSeconds() * 20L;
         ev.unlockAnnounced = config.airdropUnlockSeconds() <= 0;

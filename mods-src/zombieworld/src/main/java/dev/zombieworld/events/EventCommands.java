@@ -81,10 +81,11 @@ final class EventCommands {
 
     private static int stopAll(CommandSourceStack source, EventManager manager) {
         EventData data = EventData.get(source.getServer());
-        int count = data.active().size();
+        var stopped = java.util.List.copyOf(data.active());
+        int count = stopped.size();
         data.active().clear();
         data.markDirty();
-        manager.onEventsStopped(source.getServer());
+        manager.onEventsStopped(source.getServer(), stopped);
         return ok(source, "Остановлено событий: " + count + ".");
     }
 
@@ -96,7 +97,7 @@ final class EventCommands {
             return 0;
         }
         data.remove(match);
-        manager.onEventsStopped(source.getServer());
+        manager.onEventsStopped(source.getServer(), java.util.List.of(match));
         return ok(source, "Событие #" + id + " остановлено.");
     }
 
