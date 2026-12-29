@@ -16,6 +16,7 @@ import xaero.map.highlight.HighlighterRegistry;
 public final class ClientBootstrap {
     private static WorldMapSession lastSession;
     private static Object highlighter;
+    private static Object cityHighlighter;
     private static boolean xaeroFailed;
 
     private ClientBootstrap() {}
@@ -29,6 +30,7 @@ public final class ClientBootstrap {
 
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientZones.clear();
+        ClientCityZones.clear();
         lastSession = null;
     }
 
@@ -45,9 +47,13 @@ public final class ClientBootstrap {
             if (registry == null) {
                 return;
             }
+            if (cityHighlighter == null) {
+                cityHighlighter = new CityZoneHighlighter();
+            }
             if (highlighter == null) {
                 highlighter = new XaeroWorldMapZones();
             }
+            registerSafely(registry, (AbstractHighlighter) cityHighlighter);
             registerSafely(registry, (AbstractHighlighter) highlighter);
             lastSession = session;
         } catch (Throwable ex) {

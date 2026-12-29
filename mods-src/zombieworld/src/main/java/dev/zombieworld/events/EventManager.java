@@ -10,6 +10,7 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.ClaimProtection;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncEventZonesPacket;
+import dev.zombieworld.zones.ZoneManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -1013,6 +1014,9 @@ public final class EventManager {
                 continue;
             }
             if (claims != null && claims.at(city, pos) != ClaimProtection.State.UNCLAIMED) {
+                continue;
+            }
+            if (ZoneManager.tierAt(city.getServer(), x, z).isSafe()) {
                 continue;
             }
             return pos;

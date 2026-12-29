@@ -1,0 +1,201 @@
+package dev.zombieworld.zones;
+
+import dev.zombieworld.net.ModNetwork;
+import dev.zombieworld.net.SyncCityZonesPacket;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+
+public final class ZoneManager {
+    public static final ResourceLocation CITY_ID = ResourceLocation.fromNamespaceAndPath("zombieworld", "city");
+    private static final ResourceKey<Level> CITY_KEY = ResourceKey.create(Registries.DIMENSION, CITY_ID);
+
+    public record ResolvedZone(String key, String name, ZoneTier tier, boolean manual) {}
+
+    private static ZoneManager instance;
+
+    private ZoneConfig config = ZoneConfig.DEFAULT;
+    private final Map<UUID, String> lastZoneKey = new HashMap<>();
+    private final Map<UUID, BlockPos> pos1 = new HashMap<>();
+    private final Map<UUID, BlockPos> pos2 = new HashMap<>();
+    private int tickCounter = 0;
+
+    public static void setInstance(ZoneManager manager) {
+        instance = manager;
+    }
+
+    public static ZoneManager instance() {
+        return instance;
+    }
+
+    public ZoneConfig config() {
+        return config;
+    }
+
+    public void setPos1(UUID playerId, BlockPos pos) {
+        pos1.put(playerId, pos.immutable());
+    }
+
+    public void setPos2(UUID playerId, BlockPos pos) {
+        pos2.put(playerId, pos.immutable());
+    }
+
+    public BlockPos getPos1(UUID playerId) {
+        return pos1.get(playerId);
+    }
+
+    public BlockPos getPos2(UUID playerId) {
+        return pos2.get(playerId);
+    }
+
+    public void registerCommands(RegisterCommandsEvent event) {
+        ZoneCommands.register(event.getDispatcher(), this);
+    }
+
+    public void serverStarted(ServerStartedEvent event) {
+        config = ZoneConfig.load();
+        syncAll(event.getServer());
+    }
+
+    public void serverStopping(ServerStoppingEvent event) {
+        lastZoneKey.clear();
+        pos1.clear();
+        pos2.clear();
+    }
+
+    public void reloadConfig(MinecraftServer server) {
+        config = ZoneConfig.load();
+        syncAll(server);
+    }
+
+    public void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ModNetwork.sendCityZonesToPlayer(player, buildPacket(player.server));
+        }
+    }
+
+    public void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        lastZoneKey.remove(event.getEntity().getUUID());
+    }
+
+    public static ZoneTier tierAt(MinecraftServer server, int x, int z) {
+        ZoneManager mgr = instance;
+        if (mgr == null || server == null) {
+            return ZoneTier.T1;
+        }
+        return mgr.resolve(server, x, z).tier();
+    }
+
+    public ResolvedZone resolve(MinecraftServer server, int x, int z) {
+        ZoneData.ZoneEntry best = ZoneData.get(server).all().stream()
+                .filter(entry -> entry.contains(x, z))
+                .min(Comparator.comparingLong(ZoneData.ZoneEntry::area))
+                .orElse(null);
+        if (best != null) {
+            return new ResolvedZone("m:" + best.id(), best.name(), best.tier(), true);
+        }
+        double dist = Math.hypot(x - config.centerX(), z - config.centerZ());
+        if (dist <= config.t1Radius()) {
+            return new ResolvedZone("ring:t1", "Внешние кварталы", ZoneTier.T1, false);
+        }
+        if (dist <= config.t2Radius()) {
+            return new ResolvedZone("ring:t2", "Городской пояс", ZoneTier.T2, false);
+        }
+        return new ResolvedZone("ring:t3", "Красная зона", ZoneTier.T3, false);
+    }
+
+    public void serverTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || ++tickCounter < 20) {
+            return;
+        }
+        tickCounter = 0;
+
+        MinecraftServer server = event.getServer();
+        ServerLevel city = server.getLevel(CITY_KEY);
+        if (city == null) {
+            return;
+        }
+        for (ServerPlayer player : city.players()) {
+            ResolvedZone z = resolve(server, player.getBlockX(), player.getBlockZ());
+            String prev = lastZoneKey.put(player.getUUID(), z.key());
+            if (prev != null && !prev.equals(z.key())) {
+                String msg = z.tier().chatColor() + "[" + z.tier().displayName() + "] §f" + z.name();
+                player.displayClientMessage(Component.literal(msg), true);
+            }
+        }
+    }
+
+    public void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        if (!level.dimension().location().equals(CITY_ID)) {
+            return;
+        }
+        if (!(event.getEntity() instanceof Monster monster)) {
+            return;
+        }
+        MobSpawnType type = event.getSpawnType();
+        if (type == MobSpawnType.COMMAND || type == MobSpawnType.SPAWN_EGG) {
+            return;
+        }
+        ZoneTier tier = resolve(level.getServer(), (int) event.getX(), (int) event.getZ()).tier();
+        if (tier.isSafe()) {
+            event.setSpawnCancelled(true);
+            return;
+        }
+        if (tier == ZoneTier.T2) {
+            addBaseBonus(monster.getAttribute(Attributes.MAX_HEALTH), config.t2HealthBonus());
+            addBaseBonus(monster.getAttribute(Attributes.MOVEMENT_SPEED), config.t2SpeedBonus());
+            monster.setHealth(monster.getMaxHealth());
+        } else if (tier == ZoneTier.T3) {
+            addBaseBonus(monster.getAttribute(Attributes.MAX_HEALTH), config.t3HealthBonus());
+            addBaseBonus(monster.getAttribute(Attributes.MOVEMENT_SPEED), config.t3SpeedBonus());
+            monster.setHealth(monster.getMaxHealth());
+        }
+    }
+
+    private static void addBaseBonus(AttributeInstance attr, double bonus) {
+        if (attr != null && bonus > 0.0) {
+            attr.setBaseValue(attr.getBaseValue() + bonus);
+        }
+    }
+
+    public void syncAll(MinecraftServer server) {
+        ModNetwork.sendCityZonesToAll(server, buildPacket(server));
+    }
+
+    private SyncCityZonesPacket buildPacket(MinecraftServer server) {
+        List<SyncCityZonesPacket.Entry> entries = new ArrayList<>();
+        for (ZoneData.ZoneEntry z : ZoneData.get(server).all()) {
+            entries.add(new SyncCityZonesPacket.Entry(
+                    z.id(), z.name(), z.tier().id(), z.shape() == ZoneData.Shape.CIRCLE,
+                    z.minX(), z.maxX(), z.minZ(), z.maxZ(), z.centerX(), z.centerZ(), z.radius()));
+        }
+        return new SyncCityZonesPacket(
+                config.centerX(), config.centerZ(), config.t1Radius(), config.t2Radius(),
+                config.showRingOverlay(), entries);
+    }
+}

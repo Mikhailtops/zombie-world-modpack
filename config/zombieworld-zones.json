@@ -1,0 +1,11 @@
+{
+  "centerX": 117,
+  "centerZ": 237,
+  "t1Radius": 900,
+  "t2Radius": 2200,
+  "showRingOverlay": true,
+  "t2HealthBonus": 4.0,
+  "t2SpeedBonus": 0.015,
+  "t3HealthBonus": 12.0,
+  "t3SpeedBonus": 0.035
+}

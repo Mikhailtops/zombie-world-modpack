@@ -8,6 +8,7 @@ import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
+import dev.zombieworld.zones.ZoneManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -58,6 +59,16 @@ public final class ZombieWorld {
         forgeBus.addListener(events::playerLoggedIn);
         forgeBus.addListener(events::serverTick);
         forgeBus.addListener(events::interactBlock);
+
+        var zones = new ZoneManager();
+        ZoneManager.setInstance(zones);
+        forgeBus.addListener(zones::registerCommands);
+        forgeBus.addListener(zones::serverStarted);
+        forgeBus.addListener(zones::serverStopping);
+        forgeBus.addListener(zones::playerLoggedIn);
+        forgeBus.addListener(zones::playerLoggedOut);
+        forgeBus.addListener(zones::serverTick);
+        forgeBus.addListener(zones::onFinalizeSpawn);
 
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> ClientBootstrap::init);
     }

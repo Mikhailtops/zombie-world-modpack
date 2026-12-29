@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -28,6 +28,11 @@ public final class ModNetwork {
                 .decoder(SyncEventZonesPacket::decode)
                 .consumerMainThread(SyncEventZonesPacket::handle)
                 .add();
+        channel.messageBuilder(SyncCityZonesPacket.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncCityZonesPacket::encode)
+                .decoder(SyncCityZonesPacket::decode)
+                .consumerMainThread(SyncCityZonesPacket::handle)
+                .add();
     }
 
     public static void sendZonesToAll(MinecraftServer server, List<SyncEventZonesPacket.Zone> zones) {
@@ -39,6 +44,18 @@ public final class ModNetwork {
     public static void sendZonesToPlayer(ServerPlayer player, List<SyncEventZonesPacket.Zone> zones) {
         if (channel != null && player != null) {
             channel.send(PacketDistributor.PLAYER.with(() -> player), new SyncEventZonesPacket(zones));
+        }
+    }
+
+    public static void sendCityZonesToAll(MinecraftServer server, SyncCityZonesPacket pkt) {
+        if (channel != null && server != null) {
+            channel.send(PacketDistributor.ALL.noArg(), pkt);
+        }
+    }
+
+    public static void sendCityZonesToPlayer(ServerPlayer player, SyncCityZonesPacket pkt) {
+        if (channel != null && player != null) {
+            channel.send(PacketDistributor.PLAYER.with(() -> player), pkt);
         }
     }
 }

@@ -1,5 +1,7 @@
 package dev.zombieworld.loot;
 
+import dev.zombieworld.zones.ZoneManager;
+import dev.zombieworld.zones.ZoneTier;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -26,9 +28,9 @@ final class CityLoot {
     static LootMark choose(ServerLevel level, LootContainers.Target target, ResourceLocation original, long cooldown) {
         BlockPos pos = target.pos();
         String name = target.customName();
-        double distance = Math.hypot(pos.getX() - SPAWN.getX(), pos.getZ() - SPAWN.getZ());
+        ZoneTier tier = ZoneManager.tierAt(level.getServer(), pos.getX(), pos.getZ());
         if (DUNGEON.equals(original)) {
-            return mark(distance >= 1200 ? RARE : COMMON, cooldown, name);
+            return mark(tier == ZoneTier.T3 ? RARE : (tier == ZoneTier.T2 ? MILITARY : COMMON), cooldown, name);
         }
         if (original != null && table(level, original) != LootTable.EMPTY) {
             return mark(original, cooldown, name);
@@ -44,15 +46,32 @@ final class CityLoot {
         if (contains(hint, "security", "ammo", "armory", "turret")) {
             return mark(MILITARY, cooldown, name);
         }
-        if (contains(hint, "storage shelf", "locker") || distance < 512) {
+        if (contains(hint, "storage shelf", "locker")) {
             return mark(COMMON, cooldown, name);
         }
 
         int roll = RandomSource.create(level.getSeed() ^ pos.asLong()).nextInt(100);
-        int militaryChance = distance >= 1500 ? 20 : 5;
-        int medicalChance = distance >= 1500 ? 35 : 20;
-        return mark(roll < militaryChance ? MILITARY : roll < militaryChance + medicalChance ? MEDICAL : COMMON,
-                cooldown, name);
+        int rareChance = tier == ZoneTier.T3 ? 10 : 0;
+        int militaryChance = switch (tier) {
+            case T3 -> 30;
+            case T2 -> 15;
+            default -> 4;
+        };
+        int medicalChance = switch (tier) {
+            case T3 -> 25;
+            case T2 -> 25;
+            default -> 12;
+        };
+        if (roll < rareChance) {
+            return mark(RARE, cooldown, name);
+        }
+        if (roll < rareChance + militaryChance) {
+            return mark(MILITARY, cooldown, name);
+        }
+        if (roll < rareChance + militaryChance + medicalChance) {
+            return mark(MEDICAL, cooldown, name);
+        }
+        return mark(COMMON, cooldown, name);
     }
 
     private static boolean contains(String text, String... hints) {
