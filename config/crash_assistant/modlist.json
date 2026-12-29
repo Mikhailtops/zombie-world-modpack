@@ -46,13 +46,6 @@
     "curseForgeHash": 1000930585,
     "modrinthHash": "dbf93d2f1da19e16739e91e8ea0fc6f4bc2f228f"
   },
-  "alltheleaks-1.1.1+1.20.1-forge.jar": {
-    "jarName": "alltheleaks-1.1.1+1.20.1-forge.jar",
-    "modId": "alltheleaks",
-    "version": "1.1.1+1.20.1-forge",
-    "curseForgeHash": 1225915087,
-    "modrinthHash": "3c43c2e76093dc7ef5ad6e456d20da9674c653aa"
-  },
   "almanac-1.20.x-forge-1.0.2.jar": {
     "jarName": "almanac-1.20.x-forge-1.0.2.jar",
     "modId": "almanac",
