@@ -44,7 +44,7 @@ public final class MarketCatalog {
             new Offer("Патроны 7.62 ×24", "tacz:ammo", "{AmmoId:\"tacz:762x39\"}", 24, 65, 0),
             new Offer("Красная шашка", "zombieworld:flare_red", "", 1, 75, 0),
             new Offer("Вакцина", "cure:vaccine", "", 1, 300, 0),
-            new Offer("Зелёная шашка (аирдроп)", "zombieworld:flare_green", "", 1, 450, 0)
+            new Offer("Зелёная шашка", "zombieworld:flare_green", "", 1, 450, 0)
     );
 
     private MarketCatalog() {}

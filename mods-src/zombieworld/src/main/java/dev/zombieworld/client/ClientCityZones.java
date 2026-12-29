@@ -29,12 +29,14 @@ public final class ClientCityZones {
         ENTRIES.clear();
         ENTRIES.addAll(pkt.entries());
         VERSION.incrementAndGet();
+        ClientBootstrap.invalidateXaeroHashes();
     }
 
     public static void clear() {
         ENTRIES.clear();
         showRings = false;
         VERSION.incrementAndGet();
+        ClientBootstrap.invalidateXaeroHashes();
     }
 
     public static int version() {

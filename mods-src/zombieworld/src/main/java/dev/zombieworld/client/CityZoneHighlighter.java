@@ -34,7 +34,6 @@ final class CityZoneHighlighter extends ChunkHighlighter {
     }
 
     private static ClientCityZones.Resolved atChunk(int chunkX, int chunkZ) {
-        // Always yield cleanly to live event zones so they stay on top.
         if (ClientZones.findAtChunk(chunkX, chunkZ) != null) {
             return null;
         }
@@ -48,22 +47,7 @@ final class CityZoneHighlighter extends ChunkHighlighter {
         if (!isCity(dimension)) {
             return false;
         }
-        ClientCityZones.Resolved r = atChunk(chunkX, chunkZ);
-        if (r == null) {
-            return false;
-        }
-        // Keep T1 interior clear unless it's a manual zone or border chunk.
-        if (!r.manual() && r.tier() == ZoneTier.T1) {
-            return hasDifferentNeighbor(chunkX, chunkZ, r);
-        }
-        return true;
-    }
-
-    private static boolean hasDifferentNeighbor(int chunkX, int chunkZ, ClientCityZones.Resolved self) {
-        return different(chunkX, chunkZ - 1, self)
-                || different(chunkX + 1, chunkZ, self)
-                || different(chunkX, chunkZ + 1, self)
-                || different(chunkX - 1, chunkZ, self);
+        return atChunk(chunkX, chunkZ) != null;
     }
 
     private static boolean different(int cx, int cz, ClientCityZones.Resolved self) {
@@ -84,10 +68,12 @@ final class CityZoneHighlighter extends ChunkHighlighter {
         boolean right = different(chunkX + 1, chunkZ, r);
         boolean bottom = different(chunkX, chunkZ + 1, r);
         boolean left = different(chunkX - 1, chunkZ, r);
-        if (!r.manual() && r.tier() == ZoneTier.T1 && !top && !right && !bottom && !left) {
-            return null;
-        }
-        int fill = (!r.manual() && r.tier() == ZoneTier.T1) ? 0x00000000 : r.tier().mapFill();
+        boolean ringEdge = !r.manual() && (top || right || bottom || left
+                || different(chunkX, chunkZ - 2, r) || different(chunkX + 2, chunkZ, r)
+                || different(chunkX, chunkZ + 2, r) || different(chunkX - 2, chunkZ, r));
+        int fill = r.manual()
+                ? r.tier().mapFill()
+                : (ringEdge ? r.tier().mapBorder() : r.tier().mapFill());
         int border = r.tier().mapBorder();
         resultStore[0] = fill;
         resultStore[1] = top ? border : fill;

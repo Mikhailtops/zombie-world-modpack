@@ -28,6 +28,7 @@ public final class ZombieWorld {
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus);
+        ModCreativeTab.TABS.register(modBus);
         modBus.addListener(CurrencyItems::addToIngredients);
         modBus.addListener(ModItems::addToCreative);
         modBus.addListener(ModBlocks::addToCreative);

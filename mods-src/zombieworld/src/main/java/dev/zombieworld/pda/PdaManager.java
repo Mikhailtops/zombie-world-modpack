@@ -175,7 +175,7 @@ public final class PdaManager {
                 events, factions, offers, logs));
     }
 
-    public void handleOrder(ServerPlayer player, int offerIndex) {
+    public void handleOrder(ServerPlayer player, int offerIndex, int rawQuantity) {
         if (!isOnline(player)) {
             player.displayClientMessage(Component.literal("§c[КПК] Нет радиосигнала — вернитесь в SAFE-зону."), true);
             sendState(player, false);
@@ -184,33 +184,48 @@ public final class PdaManager {
         if (offerIndex < 0 || offerIndex >= MarketCatalog.OFFERS.size()) {
             return;
         }
+        int qty = Math.max(1, Math.min(10, rawQuantity));
         MarketCatalog.Offer offer = MarketCatalog.OFFERS.get(offerIndex);
         int discount = bestDiscountPct(player.server);
-        int price = offer.discountedPrice(discount);
-        if (!WalletItem.chargePlayer(player, price)) {
-            player.displayClientMessage(Component.literal("§c[КПК] Недостаточно средств! Нужно $" + price + "."), true);
+        int unitPrice = offer.discountedPrice(discount);
+        int totalPrice = unitPrice * qty;
+        if (!WalletItem.chargePlayer(player, totalPrice)) {
+            player.displayClientMessage(Component.literal("§c[КПК] Недостаточно средств! Нужно $" + totalPrice + "."), true);
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.get(), SoundSource.PLAYERS, 0.8f, 0.6f);
             sendState(player, false);
             return;
         }
-        ItemStack cargo = offer.createStack();
-        if (cargo.isEmpty()) {
+        ItemStack unit = offer.createStack();
+        if (unit.isEmpty()) {
             player.sendSystemMessage(Component.literal("§c[КПК] Ошибка товара: " + offer.itemId()));
             sendState(player, false);
             return;
         }
+        List<ItemStack> cargo = new ArrayList<>();
+        int totalItems = unit.getCount() * qty;
+        int maxStack = Math.max(1, unit.getMaxStackSize());
+        while (totalItems > 0) {
+            int take = Math.min(maxStack, totalItems);
+            ItemStack part = unit.copy();
+            part.setCount(take);
+            cargo.add(part);
+            totalItems -= take;
+        }
+        String label = qty > 1 ? (offer.title() + " ×" + qty) : offer.title();
         EventManager evm = EventManager.instance();
         if (evm != null) {
-            evm.spawnMarketDrop(player.serverLevel(), player, cargo, offer.title());
+            evm.spawnMarketDrop(player.serverLevel(), player, cargo, label);
         } else {
-            if (!player.getInventory().add(cargo)) {
-                player.drop(cargo, false);
+            for (ItemStack part : cargo) {
+                if (!player.getInventory().add(part)) {
+                    player.drop(part, false);
+                }
             }
         }
         player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 1.25f);
-        player.sendSystemMessage(Component.literal("§a[104.2 FM] §fЗаказ «" + offer.title() + "» оплачен ($"
-                + price + "). Мини-аирдроп уже сбрасывается рядом!"));
-        recordRadio("Заказ " + player.getGameProfile().getName() + ": " + offer.title() + " ($" + price + ")");
+        player.sendSystemMessage(Component.literal("§a[104.2 FM] §fЗаказ «" + label + "» оплачен ($"
+                + totalPrice + "). Мини-аирдроп уже сбрасывается рядом!"));
+        recordRadio("Заказ " + player.getGameProfile().getName() + ": " + label + " ($" + totalPrice + ")");
         sendState(player, false);
     }
 }

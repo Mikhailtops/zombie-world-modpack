@@ -39,16 +39,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -67,11 +73,17 @@ public final class EventManager {
     private static final ResourceLocation MILITARY_LOOT = ResourceLocation.fromNamespaceAndPath("zombieworld", "chests/city_military");
     private static final ResourceLocation MEDICAL_LOOT = ResourceLocation.fromNamespaceAndPath("zombieworld", "chests/city_medical");
     private static final ResourceLocation RUBLE_50_ID = ResourceLocation.fromNamespaceAndPath("zombieworld", "ruble_50");
+    private static final ResourceLocation FIRST_AID_ID = ResourceLocation.fromNamespaceAndPath("marbledsfirstaid", "first_aid_kit");
+
     private static final double BOSSBAR_RANGE_SQ = 280.0 * 280.0;
+    private static final double GUARD_LEASH_BLOCKS = 18.0;
     private static final int SIREN_MAX_EXTRA_WAVES = 5;
-    private static final long SIREN_WAVE_INTERVAL_TICKS = 400L; // 20s
+    private static final long SIREN_WAVE_INTERVAL_TICKS = 360L; // 18s
+    private static final long MARKET_DROP_LIFETIME_TICKS = 3600L; // 3 min auto-cleanup
     private static final int BORDER_WARN_MARGIN = 64;
     private static final String AIRDROP_VISUAL_TAG = "zombieworld_airdrop_visual";
+    private static final String GUARD_ID_TAG = "zw_guard_id";
+    private static final String GUARD_POS_TAG = "zw_guard_pos";
 
     private static final DustParticleOptions RED_SMOKE = new DustParticleOptions(new Vector3f(1.0f, 0.16f, 0.16f), 1.8f);
     private static final DustParticleOptions GREEN_SMOKE = new DustParticleOptions(new Vector3f(0.18f, 0.92f, 0.35f), 1.8f);
@@ -93,6 +105,27 @@ public final class EventManager {
         }
     }
 
+    private static final class MarketDrop {
+        final int fakeZoneId;
+        final BlockPos target;
+        final List<ItemStack> cargo;
+        final String label;
+        double y;
+        boolean landed;
+        long expireGameTime;
+        final List<UUID> visualIds = new ArrayList<>();
+
+        MarketDrop(int fakeZoneId, BlockPos target, List<ItemStack> cargo, String label, double startY) {
+            this.fakeZoneId = fakeZoneId;
+            this.target = target;
+            this.cargo = cargo;
+            this.label = label;
+            this.y = startY;
+            this.landed = false;
+            this.expireGameTime = Long.MAX_VALUE;
+        }
+    }
+
     private static EventManager instance;
 
     private final Random random = new Random();
@@ -105,21 +138,7 @@ public final class EventManager {
     private EventConfig config = EventConfig.DEFAULT;
     private ClaimProtection claims;
     private int tickCounter = 0;
-
-    private static final class MarketDrop {
-        final BlockPos target;
-        final ItemStack cargo;
-        final String label;
-        double y;
-        final List<UUID> visualIds = new ArrayList<>();
-
-        MarketDrop(BlockPos target, ItemStack cargo, String label, double startY) {
-            this.target = target;
-            this.cargo = cargo;
-            this.label = label;
-            this.y = startY;
-        }
-    }
+    private int nextMarketZoneId = 90000;
 
     public static void setInstance(EventManager manager) {
         instance = manager;
@@ -207,15 +226,30 @@ public final class EventManager {
             player.displayClientMessage(Component.literal("§cЗелёную шашку можно использовать только в городе (zombieworld:city)."), true);
             return false;
         }
-        EventData.ActiveEvent ev = startEvent(level.getServer(), EventType.AIRDROP, player, false, false);
-        if (ev == null) {
+        // Green flare calls a CLOSE, FAST airdrop (25s warning, 18-45 blocks away)!
+        BlockPos spot = findNearSpot(level, player.blockPosition(), 18, 45, false);
+        if (spot == null) {
+            spot = findSafeSpot(level, player);
+        }
+        if (spot == null) {
             player.displayClientMessage(Component.literal("§cНет безопасной зоны для сброса аирдропа поблизости."), true);
             return false;
         }
-        BlockPos pos = player.blockPosition();
-        activeFlares.add(new ActiveFlare(level.dimension(), pos, true, level.getGameTime() + 200L));
-        level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.4f, 0.7f);
-        player.displayClientMessage(Component.literal("§aСигнал подан! Транспортный борт уже в пути."), true);
+        long now = level.getGameTime();
+        long trigger = now + 25L * 20L;
+        long unlock = trigger + config.airdropUnlockSeconds() * 20L;
+        long expire = trigger + config.cleanupMinutes() * 1200L;
+        EventData data = EventData.get(level.getServer());
+        EventData.ActiveEvent ev = new EventData.ActiveEvent(
+                data.nextId(), EventType.AIRDROP, spot, spot.getX(), spot.getZ(),
+                EventData.Phase.WARNING, trigger, unlock, expire);
+        data.add(ev);
+        activeFlares.add(new ActiveFlare(level.dimension(), player.blockPosition(), true, now + 240L));
+        level.playSound(null, player.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.4f, 0.7f);
+        broadcast(level.getServer(), Component.literal(
+                "§6[104.2 FM] §aСигнал зелёной шашки принят! Сброс через §e25 сек §aрядом с вами (§f"
+                        + spot.getX() + " " + spot.getY() + " " + spot.getZ() + "§a)."));
+        syncZones(level.getServer());
         return true;
     }
 
@@ -224,13 +258,13 @@ public final class EventManager {
         activeFlares.add(new ActiveFlare(level.dimension(), pos, false, level.getGameTime() + 400L));
         level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.4f, 0.55f);
         player.displayClientMessage(Component.literal("§cКрасная шашка зажжена — заражённые идут на дым!"), true);
-        lureZombiesTo(level, pos, 32.0);
+        lureZombiesTo(level, pos, 36.0);
         return true;
     }
 
     private void lureZombiesTo(ServerLevel level, BlockPos pos, double radius) {
         AABB box = new AABB(pos).inflate(radius, 14.0, radius);
-        List<Monster> mobs = level.getEntitiesOfClass(Monster.class, box, m -> m.isAlive());
+        List<Monster> mobs = level.getEntitiesOfClass(Monster.class, box, Monster::isAlive);
         for (Monster mob : mobs) {
             mob.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.25);
         }
@@ -255,7 +289,6 @@ public final class EventManager {
         }
         MinecraftServer server = event.getServer();
 
-        // Smooth 1-tick sky-drop loop only while an airdrop or market parcel is descending
         if (!droppingY.isEmpty() || !marketDrops.isEmpty()) {
             tickSkyDrops(server);
             tickMarketDrops(server);
@@ -277,6 +310,17 @@ public final class EventManager {
         EventData data = EventData.get(server);
         boolean zonesChanged = false;
 
+        // Auto-expire landed market parcel crates cleanly so the city doesn't get littered
+        List<MarketDrop> expiredDrops = new ArrayList<>();
+        for (MarketDrop md : marketDrops) {
+            if (md.landed && now >= md.expireGameTime) {
+                clearAndRemoveBlock(city, md.target);
+                expiredDrops.add(md);
+                zonesChanged = true;
+            }
+        }
+        marketDrops.removeAll(expiredDrops);
+
         List<EventData.ActiveEvent> toRemove = new ArrayList<>();
         for (EventData.ActiveEvent ev : List.copyOf(data.active())) {
             if (ev.phase == EventData.Phase.WARNING) {
@@ -288,7 +332,6 @@ public final class EventManager {
                 continue;
             }
 
-            // Safety: finish airdrop landing if server restarted or chunk unloaded mid-drop
             if (ev.type == EventType.AIRDROP && !ev.landed && !droppingY.containsKey(ev.id)) {
                 landAirdrop(city, ev, now);
                 data.markDirty();
@@ -296,23 +339,28 @@ public final class EventManager {
             }
 
             if (city.hasChunkAt(ev.pos)) {
-                tickActiveVisuals(server, city, ev, now);
+                tickActiveVisuals(city, ev, now);
+                if (now % 40L == 0L) {
+                    enforceGuardLeash(city, ev);
+                }
                 if (ev.type == EventType.AIRDROP && ev.landed && !ev.unlockAnnounced && now >= ev.unlockGameTime) {
                     ev.unlockAnnounced = true;
                     unlockAirdropCrate(city, ev);
                     data.markDirty();
                     zonesChanged = true;
-                    broadcastWithWaypoint(server,
+                    broadcast(server, Component.literal(
                             "§6[104.2 FM] §aАирдроп #" + ev.id + " разблокирован! Координаты: §f"
-                                    + ev.pos.getX() + " " + ev.pos.getY() + " " + ev.pos.getZ(),
-                            "Аирдроп #" + ev.id, ev.pos);
+                                    + ev.pos.getX() + " " + ev.pos.getY() + " " + ev.pos.getZ()));
                     city.playSound(null, ev.pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.5f, 0.9f);
+                }
+                if (ev.type == EventType.SOS && (now / 20L) % 6L == 0L) {
+                    city.playSound(null, ev.pos, SoundEvents.NOTE_BLOCK_PLING.get(), SoundSource.BLOCKS, 1.4f, 0.65f);
                 }
                 if (ev.type == EventType.WAVE && !ev.sirenDisabled) {
                     if (ev.wavesSpawned < SIREN_MAX_EXTRA_WAVES && now - ev.lastWaveTick >= SIREN_WAVE_INTERVAL_TICKS) {
                         ev.lastWaveTick = now;
                         ev.wavesSpawned++;
-                        spawnWave(city, ev.pos, 3, true);
+                        spawnWave(city, ev.pos, 4, true, false, ev.id);
                         data.markDirty();
                     }
                     if ((now / 20L) % 8L == 0L) {
@@ -352,6 +400,20 @@ public final class EventManager {
                     startEvent(server, chosen, anchor, false, false);
                 }
                 data.setNextAutoGameTime(now + randomCooldownTicks());
+            }
+        }
+    }
+
+    private void enforceGuardLeash(ServerLevel city, EventData.ActiveEvent ev) {
+        AABB box = new AABB(ev.pos).inflate(48.0, 20.0, 48.0);
+        List<Mob> guards = city.getEntitiesOfClass(Mob.class, box,
+                m -> m.isAlive() && m.getPersistentData().getInt(GUARD_ID_TAG) == ev.id);
+        double maxDistSq = GUARD_LEASH_BLOCKS * GUARD_LEASH_BLOCKS;
+        for (Mob guard : guards) {
+            double distSq = guard.blockPosition().distSqr(ev.pos);
+            if (distSq > maxDistSq && (guard.getTarget() == null
+                    || guard.getTarget().blockPosition().distSqr(ev.pos) > maxDistSq * 1.4)) {
+                guard.getNavigation().moveTo(ev.pos.getX() + 0.5, ev.pos.getY(), ev.pos.getZ() + 0.5, 1.15);
             }
         }
     }
@@ -397,21 +459,24 @@ public final class EventManager {
         double cx = ev.pos.getX() + 0.5;
         double cz = ev.pos.getZ() + 0.5;
         List<UUID> ids = new ArrayList<>(6);
+        // Crate (1.0x1.0)
         addDisplayPart(city, ids, cx, y, cz,
                 "zombieworld:airdrop_crate", Map.of("locked", "true"),
-                -0.5f, 0.0f, -0.5f, 1.0f, 1.0f, 1.0f, 1.0f);
+                -0.5f, 0.0f, -0.5f, 1.0f, 1.0f, 1.0f, 1.2f);
+        // BIG military parachute canopy (4.4 x 0.45 x 4.4)
         addDisplayPart(city, ids, cx, y, cz,
                 "minecraft:white_wool", Map.of(),
-                -1.4f, 2.55f, -1.4f, 2.8f, 0.35f, 2.8f, 0.0f);
-        float cord = 0.08f;
+                -2.2f, 3.65f, -2.2f, 4.4f, 0.45f, 4.4f, 0.0f);
+        // Taller stretched shroud cords
+        float cord = 0.09f;
         addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
-                -0.46f, 0.9f, -0.46f, cord, 1.75f, cord, 0.0f);
+                -0.46f, 0.9f, -0.46f, cord, 2.85f, cord, 0.0f);
         addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
-                0.38f, 0.9f, -0.46f, cord, 1.75f, cord, 0.0f);
+                0.37f, 0.9f, -0.46f, cord, 2.85f, cord, 0.0f);
         addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
-                -0.46f, 0.9f, 0.38f, cord, 1.75f, cord, 0.0f);
+                -0.46f, 0.9f, 0.37f, cord, 2.85f, cord, 0.0f);
         addDisplayPart(city, ids, cx, y, cz, "minecraft:gray_concrete", Map.of(),
-                0.38f, 0.9f, 0.38f, cord, 1.75f, cord, 0.0f);
+                0.37f, 0.9f, 0.37f, cord, 2.85f, cord, 0.0f);
         dropVisuals.put(ev.id, ids);
     }
 
@@ -438,7 +503,7 @@ public final class EventManager {
         transform.put("scale", floatList(sx, sy, sz));
         transform.put("right_rotation", floatList(0f, 0f, 0f, 1f));
         nbt.put("transformation", transform);
-        nbt.putFloat("view_range", 3.5f);
+        nbt.putFloat("view_range", 4.5f);
         nbt.putFloat("shadow_radius", shadowRadius);
         nbt.putFloat("shadow_strength", shadowRadius > 0 ? 0.7f : 0.0f);
         entity.load(nbt);
@@ -501,7 +566,8 @@ public final class EventManager {
                 finished.add(id);
                 continue;
             }
-            double y = entry.getValue() - 0.5;
+            // Slower majestic descent (0.28 blocks/tick from +75 => ~13.4s!)
+            double y = entry.getValue() - 0.28;
             double cx = ev.pos.getX() + 0.5;
             double cz = ev.pos.getZ() + 0.5;
             if (y <= ev.pos.getY()) {
@@ -513,12 +579,12 @@ public final class EventManager {
             } else {
                 droppingY.put(id, y);
                 moveDropVisuals(city, id, cx, y, cz);
-                int step = (int) Math.round(y * 2.0);
+                int step = (int) Math.round(y * 3.0);
                 if (step % 2 == 0) {
-                    city.sendParticles(ParticleTypes.CLOUD, cx, y + 2.7, cz, 5, 0.9, 0.2, 0.9, 0.01);
-                    city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, cx, y + 0.4, cz, 3, 0.2, 0.15, 0.2, 0.02);
+                    city.sendParticles(ParticleTypes.CLOUD, cx, y + 3.9, cz, 7, 1.3, 0.25, 1.3, 0.01);
+                    city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, cx, y + 0.4, cz, 4, 0.25, 0.2, 0.25, 0.02);
                 }
-                if (step % 10 == 0) {
+                if (step % 15 == 0) {
                     city.playSound(null, cx, y, cz, SoundEvents.PHANTOM_FLAP, SoundSource.WEATHER, 1.8f, 0.55f);
                 }
             }
@@ -556,14 +622,14 @@ public final class EventManager {
                 int sec = (int) (level.getGameTime() / 20L);
                 if (sec != flare.lastLureSec && sec % 2 == 0) {
                     flare.lastLureSec = sec;
-                    lureZombiesTo(level, flare.pos, 32.0);
+                    lureZombiesTo(level, flare.pos, 36.0);
                 }
             }
         }
         activeFlares.removeAll(expired);
     }
 
-    private void tickActiveVisuals(MinecraftServer server, ServerLevel city, EventData.ActiveEvent ev, long now) {
+    private void tickActiveVisuals(ServerLevel city, EventData.ActiveEvent ev, long now) {
         switch (ev.type) {
             case AIRDROP -> {
                 if (!ev.landed) {
@@ -614,25 +680,31 @@ public final class EventManager {
         }
     }
 
+    private void clearAndRemoveBlock(ServerLevel city, BlockPos pos) {
+        if (!city.hasChunkAt(pos)) {
+            return;
+        }
+        BlockEntity be = city.getBlockEntity(pos);
+        if (be instanceof Container c) {
+            c.clearContent();
+        }
+        BlockState st = city.getBlockState(pos);
+        if (st.is(ModBlocks.AIRDROP_CRATE.get()) || st.is(ModBlocks.CONVOY_CRATE.get())
+                || st.is(ModBlocks.MEDICAL_CRATE.get()) || st.is(ModBlocks.SIREN_BOX.get())
+                || st.is(Blocks.CAMPFIRE) || st.is(Blocks.IRON_BARS)
+                || st.is(Blocks.COBBLESTONE_WALL) || st.is(Blocks.RED_CARPET)
+                || st.is(Blocks.REDSTONE_TORCH) || st.is(Blocks.LANTERN)) {
+            city.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        }
+    }
+
     private void cleanupEventWorld(ServerLevel city, EventData.ActiveEvent ev) {
         if (!city.hasChunkAt(ev.pos)) {
             return;
         }
-        if (ev.type == EventType.WAVE) {
-            BlockState state = city.getBlockState(ev.pos);
-            if (state.is(ModBlocks.SIREN_BOX.get()) && state.getValue(SirenBoxBlock.ACTIVE)) {
-                city.setBlock(ev.pos, state.setValue(SirenBoxBlock.ACTIVE, false), 3);
-            }
-        }
+        clearAndRemoveBlock(city, ev.pos);
         for (BlockPos debrisPos : ev.debris) {
-            if (!city.hasChunkAt(debrisPos)) {
-                continue;
-            }
-            BlockState dState = city.getBlockState(debrisPos);
-            if (dState.is(Blocks.CAMPFIRE) || dState.is(Blocks.IRON_BARS)
-                    || dState.is(Blocks.REDSTONE_TORCH) || dState.is(Blocks.LANTERN)) {
-                city.setBlock(debrisPos, Blocks.AIR.defaultBlockState(), 3);
-            }
+            clearAndRemoveBlock(city, debrisPos);
         }
         ev.debris.clear();
     }
@@ -674,12 +746,12 @@ public final class EventManager {
             case CONVOY -> {
                 bar.setColor(BossEvent.BossBarColor.BLUE);
                 bar.setProgress(remainingRatio(ev, now));
-                bar.setName(Component.literal("Конвой #" + ev.id + " • Разбитый груз" + coords));
+                bar.setName(Component.literal("Конвой #" + ev.id + " • Охраняемый груз" + coords));
             }
             case SOS -> {
                 bar.setColor(BossEvent.BossBarColor.WHITE);
                 bar.setProgress(remainingRatio(ev, now));
-                bar.setName(Component.literal("SOS #" + ev.id + " • Мед. схрон" + coords));
+                bar.setName(Component.literal("SOS #" + ev.id + " • Мед. лагерь" + coords));
             }
             case WAVE -> {
                 bar.setColor(BossEvent.BossBarColor.RED);
@@ -743,16 +815,17 @@ public final class EventManager {
                 BlockState state = level.getBlockState(pos);
                 if (state.is(ModBlocks.SIREN_BOX.get()) && state.getValue(SirenBoxBlock.ACTIVE)) {
                     ev.sirenDisabled = true;
-                    level.setBlock(pos, state.setValue(SirenBoxBlock.ACTIVE, false), 3);
                     level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.8f, 0.85f);
                     level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.2f, 1.1f);
+                    level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                            pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 25, 0.5, 0.7, 0.5, 0.25);
                     giveSirenReward(player);
                     cleanupEventWorld(level, ev);
                     removeBossBar(ev.id);
                     data.remove(ev);
                     broadcast(level.getServer(), Component.literal(
                             "§6[104.2 FM] §aСирена #" + ev.id + " отключена игроком §f"
-                                    + player.getGameProfile().getName() + "§a! Награда получена."));
+                                    + player.getGameProfile().getName() + "§a! Награда: $150 + шашка + аптечка."));
                     syncZones(level.getServer());
                     event.setCanceled(true);
                 }
@@ -764,14 +837,18 @@ public final class EventManager {
     private void giveSirenReward(ServerPlayer player) {
         Item ruble50 = BuiltInRegistries.ITEM.getOptional(RUBLE_50_ID).orElse(null);
         if (ruble50 != null) {
-            ItemStack cash = new ItemStack(ruble50, 2);
-            if (!player.getInventory().add(cash)) {
-                player.drop(cash, false);
-            }
+            giveOrDrop(player, new ItemStack(ruble50, 3));
         }
-        ItemStack flare = new ItemStack(ModItems.FLARE_RED.get(), 1);
-        if (!player.getInventory().add(flare)) {
-            player.drop(flare, false);
+        giveOrDrop(player, new ItemStack(ModItems.FLARE_RED.get(), 1));
+        Item medkit = BuiltInRegistries.ITEM.getOptional(FIRST_AID_ID).orElse(null);
+        if (medkit != null) {
+            giveOrDrop(player, new ItemStack(medkit, 1));
+        }
+    }
+
+    private static void giveOrDrop(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
         }
     }
 
@@ -808,15 +885,14 @@ public final class EventManager {
             String msg = switch (type) {
                 case AIRDROP -> "§6[104.2 FM] §f...помехи... транспортный борт над городом! Сброс через §e"
                         + config.warningSeconds() + " сек§f около X≈" + approxX + ", Z≈" + approxZ + ".";
-                case CONVOY -> "§6[104.2 FM] §f...стрельба и радиоперехват: разбитый конвой в районе X≈"
+                case CONVOY -> "§6[104.2 FM] §f...стрельба и радиоперехват: укреплённый конвой в районе X≈"
                         + approxX + ", Z≈" + approxZ + " (§e" + config.warningSeconds() + " сек§f).";
-                case SOS -> "§6[104.2 FM] §f...SOS... раненые у мед. схрона в секторе X≈"
+                case SOS -> "§6[104.2 FM] §f...SOS... мед. лагерь в секторе X≈"
                         + approxX + ", Z≈" + approxZ + " (§e" + config.warningSeconds() + " сек§f).";
                 case WAVE -> "§6[104.2 FM] §f...внимание! Зафиксирован сигнал сирены в районе X≈"
                         + approxX + ", Z≈" + approxZ + " (§e" + config.warningSeconds() + " сек§f).";
             };
-            broadcastWithWaypoint(server, msg, type.displayName() + " #" + ev.id,
-                    new BlockPos(approxX, target.getY(), approxZ));
+            broadcast(server, Component.literal(msg));
         }
         syncZones(server);
         return ev;
@@ -832,42 +908,53 @@ public final class EventManager {
         switch (ev.type) {
             case AIRDROP -> {
                 ev.landed = false;
-                double startY = ev.pos.getY() + 45.0;
+                double startY = ev.pos.getY() + 75.0; // HIGHER & SLOWER!
                 droppingY.put(ev.id, startY);
                 spawnDropVisuals(city, ev, startY);
-                broadcastWithWaypoint(city.getServer(),
+                broadcast(city.getServer(), Component.literal(
                         "§6[104.2 FM] §eАирдроп #" + ev.id
-                                + " сброшен на парашюте у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§e!",
-                        "Аирдроп #" + ev.id, ev.pos);
+                                + " сброшен на парашюте у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§e!"));
                 updateEventBossBar(city, ev, now);
             }
             case CONVOY -> {
+                // Fortified military convoy: NO zombies, 5 SWAT guards, 2 crates + barricades!
                 placeEventCrate(city, ev.pos, ModBlocks.CONVOY_CRATE.get().defaultBlockState(),
                         MILITARY_LOOT, "§eКонтейнер конвоя #" + ev.id);
-                placeAirOnlyProp(city, ev, ev.pos.offset(2, 0, 0),
+                BlockPos medPos = findAirOnlyAdjacent(city, ev.pos, 2, 0);
+                if (medPos != null) {
+                    placeEventCrate(city, medPos, ModBlocks.MEDICAL_CRATE.get().defaultBlockState(),
+                            MEDICAL_LOOT, "§eПолевая аптечка конвоя #" + ev.id);
+                    ev.debris.add(medPos);
+                }
+                placeAirOnlyProp(city, ev, ev.pos.offset(-2, 0, 0),
                         Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-                placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, 1), Blocks.IRON_BARS.defaultBlockState());
-                placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, 2), Blocks.IRON_BARS.defaultBlockState());
-                spawnSoldiers(city, ev.pos, 2);
-                spawnWave(city, ev.pos, 5, false);
+                placeAirOnlyProp(city, ev, ev.pos.offset(0, 0, 2), Blocks.COBBLESTONE_WALL.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(1, 0, 2), Blocks.IRON_BARS.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, -2), Blocks.IRON_BARS.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(0, 0, -2), Blocks.COBBLESTONE_WALL.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(2, 0, 1), Blocks.REDSTONE_TORCH.defaultBlockState());
+                spawnSoldiers(city, ev.pos, 5, ev.id);
                 city.playSound(null, ev.pos, SoundEvents.IRON_GOLEM_HURT, SoundSource.HOSTILE, 1.6f, 0.6f);
-                broadcastWithWaypoint(city.getServer(),
-                        "§6[104.2 FM] §eРазбитый конвой #" + ev.id
-                                + " обнаружен около §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§e.",
-                        "Конвой #" + ev.id, ev.pos);
+                broadcast(city.getServer(), Component.literal(
+                        "§6[104.2 FM] §bУкреплённый конвой #" + ev.id
+                                + " (5 бойцов, 2 ящика) у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§b."));
                 updateEventBossBar(city, ev, now);
             }
             case SOS -> {
+                // Full medical distress camp scene + 8 leashed zombies!
                 placeEventCrate(city, ev.pos, ModBlocks.MEDICAL_CRATE.get().defaultBlockState(),
-                        MEDICAL_LOOT, "§cМедицинский кейс SOS #" + ev.id);
+                        MEDICAL_LOOT, "§cМедицинский лагерь SOS #" + ev.id);
                 placeAirOnlyProp(city, ev, ev.pos.offset(1, 0, 0), Blocks.REDSTONE_TORCH.defaultBlockState());
                 placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, 0), Blocks.LANTERN.defaultBlockState());
-                spawnWave(city, ev.pos, 7, false);
+                placeAirOnlyProp(city, ev, ev.pos.offset(0, 0, 1), Blocks.RED_CARPET.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(0, 0, 2), Blocks.RED_CARPET.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(2, 0, 1),
+                        Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+                spawnWave(city, ev.pos, 8, true, false, ev.id);
                 city.playSound(null, ev.pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 0.55f);
-                broadcastWithWaypoint(city.getServer(),
-                        "§6[104.2 FM] §cСигнал SOS #" + ev.id
-                                + " у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§c. Осторожно: много заражённых!",
-                        "SOS #" + ev.id, ev.pos);
+                broadcast(city.getServer(), Component.literal(
+                        "§6[104.2 FM] §cЛагерь SOS #" + ev.id
+                                + " у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ + "§c. Много заражённых!"));
                 updateEventBossBar(city, ev, now);
             }
             case WAVE -> {
@@ -876,13 +963,16 @@ public final class EventManager {
                 ev.lastWaveTick = now;
                 city.setBlock(ev.pos, ModBlocks.SIREN_BOX.get().defaultBlockState()
                         .setValue(SirenBoxBlock.ACTIVE, true), 3);
-                spawnWave(city, ev.pos, 8, true);
+                placeAirOnlyProp(city, ev, ev.pos.offset(1, 0, 1), Blocks.IRON_BARS.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, 1), Blocks.IRON_BARS.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(1, 0, -1), Blocks.REDSTONE_TORCH.defaultBlockState());
+                placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, -1), Blocks.REDSTONE_TORCH.defaultBlockState());
+                spawnWave(city, ev.pos, 8, true, true, ev.id);
                 city.playSound(null, ev.pos, SoundEvents.RAID_HORN.get(), SoundSource.HOSTILE, 2.5f, 0.72f);
-                broadcastWithWaypoint(city.getServer(),
+                broadcast(city.getServer(), Component.literal(
                         "§6[104.2 FM] §cСирена #" + ev.id + " сработала у §fX≈"
                                 + ev.approxX + ", Z≈" + ev.approxZ
-                                + "§c — отключи рубильник, чтобы остановить орду!",
-                        "Сирена #" + ev.id, ev.pos);
+                                + "§c — отключи рубильник ради награды!"));
                 updateEventBossBar(city, ev, now);
             }
         }
@@ -894,17 +984,30 @@ public final class EventManager {
         ev.unlockGameTime = now + config.airdropUnlockSeconds() * 20L;
         ev.unlockAnnounced = config.airdropUnlockSeconds() <= 0;
         placeAirdropCrate(city, ev.pos, RARE_LOOT, "§6Аирдроп #" + ev.id, !ev.unlockAnnounced);
-        spawnWave(city, ev.pos, 5, false);
+        // Stronger leashed guard squad (8 mobs incl. armored zombies & runners!)
+        spawnWave(city, ev.pos, 8, true, true, ev.id);
         city.playSound(null, ev.pos, SoundEvents.GENERIC_EXPLODE, SoundSource.WEATHER, 2.0f, 0.65f);
         city.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
                 ev.pos.getX() + 0.5, ev.pos.getY() + 0.5, ev.pos.getZ() + 0.5,
                 1, 0, 0, 0, 0);
-        broadcastWithWaypoint(city.getServer(),
+        broadcast(city.getServer(), Component.literal(
                 "§6[104.2 FM] §aАирдроп #" + ev.id
                         + " приземлился у §fX≈" + ev.approxX + ", Z≈" + ev.approxZ
-                        + "§a. Разблокировка: §e" + config.airdropUnlockSeconds() + " сек§a.",
-                "Аирдроп #" + ev.id, ev.pos);
+                        + "§a. Разблокировка: §e" + config.airdropUnlockSeconds() + " сек§a."));
         updateEventBossBar(city, ev, now);
+    }
+
+    private BlockPos findAirOnlyAdjacent(ServerLevel city, BlockPos origin, int dx, int dz) {
+        int x = origin.getX() + dx;
+        int z = origin.getZ() + dz;
+        int y = city.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos pos = new BlockPos(x, y, z);
+        if (Math.abs(y - origin.getY()) <= 3
+                && city.getBlockState(pos).isAir()
+                && city.getBlockState(pos.below()).isSolid()) {
+            return pos;
+        }
+        return null;
     }
 
     private void placeAirOnlyProp(ServerLevel city, EventData.ActiveEvent ev, BlockPos rawPos, BlockState state) {
@@ -948,7 +1051,7 @@ public final class EventManager {
             }
             int cx = ev.phase == EventData.Phase.WARNING ? (ev.approxX >> 4) : (ev.pos.getX() >> 4);
             int cz = ev.phase == EventData.Phase.WARNING ? (ev.approxZ >> 4) : (ev.pos.getZ() >> 4);
-            int radius = ev.phase == EventData.Phase.WARNING ? 2 : 1; // 5x5 warning, 3x3 active
+            int radius = ev.phase == EventData.Phase.WARNING ? 2 : 1;
             int state;
             if (ev.phase == EventData.Phase.WARNING) {
                 state = SyncEventZonesPacket.STATE_WARNING;
@@ -963,6 +1066,13 @@ public final class EventManager {
                     ev.id, ev.type.id(), ev.type.displayName() + " #" + ev.id,
                     cx, cz, radius, state));
         }
+        // Include active market parcel drops so Xaero creates auto-waypoints & removes them on expiry!
+        for (MarketDrop md : marketDrops) {
+            list.add(new SyncEventZonesPacket.Zone(
+                    md.fakeZoneId, "market", "Заказ: " + md.label,
+                    md.target.getX() >> 4, md.target.getZ() >> 4, 0,
+                    SyncEventZonesPacket.STATE_UNLOCKED));
+        }
         return list;
     }
 
@@ -970,26 +1080,29 @@ public final class EventManager {
         ModNetwork.sendZonesToAll(server, buildZones(server));
     }
 
-    private void spawnSoldiers(ServerLevel city, BlockPos center, int count) {
+    private void spawnSoldiers(ServerLevel city, BlockPos center, int count, int eventId) {
         EntityType<?> soldierType = BuiltInRegistries.ENTITY_TYPE.getOptional(
                 ResourceLocation.fromNamespaceAndPath("biomesoldiers", "swat_soldier")).orElse(EntityType.ZOMBIE);
         for (int i = 0; i < count; i++) {
-            spawnMobNear(city, center, soldierType, 3, 7);
+            spawnMobNear(city, center, soldierType, 3, 8, false, eventId);
         }
     }
 
-    private void spawnWave(ServerLevel city, BlockPos center, int count, boolean includeRunners) {
+    private void spawnWave(ServerLevel city, BlockPos center, int count,
+                           boolean includeRunners, boolean includeArmored, int eventId) {
         EntityType<?> runnerType = includeRunners
                 ? BuiltInRegistries.ENTITY_TYPE.getOptional(
                     ResourceLocation.fromNamespaceAndPath("zombies_plus", "runner_zombie")).orElse(EntityType.ZOMBIE)
                 : EntityType.ZOMBIE;
         for (int i = 0; i < count; i++) {
             EntityType<?> type = (includeRunners && i % 3 == 0) ? runnerType : EntityType.ZOMBIE;
-            spawnMobNear(city, center, type, 4, 11);
+            boolean armored = includeArmored && i < 2;
+            spawnMobNear(city, center, type, 4, 11, armored, eventId);
         }
     }
 
-    private void spawnMobNear(ServerLevel city, BlockPos center, EntityType<?> type, int minR, int maxR) {
+    private void spawnMobNear(ServerLevel city, BlockPos center, EntityType<?> type,
+                              int minR, int maxR, boolean armored, int eventId) {
         for (int attempt = 0; attempt < 6; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             int dist = minR + random.nextInt(Math.max(1, maxR - minR + 1));
@@ -1005,26 +1118,29 @@ public final class EventManager {
                 return;
             }
             entity.moveTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360f, 0f);
-            if (entity instanceof net.minecraft.world.entity.Mob mob) {
+            if (entity instanceof Mob mob) {
                 mob.finalizeSpawn(city, city.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null, null);
                 mob.setPersistenceRequired();
+                mob.getPersistentData().putInt(GUARD_ID_TAG, eventId);
+                mob.getPersistentData().putLong(GUARD_POS_TAG, center.asLong());
+                if (armored && mob instanceof Zombie zmb) {
+                    zmb.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                    zmb.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+                }
             }
             city.addFreshEntity(entity);
             return;
         }
     }
 
-    private BlockPos findSafeSpot(ServerLevel city, ServerPlayer anchor) {
-        int baseX = anchor != null && anchor.serverLevel() == city ? anchor.getBlockX() : 117;
-        int baseZ = anchor != null && anchor.serverLevel() == city ? anchor.getBlockZ() : 237;
-        for (int attempt = 0; attempt < 18; attempt++) {
+    private BlockPos findNearSpot(ServerLevel city, BlockPos base, int minR, int maxR, boolean avoidSafe) {
+        for (int attempt = 0; attempt < 20; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
-            int dist = config.nearPlayerMinBlocks()
-                    + random.nextInt(Math.max(1, config.nearPlayerMaxBlocks() - config.nearPlayerMinBlocks() + 1));
+            int dist = minR + random.nextInt(Math.max(1, maxR - minR + 1));
             int x = Math.max(config.cityMinX(), Math.min(config.cityMaxX(),
-                    baseX + (int) Math.round(Math.cos(angle) * dist)));
+                    base.getX() + (int) Math.round(Math.cos(angle) * dist)));
             int z = Math.max(config.cityMinZ(), Math.min(config.cityMaxZ(),
-                    baseZ + (int) Math.round(Math.sin(angle) * dist)));
+                    base.getZ() + (int) Math.round(Math.sin(angle) * dist)));
             if (!city.hasChunkAt(new BlockPos(x, 64, z))) {
                 continue;
             }
@@ -1043,30 +1159,26 @@ public final class EventManager {
             if (claims != null && claims.at(city, pos) != ClaimProtection.State.UNCLAIMED) {
                 continue;
             }
-            if (ZoneManager.tierAt(city.getServer(), x, z).isSafe()) {
+            if (avoidSafe && ZoneManager.tierAt(city.getServer(), x, z).isSafe()) {
                 continue;
             }
             return pos;
         }
-        LogUtils.getLogger().warn("Could not find a safe event spot near {}, {} in zombieworld:city", baseX, baseZ);
         return null;
     }
 
-    private static void broadcastWithWaypoint(MinecraftServer server, String text, String label, BlockPos pos) {
-        String safeLabel = label.replace(":", " ").replace("[", "").replace("]", "");
-        String shareText = "xaero-waypoint:" + safeLabel + ":A:"
-                + pos.getX() + ":" + pos.getY() + ":" + pos.getZ()
-                + ":14:false:0:Internal-dim%zombieworld$city-waypoints";
-        Component btn = Component.literal(" [Метка на карту]")
-                .withStyle(style -> style
-                        .withColor(ChatFormatting.AQUA)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, shareText))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                Component.literal("Координаты: " + pos.getX() + " " + pos.getY() + " " + pos.getZ()))));
-        broadcast(server, Component.literal(text).append(btn));
+    private BlockPos findSafeSpot(ServerLevel city, ServerPlayer anchor) {
+        BlockPos base = anchor != null && anchor.serverLevel() == city
+                ? anchor.blockPosition() : new BlockPos(117, 81, 237);
+        BlockPos found = findNearSpot(city, base, config.nearPlayerMinBlocks(), config.nearPlayerMaxBlocks(), true);
+        if (found == null) {
+            LogUtils.getLogger().warn("Could not find a safe event spot near {}, {} in zombieworld:city",
+                    base.getX(), base.getZ());
+        }
+        return found;
     }
 
-    public void spawnMarketDrop(ServerLevel city, ServerPlayer player, ItemStack cargo, String label) {
+    public void spawnMarketDrop(ServerLevel city, ServerPlayer player, List<ItemStack> cargo, String label) {
         BlockPos base = player.blockPosition();
         BlockPos spot = base;
         for (int attempt = 0; attempt < 16; attempt++) {
@@ -1085,7 +1197,7 @@ public final class EventManager {
             }
         }
         double startY = spot.getY() + 30.0;
-        MarketDrop md = new MarketDrop(spot, cargo, label, startY);
+        MarketDrop md = new MarketDrop(nextMarketZoneId++, spot, cargo, label, startY);
         double cx = spot.getX() + 0.5;
         double cz = spot.getZ() + 0.5;
         addDisplayPart(city, md.visualIds, cx, startY, cz,
@@ -1095,6 +1207,7 @@ public final class EventManager {
                 "minecraft:white_wool", Map.of(),
                 -0.95f, 1.85f, -0.95f, 1.9f, 0.25f, 1.9f, 0.0f);
         marketDrops.add(md);
+        syncZones(city.getServer());
     }
 
     private void tickMarketDrops(MinecraftServer server) {
@@ -1106,8 +1219,11 @@ public final class EventManager {
             marketDrops.clear();
             return;
         }
-        List<MarketDrop> done = new ArrayList<>();
+        long now = city.getGameTime();
         for (MarketDrop md : marketDrops) {
+            if (md.landed) {
+                continue;
+            }
             md.y -= 0.5;
             double cx = md.target.getX() + 0.5;
             double cz = md.target.getZ() + 0.5;
@@ -1118,18 +1234,23 @@ public final class EventManager {
                         e.discard();
                     }
                 }
+                md.visualIds.clear();
+                md.landed = true;
+                md.expireGameTime = now + MARKET_DROP_LIFETIME_TICKS;
                 city.setBlock(md.target, ModBlocks.AIRDROP_CRATE.get().defaultBlockState()
                         .setValue(AirdropCrateBlock.LOCKED, false), 3);
                 if (city.getBlockEntity(md.target) instanceof AirdropCrateBlockEntity crate) {
                     crate.setCustomName(Component.literal("§aЗаказ: " + md.label));
-                    crate.setItem(0, md.cargo.copy());
+                    for (int i = 0; i < Math.min(crate.getContainerSize(), md.cargo.size()); i++) {
+                        crate.setItem(i, md.cargo.get(i).copy());
+                    }
                     crate.setChanged();
                 }
                 city.playSound(null, md.target, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0f, 1.2f);
                 city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, cx, md.target.getY() + 0.8, cz, 8, 0.2, 0.5, 0.2, 0.02);
-                broadcastWithWaypoint(server, "§a[104.2 FM] §fПосылка «" + md.label + "» приземлилась у §f"
-                        + md.target.getX() + " " + md.target.getY() + " " + md.target.getZ(), md.label, md.target);
-                done.add(md);
+                broadcast(server, Component.literal("§a[104.2 FM] §fПосылка «" + md.label + "» приземлилась у §f"
+                        + md.target.getX() + " " + md.target.getY() + " " + md.target.getZ()
+                        + " §7(автоудаление через 3 мин)."));
             } else {
                 for (UUID uuid : md.visualIds) {
                     Entity e = city.getEntity(uuid);
@@ -1142,7 +1263,6 @@ public final class EventManager {
                 }
             }
         }
-        marketDrops.removeAll(done);
     }
 
     private static void broadcast(MinecraftServer server, Component msg) {

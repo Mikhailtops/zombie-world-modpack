@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -48,6 +48,11 @@ public final class ModNetwork {
                 .decoder(PdaRefreshPacket::decode)
                 .consumerMainThread(PdaRefreshPacket::handle)
                 .add();
+        channel.messageBuilder(ZoneEnterPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ZoneEnterPacket::encode)
+                .decoder(ZoneEnterPacket::decode)
+                .consumerMainThread(ZoneEnterPacket::handle)
+                .add();
     }
 
     public static void sendZonesToAll(MinecraftServer server, List<SyncEventZonesPacket.Zone> zones) {
@@ -80,9 +85,15 @@ public final class ModNetwork {
         }
     }
 
-    public static void sendPdaOrder(int offerIndex) {
+    public static void sendZoneEnter(ServerPlayer player, ZoneEnterPacket pkt) {
+        if (channel != null && player != null) {
+            channel.send(PacketDistributor.PLAYER.with(() -> player), pkt);
+        }
+    }
+
+    public static void sendPdaOrder(int offerIndex, int quantity) {
         if (channel != null) {
-            channel.sendToServer(new PdaOrderPacket(offerIndex));
+            channel.sendToServer(new PdaOrderPacket(offerIndex, quantity));
         }
     }
 

@@ -2,6 +2,7 @@ package dev.zombieworld.zones;
 
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncCityZonesPacket;
+import dev.zombieworld.net.ZoneEnterPacket;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -141,8 +142,8 @@ public final class ZoneManager {
             ResolvedZone z = resolve(server, player.getBlockX(), player.getBlockZ());
             String prev = lastZoneKey.put(player.getUUID(), z.key());
             if (prev != null && !prev.equals(z.key())) {
-                String msg = z.tier().chatColor() + "[" + z.tier().displayName() + "] §f" + z.name();
-                player.displayClientMessage(Component.literal(msg), true);
+                ModNetwork.sendZoneEnter(player, new ZoneEnterPacket(
+                        z.name(), z.tier().displayName(), z.tier().uiColor(), z.tier().isSafe()));
             }
         }
     }

@@ -6,9 +6,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import xaero.map.WorldMapSession;
 import xaero.map.highlight.AbstractHighlighter;
 import xaero.map.highlight.HighlighterRegistry;
@@ -22,17 +24,44 @@ public final class ClientBootstrap {
     private ClientBootstrap() {}
 
     public static void init() {
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientBootstrap::onRegisterOverlays);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientLogout);
         if (ModList.get().isLoaded("xaeroworldmap")) {
             MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
         }
     }
 
+    private static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("zone_banner", new ZoneBannerOverlay());
+    }
+
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientZones.clear();
         ClientCityZones.clear();
         ClientPda.clear();
+        ZoneBannerOverlay.clear();
         lastSession = null;
+    }
+
+    static void invalidateXaeroHashes() {
+        if (!ModList.get().isLoaded("xaeroworldmap") || xaeroFailed) {
+            return;
+        }
+        try {
+            WorldMapSession session = WorldMapSession.getCurrentSession();
+            if (session == null || session.getMapProcessor() == null) {
+                return;
+            }
+            var mapWorld = session.getMapProcessor().getMapWorld();
+            if (mapWorld == null || mapWorld.getCurrentDimension() == null) {
+                return;
+            }
+            var handler = mapWorld.getCurrentDimension().getHighlightHandler();
+            if (handler != null) {
+                handler.clearCachedHashes();
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -57,6 +86,7 @@ public final class ClientBootstrap {
             registerSafely(registry, (AbstractHighlighter) cityHighlighter);
             registerSafely(registry, (AbstractHighlighter) highlighter);
             lastSession = session;
+            invalidateXaeroHashes();
         } catch (Throwable ex) {
             xaeroFailed = true;
             LogUtils.getLogger().warn("Could not register Zombie World map zone highlighter with Xaero's World Map.", ex);

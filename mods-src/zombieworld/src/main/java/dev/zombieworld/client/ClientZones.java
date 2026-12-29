@@ -15,13 +15,17 @@ public final class ClientZones {
         ZONES.clear();
         ZONES.addAll(zones);
         VERSION.incrementAndGet();
+        ClientBootstrap.invalidateXaeroHashes();
+        ClientEventWaypoints.sync(zones);
     }
 
     public static void clear() {
         if (!ZONES.isEmpty()) {
             ZONES.clear();
             VERSION.incrementAndGet();
+            ClientBootstrap.invalidateXaeroHashes();
         }
+        ClientEventWaypoints.clear();
     }
 
     public static List<SyncEventZonesPacket.Zone> all() {

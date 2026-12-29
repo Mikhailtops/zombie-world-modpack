@@ -47,6 +47,9 @@ public final class PdaScreen extends Screen {
 
     private SyncPdaStatePacket state;
     private int activeTab = 0; // 0 = summary, 1 = factions, 2 = market
+    private int marketQty = 1;
+    private static final int[] QTY_STEPS = {1, 2, 3, 5, 10};
+    private int qtyStepIdx = 0;
     private final List<HitRect> hits = new ArrayList<>();
     private int frameLeft;
     private int frameTop;
@@ -92,14 +95,14 @@ public final class PdaScreen extends Screen {
         // 1) Draw weathered brushed-metal frame
         g.blit(FRAME_TEX, 0, 0, 0, 0, FW, FH, FW, FH);
 
-        // 2) Live LED glow on left edge of physical frame
+        // 2) Live LED glow on left edge of physical frame (aligned cleanly with metal housing)
         long ms = System.currentTimeMillis();
         if (state.online) {
             g.fill(12, 46, 21, 53, 0xFF5CFF73);
-            g.fill(11, 45, 22, 54, 0x445CFF73);
+            g.fill(11, 45, 22, 54, 0x335CFF73);
         } else if ((ms / 500L) % 2L == 0L) {
             g.fill(12, 35, 21, 42, 0xFFFF4A4A);
-            g.fill(11, 34, 22, 43, 0x55FF4A4A);
+            g.fill(11, 34, 22, 43, 0x44FF4A4A);
         }
 
         // Physical right-side button hitboxes (top red = close, bottom green = refresh, D-pad up/down = tabs)
@@ -299,18 +302,44 @@ public final class PdaScreen extends Screen {
             return;
         }
 
-        g.drawString(font, "ЧЁРНЫЙ РЫНОК (МИНИ-АИРДРОП)", cx, cy, C_MUTED, false);
-        int y = cy + 12;
+        g.drawString(font, "ЧЁРНЫЙ РЫНОК", cx, cy + 2, C_MUTED, false);
+        // Quantity selector (-  xN  +) in top-right of market tab
+        int qx = cx + cw - 62;
+        g.fill(qx, cy - 1, qx + 14, cy + 11, C_ACCENT_SOFT);
+        drawBorder(g, qx, cy - 1, 14, 12, C_ACCENT);
+        g.drawString(font, "-", qx + 5, cy + 1, C_ACCENT, false);
+        hits.add(new HitRect(qx, cy - 1, 14, 12, () -> {
+            qtyStepIdx = Math.max(0, qtyStepIdx - 1);
+            marketQty = QTY_STEPS[qtyStepIdx];
+            clickSound(0.95f);
+        }));
+
+        String qLabel = "×" + marketQty;
+        g.fill(qx + 16, cy - 1, qx + 44, cy + 11, C_CARD);
+        drawBorder(g, qx + 16, cy - 1, 28, 12, C_BORDER);
+        g.drawString(font, qLabel, qx + 16 + (28 - font.width(qLabel)) / 2, cy + 1, C_TEXT, false);
+
+        g.fill(qx + 46, cy - 1, qx + 60, cy + 11, C_ACCENT_SOFT);
+        drawBorder(g, qx + 46, cy - 1, 14, 12, C_ACCENT);
+        g.drawString(font, "+", qx + 51, cy + 1, C_ACCENT, false);
+        hits.add(new HitRect(qx + 46, cy - 1, 14, 12, () -> {
+            qtyStepIdx = Math.min(QTY_STEPS.length - 1, qtyStepIdx + 1);
+            marketQty = QTY_STEPS[qtyStepIdx];
+            clickSound(1.2f);
+        }));
+
+        int y = cy + 13;
         for (var o : state.offers) {
             if (y + 19 > cy + ch) {
                 break;
             }
-            boolean canAfford = state.balance >= o.price();
+            int totalPrice = o.price() * marketQty;
+            boolean canAfford = state.balance >= totalPrice;
             g.fill(cx, y, cx + cw, y + 18, C_CARD);
             drawBorder(g, cx, y, cw, 18, C_BORDER);
-            g.drawString(font, trim(o.title(), 22), cx + 5, y + 5, canAfford ? C_TEXT : C_MUTED, false);
+            g.drawString(font, trim(o.title(), 20), cx + 5, y + 5, canAfford ? C_TEXT : C_MUTED, false);
 
-            String pStr = "$" + o.price();
+            String pStr = "$" + totalPrice;
             g.drawString(font, pStr, cx + cw - 82, y + 5, canAfford ? C_ACCENT : C_BAD, false);
 
             int bx = cx + cw - 46;
@@ -320,8 +349,9 @@ public final class PdaScreen extends Screen {
             g.drawString(font, "КУПИТЬ", bx + 4, y + 5, canAfford ? C_ACCENT : C_MUTED, false);
             if (canAfford) {
                 int offerIdx = o.index();
+                int qty = marketQty;
                 hits.add(new HitRect(bx, y + 2, 42, 14, () -> {
-                    ModNetwork.sendPdaOrder(offerIdx);
+                    ModNetwork.sendPdaOrder(offerIdx, qty);
                     clickSound(1.25f);
                 }));
             }
