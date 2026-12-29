@@ -1102,7 +1102,7 @@ hash = "1decfb480584036b3b8319c0c1014db5f47ee09c66c77b54a38ad484b7f12e90"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
-hash = "710ad95eb954cc1748078cf23016661e9e7e7bf6961f78a39f983fc19fd77af9"
+hash = "48caaa4316bc858cb211f65cd110de8359f3745e75cc15fe65edf6be75459896"
 
 [[files]]
 file = "config/ftbquests/quests/reward_tables/alloys.snbt"
