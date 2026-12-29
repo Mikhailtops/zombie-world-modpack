@@ -4,5 +4,6 @@
   "item.zombieworld.ruble_10": "10 рублей",
   "item.zombieworld.ruble_50": "50 рублей",
   "item.zombieworld.ruble_100": "100 рублей",
-  "item.zombieworld.ruble_500": "500 рублей"
+  "item.zombieworld.ruble_500": "500 рублей",
+  "block.zombieworld.airdrop_crate": "Ящик аирдропа"
 }

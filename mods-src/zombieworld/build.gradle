@@ -3,9 +3,17 @@ plugins {
 }
 
 group = 'dev.zombieworld'
-version = '0.4.0'
+version = '0.5.0'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
 
 minecraft {
     mappings channel: 'official', version: '1.20.1'
@@ -13,6 +21,7 @@ minecraft {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+    compileOnly 'maven.modrinth:xaeros-world-map:ATTRzxT3'
 }
 
 tasks.withType(JavaCompile).configureEach {

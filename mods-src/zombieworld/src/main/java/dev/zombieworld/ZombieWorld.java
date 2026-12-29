@@ -1,11 +1,16 @@
 package dev.zombieworld;
 
 import dev.zombieworld.audit.AuditEvents;
+import dev.zombieworld.blocks.ModBlocks;
+import dev.zombieworld.client.ClientBootstrap;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.loot.LootEvents;
+import dev.zombieworld.net.ModNetwork;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -16,7 +21,11 @@ public final class ZombieWorld {
     public ZombieWorld(FMLJavaModLoadingContext context) {
         var modBus = context.getModEventBus();
         CurrencyItems.ITEMS.register(modBus);
+        ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.ITEMS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus);
         modBus.addListener(CurrencyItems::addToIngredients);
+        ModNetwork.init();
 
         var audit = new AuditEvents();
         var forgeBus = MinecraftForge.EVENT_BUS;
@@ -41,7 +50,10 @@ public final class ZombieWorld {
         forgeBus.addListener(events::registerCommands);
         forgeBus.addListener(events::serverStarted);
         forgeBus.addListener(events::serverStopping);
+        forgeBus.addListener(events::playerLoggedIn);
         forgeBus.addListener(events::serverTick);
         forgeBus.addListener(events::interactBlock);
+
+        DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> ClientBootstrap::init);
     }
 }

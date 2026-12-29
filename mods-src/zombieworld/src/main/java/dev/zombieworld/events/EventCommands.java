@@ -28,9 +28,9 @@ final class EventCommands {
                         .then(Commands.literal("on").executes(ctx -> toggle(ctx.getSource(), true)))
                         .then(Commands.literal("off").executes(ctx -> toggle(ctx.getSource(), false))))
                 .then(Commands.literal("stop")
-                        .then(Commands.literal("all").executes(ctx -> stopAll(ctx.getSource())))
+                        .then(Commands.literal("all").executes(ctx -> stopAll(ctx.getSource(), manager)))
                         .then(Commands.argument("id", IntegerArgumentType.integer(1))
-                                .executes(ctx -> stopOne(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id")))))
+                                .executes(ctx -> stopOne(ctx.getSource(), manager, IntegerArgumentType.getInteger(ctx, "id")))))
                 .then(Commands.literal("start")
                         .then(Commands.argument("type", StringArgumentType.word())
                                 .suggests(EVENT_TYPES)
@@ -79,15 +79,16 @@ final class EventCommands {
                 + (immediate ? " [сразу]." : " [предупреждение]."));
     }
 
-    private static int stopAll(CommandSourceStack source) {
+    private static int stopAll(CommandSourceStack source, EventManager manager) {
         EventData data = EventData.get(source.getServer());
         int count = data.active().size();
         data.active().clear();
         data.markDirty();
+        manager.onEventsStopped(source.getServer());
         return ok(source, "Остановлено событий: " + count + ".");
     }
 
-    private static int stopOne(CommandSourceStack source, int id) {
+    private static int stopOne(CommandSourceStack source, EventManager manager, int id) {
         EventData data = EventData.get(source.getServer());
         var match = data.active().stream().filter(e -> e.id == id).findFirst().orElse(null);
         if (match == null) {
@@ -95,6 +96,7 @@ final class EventCommands {
             return 0;
         }
         data.remove(match);
+        manager.onEventsStopped(source.getServer());
         return ok(source, "Событие #" + id + " остановлено.");
     }
 

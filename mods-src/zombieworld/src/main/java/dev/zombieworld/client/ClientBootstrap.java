@@ -1,0 +1,76 @@
+package dev.zombieworld.client;
+
+import com.mojang.logging.LogUtils;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.ModList;
+import xaero.map.WorldMapSession;
+import xaero.map.highlight.AbstractHighlighter;
+import xaero.map.highlight.HighlighterRegistry;
+
+public final class ClientBootstrap {
+    private static WorldMapSession lastSession;
+    private static Object highlighter;
+    private static boolean xaeroFailed;
+
+    private ClientBootstrap() {}
+
+    public static void init() {
+        MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientLogout);
+        if (ModList.get().isLoaded("xaeroworldmap")) {
+            MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
+        }
+    }
+
+    private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientZones.clear();
+        lastSession = null;
+    }
+
+    private static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || xaeroFailed) {
+            return;
+        }
+        try {
+            WorldMapSession session = WorldMapSession.getCurrentSession();
+            if (session == null || session == lastSession || session.getMapProcessor() == null) {
+                return;
+            }
+            HighlighterRegistry registry = session.getMapProcessor().getHighlighterRegistry();
+            if (registry == null) {
+                return;
+            }
+            if (highlighter == null) {
+                highlighter = new XaeroWorldMapZones();
+            }
+            registerSafely(registry, (AbstractHighlighter) highlighter);
+            lastSession = session;
+        } catch (Throwable ex) {
+            xaeroFailed = true;
+            LogUtils.getLogger().warn("Could not register Zombie World map zone highlighter with Xaero's World Map.", ex);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void registerSafely(HighlighterRegistry registry, AbstractHighlighter h)
+            throws ReflectiveOperationException {
+        if (registry.getHighlighters().contains(h)) {
+            return;
+        }
+        try {
+            registry.register(h);
+        } catch (UnsupportedOperationException frozen) {
+            Field f = HighlighterRegistry.class.getDeclaredField("highlighters");
+            f.setAccessible(true);
+            List<AbstractHighlighter> current = (List<AbstractHighlighter>) f.get(registry);
+            List<AbstractHighlighter> updated = new ArrayList<>(current);
+            updated.add(h);
+            f.set(registry, Collections.unmodifiableList(updated));
+        }
+    }
+}

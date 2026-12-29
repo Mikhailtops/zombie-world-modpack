@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "locked=true": { "model": "zombieworld:block/airdrop_crate_locked" },
+    "locked=false": { "model": "zombieworld:block/airdrop_crate_unlocked" }
+  }
+}
