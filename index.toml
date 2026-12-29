@@ -3425,6 +3425,10 @@ file = "config/zombies_plus.json5"
 hash = "867a450a85932eaca2d4a41d79c36271f2f855cfdca34574638aa23df2b63bf9"
 
 [[files]]
+file = "config/zombieworld-loot.json"
+hash = "7cb44f108c587485c2e14127ff1202d3d280cc8ebee20e6d544713bb24a56836"
+
+[[files]]
 file = "datapacks/datapacks/CWRecipeChanges/data/minecraft/tags/damage_type/bypasses_armor.json"
 hash = "cb9bc943bbcff950282f722e3a501bf484ec272e3a447f68d6bb9e5f28e1bf95"
 
@@ -7379,8 +7383,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.1.0.jar"
-hash = "c7e80421367ab3b88163c48705b68d3bff2e74972d5487368a5dbbdc71164b3c"
+file = "mods/zombieworld-0.2.0.jar"
+hash = "0c83bba250761c4a01b560d05e3d675a42c4a9c37c516430651d4a53707daf81"
 
 [[files]]
 file = "options.txt"

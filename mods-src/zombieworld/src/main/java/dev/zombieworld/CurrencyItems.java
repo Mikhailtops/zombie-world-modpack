@@ -10,7 +10,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 final class CurrencyItems {
     static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ZombieWorld.ID);
-    private static final List<RegistryObject<Item>> RUBLES = List.of(coin(1), coin(10), coin(50), coin(100), coin(500));
+    private static final List<RegistryObject<Item>> RUBLES = List.of(coin(1), coin(5), coin(10), coin(50), coin(100), coin(500));
 
     private CurrencyItems() {}
 

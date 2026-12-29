@@ -6,7 +6,7 @@ license = "All Rights Reserved"
 modId = "zombieworld"
 version = "${mod_version}"
 displayName = "Zombie World"
-description = "Currency and dedicated-server command audit for the Zombie World modpack."
+description = "Currency, shared city loot and dedicated-server command audit for the Zombie World modpack."
 
 [[dependencies.zombieworld]]
 modId = "forge"

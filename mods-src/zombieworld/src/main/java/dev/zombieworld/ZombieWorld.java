@@ -1,6 +1,7 @@
 package dev.zombieworld;
 
 import dev.zombieworld.audit.AuditEvents;
+import dev.zombieworld.loot.LootEvents;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
@@ -22,5 +23,14 @@ public final class ZombieWorld {
         forgeBus.addListener(audit::serverStopping);
         forgeBus.addListener(audit::command);
         forgeBus.addListener(EventPriority.LOWEST, audit::gameModeChanged);
+
+        var loot = new LootEvents();
+        forgeBus.addListener(loot::registerCommands);
+        forgeBus.addListener(loot::serverStarted);
+        forgeBus.addListener(loot::serverStopping);
+        forgeBus.addListener(EventPriority.LOWEST, loot::placed);
+        forgeBus.addListener(EventPriority.LOWEST, loot::broken);
+        forgeBus.addListener(EventPriority.LOWEST, loot::rememberLootTable);
+        forgeBus.addListener(loot::opened);
     }
 }
