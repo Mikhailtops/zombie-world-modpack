@@ -167,10 +167,10 @@ public class WalletItem extends Item {
             level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.9f, 1.15f);
             if (collected > 0) {
                 level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.3f);
-                player.displayClientMessage(Component.literal("§aСобрано: §e+" + collected + " ₽ §7| §fБаланс: §6"
-                        + totalBalance(wallet) + " ₽"), true);
+                player.displayClientMessage(Component.literal("§aСобрано: §e+$" + collected + " §7| §fБаланс: §6$"
+                        + totalBalance(wallet)), true);
             } else {
-                player.displayClientMessage(Component.literal("§fБаланс кошелька: §6" + totalBalance(wallet) + " ₽"), true);
+                player.displayClientMessage(Component.literal("§fБаланс кошелька: §6$" + totalBalance(wallet)), true);
             }
             return InteractionResultHolder.consume(wallet);
         }
@@ -180,7 +180,7 @@ public class WalletItem extends Item {
         long balance = totalBalance(wallet);
         player.openMenu(new SimpleMenuProvider(
                 (id, inv, p) -> new WalletMenu(id, inv, container, wallet, lockedInvSlot),
-                Component.literal("Кошелёк • " + balance + " ₽")));
+                Component.literal("Кошелёк • $" + balance)));
         level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.8f, 1.0f);
         return InteractionResultHolder.consume(wallet);
     }
@@ -188,7 +188,7 @@ public class WalletItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         long balance = totalBalance(stack);
-        tooltip.add(Component.literal("Баланс: " + balance + " ₽").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Баланс: $" + balance).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("ПКМ — открыть | Shift+ПКМ — собрать").withStyle(ChatFormatting.GRAY));
     }
 
