@@ -114,11 +114,11 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
         boolean rightEdge = z.chunkX() + z.radiusChunks() == chunkX;
         boolean bottomEdge = z.chunkZ() + z.radiusChunks() == chunkZ;
         boolean leftEdge = z.chunkX() - z.radiusChunks() == chunkX;
-        setResult(0, fill, 0);
-        setResult(1, topEdge ? border : fill, 0);
-        setResult(2, rightEdge ? border : fill, 0);
-        setResult(3, bottomEdge ? border : fill, 0);
-        setResult(4, leftEdge ? border : fill, 0);
+        resultStore[0] = fill;
+        resultStore[1] = topEdge ? border : fill;
+        resultStore[2] = rightEdge ? border : fill;
+        resultStore[3] = bottomEdge ? border : fill;
+        resultStore[4] = leftEdge ? border : fill;
         return resultStore;
     }
 

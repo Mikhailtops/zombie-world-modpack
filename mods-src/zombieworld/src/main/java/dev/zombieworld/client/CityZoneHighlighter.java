@@ -89,11 +89,11 @@ final class CityZoneHighlighter extends ChunkHighlighter {
         }
         int fill = (!r.manual() && r.tier() == ZoneTier.T1) ? 0x00000000 : r.tier().mapFill();
         int border = r.tier().mapBorder();
-        setResult(0, fill, 0);
-        setResult(1, top ? border : fill, 0);
-        setResult(2, right ? border : fill, 0);
-        setResult(3, bottom ? border : fill, 0);
-        setResult(4, left ? border : fill, 0);
+        resultStore[0] = fill;
+        resultStore[1] = top ? border : fill;
+        resultStore[2] = right ? border : fill;
+        resultStore[3] = bottom ? border : fill;
+        resultStore[4] = left ? border : fill;
         return resultStore;
     }
 
