@@ -1430,11 +1430,11 @@ hash = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 
 [[files]]
 file = "config/incontrol/spawn.json"
-hash = "d98455c530b161212d42cdf6c64376d715f63ba454d80864c3051bb897cdb086"
+hash = "14216ad1ebcc0a5eea897602102af1e76f33dcd0d92ba8acc04b46e58d0edacd"
 
 [[files]]
 file = "config/incontrol/spawner.json"
-hash = "45f33ec150508bfaf48d69778feb09a8038c2c58a35294d1aab0c22a30a941e3"
+hash = "a03f4c229c6693ce221c4952812c87bd93b1badfe678054c15acfe62567df8c8"
 
 [[files]]
 file = "config/incontrol/summonaid.json"
@@ -2903,6 +2903,18 @@ hash = "59693d8c4de7ead1fee801b34a2c4a923f930d4687e22284ebe4e7694be9e01c"
 [[files]]
 file = "config/openloader/data/cw_mutant_drop_fix.zip"
 hash = "37b3109dac361ce0bd367c5a42c3e370af4f1766343adf183997867222e116f1"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/dimension/city.json"
+hash = "a4b618945abeed68218554357b0812b18c830dc222faa42d47a318272d5c56f6"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/dimension_type/city.json"
+hash = "168ba9c29ea9a80f9fbb37724626af6ef200f2d0edeed5036709bf0625a158c3"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/pack.mcmeta"
+hash = "6c62ffee2aaec9ce016e33e97b2e7d3ea827da8cc9c556774c2db4f876656424"
 
 [[files]]
 file = "config/openloader/resources/CWRetexturedDrops.zip"

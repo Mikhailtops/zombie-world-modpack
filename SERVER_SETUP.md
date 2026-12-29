@@ -10,7 +10,7 @@
    - Автоматически проверяет Java 17, скачивает `packwiz-installer-bootstrap.jar` (`v0.0.3`), ставит Forge `1.20.1-47.4.0`, синхронизирует серверные моды (`-s server`), выставляет:
      - `user_jvm_args.txt`: `-Xms8G -Xmx10G` + флаги G1GC
      - `eula.txt`: `eula=true`
-     - `server.properties`: `online-mode=false`, `server-port=25565`, `enable-command-block=true`, и (если ещё не заданы) `view-distance=8`, `simulation-distance=6`
+     - `server.properties`: `online-mode=false`, `server-port=25565`, `enable-command-block=false`, и (если ещё не заданы) `view-distance=8`, `simulation-distance=6`
      - `start-server.bat`: синхронизация `packwiz -s server` → копирование только **недостающих** файлов из `defaultconfigs/` в `world/serverconfig/` (без перезаписи ручных правок) → запуск `run.bat nogui`.
 4. При первом запуске **`start-server.bat`** обязательно разреши доступ для **Java** в **Брандмауэре Windows** (порт `25565`).
 5. В дальнейшем всегда запускай сервер через **`start-server.bat`**.

@@ -201,7 +201,7 @@
     },
     {
         "phase":  "t1",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
@@ -213,7 +213,7 @@
     },
     {
         "phase":  "t2",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
@@ -225,7 +225,7 @@
     },
     {
         "phase":  "l2",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
@@ -237,7 +237,7 @@
     },
     {
         "phase":  "z1",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -250,7 +250,7 @@
     },
     {
         "phase":  "c1",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:crawler_zombie"
                 ],
@@ -261,7 +261,7 @@
     },
     {
         "phase":  "z2",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -274,7 +274,7 @@
     },
     {
         "phase":  "t4",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:sword_zombie",
                     "zombies_plus:axe_zombie"
@@ -286,7 +286,7 @@
     },
     {
         "phase":  "z3",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -299,7 +299,7 @@
     },
     {
         "phase":  "t5",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:sword_zombie",
                     "zombies_plus:axe_zombie"
@@ -311,7 +311,7 @@
     },
     {
         "phase":  "b1",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:leaper_zombie",
                     "zombies_plus:runner_zombie"
@@ -323,7 +323,7 @@
     },
     {
         "phase":  "z4",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -336,7 +336,7 @@
     },
     {
         "phase":  "t6",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:sword_zombie",
                     "zombies_plus:axe_zombie"
@@ -348,7 +348,7 @@
     },
     {
         "phase":  "z5",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -361,7 +361,7 @@
     },
     {
         "phase":  "t7",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:sword_zombie",
                     "zombies_plus:axe_zombie"
@@ -373,7 +373,7 @@
     },
     {
         "phase":  "c2",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:crawler_zombie"
                 ],
@@ -384,7 +384,7 @@
     },
     {
         "phase":  "b3",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:runner_zombie",
                     "zombies_plus:leaper_zombie"
@@ -396,7 +396,7 @@
     },
     {
         "phase":  "d1",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:bow_zombie",
                     "zombies_plus:crossbow_zombie"
@@ -408,7 +408,7 @@
     },
     {
         "phase":  "z6",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -421,7 +421,7 @@
     },
     {
         "phase":  "t8",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:sword_zombie",
                     "zombies_plus:axe_zombie",
@@ -434,7 +434,7 @@
     },
     {
         "phase":  "b4",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:runner_zombie",
                     "zombies_plus:leaper_zombie"
@@ -446,7 +446,7 @@
     },
     {
         "phase":  "z7",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "minecraft:zombie_villager",
                     "minecraft:zombie",
@@ -459,7 +459,7 @@
     },
     {
         "phase":  "t9",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:sword_zombie",
                     "zombies_plus:axe_zombie",
@@ -472,7 +472,7 @@
     },
     {
         "phase":  "m1",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "mutantmonsters:mutant_zombie"
                 ],
@@ -483,7 +483,7 @@
     },
     {
         "phase":  "d2",
-        "dimension":  "minecraft:overworld",
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
         "mob":  [
                     "zombies_plus:bow_zombie",
                     "zombies_plus:crossbow_zombie"

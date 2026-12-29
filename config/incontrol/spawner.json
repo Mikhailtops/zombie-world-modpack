@@ -10,7 +10,7 @@
                        "maximum":  2
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "mindist":  30,
                            "maxdist":  80,
                            "maxthis":  5,
@@ -33,7 +33,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -61,7 +61,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -89,7 +89,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -117,7 +117,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -145,7 +145,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -170,7 +170,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -197,7 +197,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -222,7 +222,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -250,7 +250,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -278,7 +278,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -305,7 +305,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -333,7 +333,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -361,7 +361,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -389,7 +389,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -413,7 +413,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -441,7 +441,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -469,7 +469,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -496,7 +496,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -524,7 +524,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -552,7 +552,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -579,7 +579,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -605,7 +605,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -630,7 +630,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -654,7 +654,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -683,7 +683,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -712,7 +712,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -740,7 +740,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -764,7 +764,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -793,7 +793,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -822,7 +822,7 @@
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -849,7 +849,7 @@
                        "maximum":  1
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -876,7 +876,7 @@
                        "maximum":  1
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -904,7 +904,7 @@
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  "minecraft:overworld",
+                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,

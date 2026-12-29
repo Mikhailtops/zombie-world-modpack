@@ -226,7 +226,7 @@ $propsPath = Join-Path $WORK_DIR "server.properties"
 $enforceKeys = [ordered]@{
     "online-mode"          = "false"
     "server-port"          = "25565"
-    "enable-command-block" = "true"
+    "enable-command-block" = "false"
 }
 # Set only if missing
 $defaultOnlyKeys = [ordered]@{
@@ -240,7 +240,7 @@ if (-not (Test-Path -LiteralPath $propsPath)) {
     foreach ($k in $enforceKeys.Keys)     { $newProps.Add("$k=$($enforceKeys[$k])") }
     foreach ($k in $defaultOnlyKeys.Keys) { $newProps.Add("$k=$($defaultOnlyKeys[$k])") }
     [System.IO.File]::WriteAllText($propsPath, ($newProps -join "`n") + "`n", $utf8NoBom)
-    Add-Check "UPDATED" "server.properties создан (online-mode=false, server-port=25565, enable-command-block=true, view-distance=8, simulation-distance=6)"
+    Add-Check "UPDATED" "server.properties создан (online-mode=false, server-port=25565, enable-command-block=false, view-distance=8, simulation-distance=6)"
 } else {
     $pLines = [System.Collections.Generic.List[string]]([System.IO.File]::ReadAllLines($propsPath, $utf8NoBom))
     $changedKeys = New-Object System.Collections.Generic.List[string]
