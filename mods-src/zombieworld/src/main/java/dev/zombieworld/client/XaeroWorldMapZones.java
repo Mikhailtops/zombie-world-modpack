@@ -9,12 +9,24 @@ import net.minecraft.world.level.Level;
 import xaero.map.highlight.ChunkHighlighter;
 
 final class XaeroWorldMapZones extends ChunkHighlighter {
+    // Color format verified against Xaero's World Map TestHighlighter: 0xRR_GG_BB_AA
     private static final int WARN_FILL = 0xD98A2B55;
     private static final int WARN_BORDER = 0xF5A623DD;
+
     private static final int LOCK_FILL = 0xCC333362;
     private static final int LOCK_BORDER = 0xFF4444EE;
-    private static final int OPEN_FILL = 0x38C7595C;
-    private static final int OPEN_BORDER = 0x4CE670EE;
+
+    private static final int AIRDROP_OPEN_FILL = 0x38C7595C;
+    private static final int AIRDROP_OPEN_BORDER = 0x4CE670EE;
+
+    private static final int CONVOY_FILL = 0x3A6F9E5E;
+    private static final int CONVOY_BORDER = 0xE5A91AE8;
+
+    private static final int SOS_FILL = 0x2FA7C25E;
+    private static final int SOS_BORDER = 0x5CE1E6EA;
+
+    private static final int SIREN_FILL = 0xD92B2B72;
+    private static final int SIREN_BORDER = 0xFF3333F0;
 
     XaeroWorldMapZones() {
         super(true);
@@ -50,6 +62,7 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
         long hash = 17L * 31L + ClientZones.version();
         for (SyncEventZonesPacket.Zone z : ClientZones.all()) {
             hash = hash * 31L + z.id();
+            hash = hash * 31L + z.typeId().hashCode();
             hash = hash * 31L + z.state();
             hash = hash * 31L + z.radiusChunks();
         }
@@ -70,16 +83,33 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
         if (z == null) {
             return null;
         }
-        int fill = switch (z.state()) {
-            case SyncEventZonesPacket.STATE_WARNING -> WARN_FILL;
-            case SyncEventZonesPacket.STATE_LOCKED -> LOCK_FILL;
-            default -> OPEN_FILL;
-        };
-        int border = switch (z.state()) {
-            case SyncEventZonesPacket.STATE_WARNING -> WARN_BORDER;
-            case SyncEventZonesPacket.STATE_LOCKED -> LOCK_BORDER;
-            default -> OPEN_BORDER;
-        };
+        int fill;
+        int border;
+        if (z.state() == SyncEventZonesPacket.STATE_WARNING) {
+            fill = WARN_FILL;
+            border = WARN_BORDER;
+        } else if (z.state() == SyncEventZonesPacket.STATE_LOCKED) {
+            fill = LOCK_FILL;
+            border = LOCK_BORDER;
+        } else if (z.state() == SyncEventZonesPacket.STATE_SIREN) {
+            fill = SIREN_FILL;
+            border = SIREN_BORDER;
+        } else {
+            switch (z.typeId()) {
+                case "convoy" -> {
+                    fill = CONVOY_FILL;
+                    border = CONVOY_BORDER;
+                }
+                case "sos" -> {
+                    fill = SOS_FILL;
+                    border = SOS_BORDER;
+                }
+                default -> {
+                    fill = AIRDROP_OPEN_FILL;
+                    border = AIRDROP_OPEN_BORDER;
+                }
+            }
+        }
         boolean topEdge = z.chunkZ() - z.radiusChunks() == chunkZ;
         boolean rightEdge = z.chunkX() + z.radiusChunks() == chunkX;
         boolean bottomEdge = z.chunkZ() + z.radiusChunks() == chunkZ;
@@ -125,7 +155,12 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
         String stateText = switch (z.state()) {
             case SyncEventZonesPacket.STATE_WARNING -> "§e[Скоро]";
             case SyncEventZonesPacket.STATE_LOCKED -> "§c[Заблокирован]";
-            default -> "§a[Открыт]";
+            case SyncEventZonesPacket.STATE_SIREN -> "§c[Тревога — отключи!]";
+            default -> switch (z.typeId()) {
+                case "convoy" -> "§6[Груз конвоя]";
+                case "sos" -> "§b[Мед. схрон]";
+                default -> "§a[Открыт]";
+            };
         };
         return z.label() + " " + stateText;
     }

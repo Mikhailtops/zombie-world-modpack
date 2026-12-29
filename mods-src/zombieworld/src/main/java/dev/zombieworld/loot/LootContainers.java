@@ -37,6 +37,10 @@ final class LootContainers {
         boolean isLootr() {
             return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()).getNamespace().equals("lootr");
         }
+
+        boolean isEventCrate() {
+            return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()).getNamespace().equals("zombieworld");
+        }
     }
 
     private LootContainers() {}

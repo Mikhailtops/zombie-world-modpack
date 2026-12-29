@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "zombieworld:block/siren_box_top_active",
+    "side": "zombieworld:block/siren_box_side_active",
+    "bottom": "zombieworld:block/siren_box_bottom"
+  }
+}

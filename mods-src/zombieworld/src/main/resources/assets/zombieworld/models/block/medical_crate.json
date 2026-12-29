@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "zombieworld:block/medical_crate_top",
+    "side": "zombieworld:block/medical_crate_side",
+    "bottom": "zombieworld:block/medical_crate_bottom"
+  }
+}

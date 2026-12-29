@@ -20,7 +20,7 @@ oldDeathpoints:true
 distance:1
 lockNorth:false
 zoom:0
-minimapSize:77
+minimapSize:105
 chunkGrid:-1
 slimeChunks:false
 mapSafeMode:false

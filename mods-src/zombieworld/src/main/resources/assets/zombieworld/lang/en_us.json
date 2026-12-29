@@ -5,5 +5,10 @@
   "item.zombieworld.ruble_50": "50 Rubles",
   "item.zombieworld.ruble_100": "100 Rubles",
   "item.zombieworld.ruble_500": "500 Rubles",
-  "block.zombieworld.airdrop_crate": "Airdrop Crate"
+  "item.zombieworld.flare_green": "Green Smoke Flare",
+  "item.zombieworld.flare_red": "Red Smoke Flare",
+  "block.zombieworld.airdrop_crate": "Airdrop Crate",
+  "block.zombieworld.convoy_crate": "Convoy Crate",
+  "block.zombieworld.medical_crate": "Medical Case",
+  "block.zombieworld.siren_box": "Siren Box"
 }

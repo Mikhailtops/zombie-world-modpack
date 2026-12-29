@@ -5,5 +5,10 @@
   "item.zombieworld.ruble_50": "50 рублей",
   "item.zombieworld.ruble_100": "100 рублей",
   "item.zombieworld.ruble_500": "500 рублей",
-  "block.zombieworld.airdrop_crate": "Ящик аирдропа"
+  "item.zombieworld.flare_green": "Зелёная дымовая шашка",
+  "item.zombieworld.flare_red": "Красная дымовая шашка",
+  "block.zombieworld.airdrop_crate": "Ящик аирдропа",
+  "block.zombieworld.convoy_crate": "Контейнер конвоя",
+  "block.zombieworld.medical_crate": "Медицинский кейс",
+  "block.zombieworld.siren_box": "Блок сирены"
 }

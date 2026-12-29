@@ -5,6 +5,7 @@ import dev.zombieworld.blocks.ModBlocks;
 import dev.zombieworld.client.ClientBootstrap;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
+import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,10 +22,13 @@ public final class ZombieWorld {
     public ZombieWorld(FMLJavaModLoadingContext context) {
         var modBus = context.getModEventBus();
         CurrencyItems.ITEMS.register(modBus);
+        ModItems.ITEMS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus);
         modBus.addListener(CurrencyItems::addToIngredients);
+        modBus.addListener(ModItems::addToCreative);
+        modBus.addListener(ModBlocks::addToCreative);
         ModNetwork.init();
 
         var audit = new AuditEvents();
@@ -47,6 +51,7 @@ public final class ZombieWorld {
         forgeBus.addListener(FactionCommands::register);
 
         var events = new EventManager();
+        EventManager.setInstance(events);
         forgeBus.addListener(events::registerCommands);
         forgeBus.addListener(events::serverStarted);
         forgeBus.addListener(events::serverStopping);

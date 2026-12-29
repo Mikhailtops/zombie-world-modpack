@@ -13,6 +13,7 @@ public final class SyncEventZonesPacket {
     public static final int STATE_WARNING = 0;
     public static final int STATE_LOCKED = 1;
     public static final int STATE_UNLOCKED = 2;
+    public static final int STATE_SIREN = 3;
 
     public record Zone(int id, String typeId, String label, int chunkX, int chunkZ, int radiusChunks, int state) {}
 

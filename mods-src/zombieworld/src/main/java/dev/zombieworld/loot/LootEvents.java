@@ -84,7 +84,7 @@ public final class LootEvents {
             return;
         }
         var target = LootContainers.at(level, event.getPos());
-        if (target == null || target.isLootr()) {
+        if (target == null || target.isLootr() || target.isEventCrate()) {
             return;
         }
         // Vanilla may unpack its LootTable while constructing the menu, before Forge posts Open.
@@ -227,6 +227,9 @@ public final class LootEvents {
     private String ownProtection(ServerLevel level, LootData data, LootContainers.Target target) {
         if (target.isLootr()) {
             return "Lootr container";
+        }
+        if (target.isEventCrate()) {
+            return "event crate";
         }
         if (data.isPlayerPlaced(LootData.Location.at(level, target.pos()))) {
             return "player-placed container";

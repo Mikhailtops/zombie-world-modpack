@@ -25,6 +25,11 @@ public final class EventData extends SavedData {
         public long unlockGameTime;
         public long expireGameTime;
         public boolean unlockAnnounced;
+        public boolean landed;
+        public boolean sirenDisabled;
+        public int wavesSpawned;
+        public long lastWaveTick;
+        public final List<BlockPos> debris = new ArrayList<>();
 
         public ActiveEvent(int id, EventType type, BlockPos pos, int approxX, int approxZ,
                            Phase phase, long triggerGameTime, long unlockGameTime, long expireGameTime) {
@@ -38,6 +43,10 @@ public final class EventData extends SavedData {
             this.unlockGameTime = unlockGameTime;
             this.expireGameTime = expireGameTime;
             this.unlockAnnounced = false;
+            this.landed = type != EventType.AIRDROP;
+            this.sirenDisabled = false;
+            this.wavesSpawned = 0;
+            this.lastWaveTick = 0;
         }
     }
 
@@ -112,6 +121,17 @@ public final class EventData extends SavedData {
             t.putLong("unlock", e.unlockGameTime);
             t.putLong("expire", e.expireGameTime);
             t.putBoolean("unlockAnnounced", e.unlockAnnounced);
+            t.putBoolean("landed", e.landed);
+            t.putBoolean("sirenDisabled", e.sirenDisabled);
+            t.putInt("wavesSpawned", e.wavesSpawned);
+            t.putLong("lastWaveTick", e.lastWaveTick);
+            if (!e.debris.isEmpty()) {
+                long[] raw = new long[e.debris.size()];
+                for (int i = 0; i < e.debris.size(); i++) {
+                    raw[i] = e.debris.get(i).asLong();
+                }
+                t.putLongArray("debris", raw);
+            }
             list.add(t);
         }
         root.put("active", list);
@@ -148,6 +168,15 @@ public final class EventData extends SavedData {
                     t.getLong("expire")
             );
             ev.unlockAnnounced = t.getBoolean("unlockAnnounced");
+            ev.landed = !t.contains("landed") || t.getBoolean("landed");
+            ev.sirenDisabled = t.getBoolean("sirenDisabled");
+            ev.wavesSpawned = t.getInt("wavesSpawned");
+            ev.lastWaveTick = t.getLong("lastWaveTick");
+            if (t.contains("debris", Tag.TAG_LONG_ARRAY)) {
+                for (long raw : t.getLongArray("debris")) {
+                    ev.debris.add(BlockPos.of(raw));
+                }
+            }
             data.active.add(ev);
         }
         return data;

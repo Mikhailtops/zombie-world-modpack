@@ -2822,11 +2822,11 @@ hash = "8170401bcee1c3cf1b60903ec4f0f56b321f17a9b6fbd0448610b4eebf1eaf4d"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_military.json"
-hash = "817be785bff6c93a2be01b83ead2fd48162fceaf17f00ec484833b0d59878720"
+hash = "ba7b3df3118f10379cf39d19c8075d79314842bb303cb051a5c2dc0eb8bdb118"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_rare.json"
-hash = "877e986d08b7825837745ed463f8c2a6df21e1ac5daecf38abcb0152356063bd"
+hash = "c405c158ce4c92797da013d0d986735d9e8ec12dd6b8aedc039e76625b4a0241"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/pack.mcmeta"
@@ -3382,7 +3382,7 @@ hash = "a9bbdedc031c5fb39c88c7cd6977bbadbcbf69cf70fcac5af139206ee9a38ac6"
 
 [[files]]
 file = "config/xaerominimap.txt"
-hash = "d1637c04a75f516e26b7a552e43dd74c9d54f388344f58532dcd105bb1dda6ac"
+hash = "d5e369922ffdc77ae0f9edd884e8da77ca80c24eb09edcc8ce402bfbad5a4f9e"
 
 [[files]]
 file = "config/xaerominimap_entities.json"
@@ -7406,8 +7406,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.5.0.jar"
-hash = "c967e4e38d77ac5353e0a7df0a5b7817f282e7c2e67a58f4005a134c85a99531"
+file = "mods/zombieworld-0.6.0.jar"
+hash = "d63b9135af5980488ef455dfd3ed8f92fd78afe53db2331601fcc742b9f66cc9"
 
 [[files]]
 file = "options.txt"

@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "active=true": { "model": "zombieworld:block/siren_box_active" },
+    "active=false": { "model": "zombieworld:block/siren_box_off" }
+  }
+}

@@ -15,7 +15,9 @@
         { "type": "minecraft:item", "name": "kubejs:circuit_board", "weight": 8, "functions": [{ "function": "minecraft:set_count", "count": { "min": 1, "max": 2 } }] },
         { "type": "minecraft:item", "name": "kubejs:adrenaline_shot_enhanced", "weight": 6 },
         { "type": "minecraft:item", "name": "kubejs:morphine_shot_enhanced", "weight": 6 },
-        { "type": "minecraft:item", "name": "cure:vaccine", "weight": 7 }
+        { "type": "minecraft:item", "name": "cure:vaccine", "weight": 7 },
+        { "type": "minecraft:item", "name": "zombieworld:flare_green", "weight": 4 },
+        { "type": "minecraft:item", "name": "zombieworld:flare_red", "weight": 5 }
       ]
     },
     {
