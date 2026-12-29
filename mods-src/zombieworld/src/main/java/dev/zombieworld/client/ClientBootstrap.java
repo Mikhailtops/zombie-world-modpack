@@ -31,6 +31,7 @@ public final class ClientBootstrap {
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientZones.clear();
         ClientCityZones.clear();
+        ClientPda.clear();
         lastSession = null;
     }
 

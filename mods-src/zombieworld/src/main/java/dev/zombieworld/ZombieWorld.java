@@ -8,6 +8,7 @@ import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
+import dev.zombieworld.pda.PdaManager;
 import dev.zombieworld.zones.ZoneManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -69,6 +70,10 @@ public final class ZombieWorld {
         forgeBus.addListener(zones::playerLoggedOut);
         forgeBus.addListener(zones::serverTick);
         forgeBus.addListener(zones::onFinalizeSpawn);
+
+        var pda = new PdaManager();
+        PdaManager.setInstance(pda);
+        forgeBus.addListener(pda::playerLoggedIn);
 
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> ClientBootstrap::init);
     }

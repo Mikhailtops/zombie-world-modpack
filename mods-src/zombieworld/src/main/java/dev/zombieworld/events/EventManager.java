@@ -10,6 +10,7 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.ClaimProtection;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncEventZonesPacket;
+import dev.zombieworld.pda.PdaManager;
 import dev.zombieworld.zones.ZoneManager;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -100,9 +101,25 @@ public final class EventManager {
     private final Map<Integer, List<UUID>> dropVisuals = new HashMap<>();
     private final Map<UUID, Long> borderWarnCooldown = new HashMap<>();
     private final List<ActiveFlare> activeFlares = new ArrayList<>();
+    private final List<MarketDrop> marketDrops = new ArrayList<>();
     private EventConfig config = EventConfig.DEFAULT;
     private ClaimProtection claims;
     private int tickCounter = 0;
+
+    private static final class MarketDrop {
+        final BlockPos target;
+        final ItemStack cargo;
+        final String label;
+        double y;
+        final List<UUID> visualIds = new ArrayList<>();
+
+        MarketDrop(BlockPos target, ItemStack cargo, String label, double startY) {
+            this.target = target;
+            this.cargo = cargo;
+            this.label = label;
+            this.y = startY;
+        }
+    }
 
     public static void setInstance(EventManager manager) {
         instance = manager;
@@ -129,6 +146,14 @@ public final class EventManager {
             for (int id : List.copyOf(dropVisuals.keySet())) {
                 discardDropVisuals(city, id);
             }
+            for (MarketDrop md : marketDrops) {
+                for (UUID uuid : md.visualIds) {
+                    Entity e = city.getEntity(uuid);
+                    if (e != null) {
+                        e.discard();
+                    }
+                }
+            }
         }
         for (ServerBossEvent bar : bossBars.values()) {
             bar.removeAllPlayers();
@@ -136,6 +161,7 @@ public final class EventManager {
         bossBars.clear();
         droppingY.clear();
         dropVisuals.clear();
+        marketDrops.clear();
         borderWarnCooldown.clear();
         activeFlares.clear();
         claims = null;
@@ -229,9 +255,10 @@ public final class EventManager {
         }
         MinecraftServer server = event.getServer();
 
-        // Smooth 1-tick sky-drop loop only while an airdrop is descending
-        if (!droppingY.isEmpty()) {
+        // Smooth 1-tick sky-drop loop only while an airdrop or market parcel is descending
+        if (!droppingY.isEmpty() || !marketDrops.isEmpty()) {
             tickSkyDrops(server);
+            tickMarketDrops(server);
         }
 
         if (++tickCounter < 20) {
@@ -1039,7 +1066,87 @@ public final class EventManager {
         broadcast(server, Component.literal(text).append(btn));
     }
 
+    public void spawnMarketDrop(ServerLevel city, ServerPlayer player, ItemStack cargo, String label) {
+        BlockPos base = player.blockPosition();
+        BlockPos spot = base;
+        for (int attempt = 0; attempt < 16; attempt++) {
+            double ang = random.nextDouble() * Math.PI * 2.0;
+            int dist = 10 + random.nextInt(11);
+            int x = base.getX() + (int) Math.round(Math.cos(ang) * dist);
+            int z = base.getZ() + (int) Math.round(Math.sin(ang) * dist);
+            if (!city.hasChunkAt(new BlockPos(x, 64, z))) {
+                continue;
+            }
+            int y = city.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos cand = new BlockPos(x, y, z);
+            if (city.getBlockState(cand).isAir() && city.getBlockState(cand.below()).isSolid()) {
+                spot = cand;
+                break;
+            }
+        }
+        double startY = spot.getY() + 30.0;
+        MarketDrop md = new MarketDrop(spot, cargo, label, startY);
+        double cx = spot.getX() + 0.5;
+        double cz = spot.getZ() + 0.5;
+        addDisplayPart(city, md.visualIds, cx, startY, cz,
+                "zombieworld:airdrop_crate", Map.of("locked", "false"),
+                -0.4f, 0.0f, -0.4f, 0.8f, 0.8f, 0.8f, 0.7f);
+        addDisplayPart(city, md.visualIds, cx, startY, cz,
+                "minecraft:white_wool", Map.of(),
+                -0.95f, 1.85f, -0.95f, 1.9f, 0.25f, 1.9f, 0.0f);
+        marketDrops.add(md);
+    }
+
+    private void tickMarketDrops(MinecraftServer server) {
+        if (marketDrops.isEmpty()) {
+            return;
+        }
+        ServerLevel city = server.getLevel(CITY_KEY);
+        if (city == null) {
+            marketDrops.clear();
+            return;
+        }
+        List<MarketDrop> done = new ArrayList<>();
+        for (MarketDrop md : marketDrops) {
+            md.y -= 0.5;
+            double cx = md.target.getX() + 0.5;
+            double cz = md.target.getZ() + 0.5;
+            if (md.y <= md.target.getY() || !city.hasChunkAt(md.target)) {
+                for (UUID uuid : md.visualIds) {
+                    Entity e = city.getEntity(uuid);
+                    if (e != null) {
+                        e.discard();
+                    }
+                }
+                city.setBlock(md.target, ModBlocks.AIRDROP_CRATE.get().defaultBlockState()
+                        .setValue(AirdropCrateBlock.LOCKED, false), 3);
+                if (city.getBlockEntity(md.target) instanceof AirdropCrateBlockEntity crate) {
+                    crate.setCustomName(Component.literal("§aЗаказ: " + md.label));
+                    crate.setItem(0, md.cargo.copy());
+                    crate.setChanged();
+                }
+                city.playSound(null, md.target, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0f, 1.2f);
+                city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, cx, md.target.getY() + 0.8, cz, 8, 0.2, 0.5, 0.2, 0.02);
+                broadcastWithWaypoint(server, "§a[104.2 FM] §fПосылка «" + md.label + "» приземлилась у §f"
+                        + md.target.getX() + " " + md.target.getY() + " " + md.target.getZ(), md.label, md.target);
+                done.add(md);
+            } else {
+                for (UUID uuid : md.visualIds) {
+                    Entity e = city.getEntity(uuid);
+                    if (e != null) {
+                        e.setPos(cx, md.y, cz);
+                    }
+                }
+                if (((int) Math.round(md.y * 2)) % 3 == 0) {
+                    city.sendParticles(ParticleTypes.CLOUD, cx, md.y + 1.9, cz, 3, 0.5, 0.1, 0.5, 0.01);
+                }
+            }
+        }
+        marketDrops.removeAll(done);
+    }
+
     private static void broadcast(MinecraftServer server, Component msg) {
+        PdaManager.recordRadio(msg.getString());
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             player.sendSystemMessage(msg);
         }

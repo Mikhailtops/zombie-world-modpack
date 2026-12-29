@@ -21,11 +21,15 @@ public final class ModItems {
     public static final RegistryObject<Item> WALLET = ITEMS.register("wallet",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> PDA = ITEMS.register("pda",
+            () -> new PdaItem(new Item.Properties().stacksTo(1)));
+
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FLARE_GREEN.get());
             event.accept(FLARE_RED.get());
             event.accept(WALLET.get());
+            event.accept(PDA.get());
         }
     }
 

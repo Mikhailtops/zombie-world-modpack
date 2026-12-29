@@ -1,0 +1,126 @@
+package dev.zombieworld.net;
+
+import dev.zombieworld.client.ClientPda;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+public final class SyncPdaStatePacket {
+    public record EventInfo(int id, String typeId, String label, String status, int secondsLeft, int x, int y, int z) {}
+    public record FactionInfo(String id, String name, int score, String tier) {}
+    public record OfferInfo(int index, String title, int price) {}
+
+    public final boolean openScreen;
+    public final boolean online;
+    public final String zoneName;
+    public final String zoneTierId;
+    public final long balance;
+    public final int discountPct;
+    public final List<EventInfo> events;
+    public final List<FactionInfo> factions;
+    public final List<OfferInfo> offers;
+    public final List<String> radioLog;
+
+    public SyncPdaStatePacket(boolean openScreen, boolean online, String zoneName, String zoneTierId,
+                              long balance, int discountPct,
+                              List<EventInfo> events, List<FactionInfo> factions,
+                              List<OfferInfo> offers, List<String> radioLog) {
+        this.openScreen = openScreen;
+        this.online = online;
+        this.zoneName = zoneName;
+        this.zoneTierId = zoneTierId;
+        this.balance = balance;
+        this.discountPct = discountPct;
+        this.events = events;
+        this.factions = factions;
+        this.offers = offers;
+        this.radioLog = radioLog;
+    }
+
+    public static void encode(SyncPdaStatePacket p, FriendlyByteBuf buf) {
+        buf.writeBoolean(p.openScreen);
+        buf.writeBoolean(p.online);
+        buf.writeUtf(p.zoneName, 64);
+        buf.writeUtf(p.zoneTierId, 16);
+        buf.writeVarLong(p.balance);
+        buf.writeVarInt(p.discountPct);
+
+        buf.writeVarInt(p.events.size());
+        for (EventInfo e : p.events) {
+            buf.writeVarInt(e.id());
+            buf.writeUtf(e.typeId(), 24);
+            buf.writeUtf(e.label(), 64);
+            buf.writeUtf(e.status(), 32);
+            buf.writeVarInt(e.secondsLeft());
+            buf.writeInt(e.x());
+            buf.writeInt(e.y());
+            buf.writeInt(e.z());
+        }
+
+        buf.writeVarInt(p.factions.size());
+        for (FactionInfo f : p.factions) {
+            buf.writeUtf(f.id(), 24);
+            buf.writeUtf(f.name(), 48);
+            buf.writeVarInt(f.score());
+            buf.writeUtf(f.tier(), 32);
+        }
+
+        buf.writeVarInt(p.offers.size());
+        for (OfferInfo o : p.offers) {
+            buf.writeVarInt(o.index());
+            buf.writeUtf(o.title(), 64);
+            buf.writeVarInt(o.price());
+        }
+
+        buf.writeVarInt(p.radioLog.size());
+        for (String line : p.radioLog) {
+            buf.writeUtf(line, 128);
+        }
+    }
+
+    public static SyncPdaStatePacket decode(FriendlyByteBuf buf) {
+        boolean open = buf.readBoolean();
+        boolean online = buf.readBoolean();
+        String zName = buf.readUtf(64);
+        String zTier = buf.readUtf(16);
+        long bal = buf.readVarLong();
+        int disc = buf.readVarInt();
+
+        int ec = Math.min(32, buf.readVarInt());
+        List<EventInfo> events = new ArrayList<>(ec);
+        for (int i = 0; i < ec; i++) {
+            events.add(new EventInfo(buf.readVarInt(), buf.readUtf(24), buf.readUtf(64),
+                    buf.readUtf(32), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readInt()));
+        }
+
+        int fc = Math.min(16, buf.readVarInt());
+        List<FactionInfo> factions = new ArrayList<>(fc);
+        for (int i = 0; i < fc; i++) {
+            factions.add(new FactionInfo(buf.readUtf(24), buf.readUtf(48), buf.readVarInt(), buf.readUtf(32)));
+        }
+
+        int oc = Math.min(32, buf.readVarInt());
+        List<OfferInfo> offers = new ArrayList<>(oc);
+        for (int i = 0; i < oc; i++) {
+            offers.add(new OfferInfo(buf.readVarInt(), buf.readUtf(64), buf.readVarInt()));
+        }
+
+        int lc = Math.min(20, buf.readVarInt());
+        List<String> logs = new ArrayList<>(lc);
+        for (int i = 0; i < lc; i++) {
+            logs.add(buf.readUtf(128));
+        }
+
+        return new SyncPdaStatePacket(open, online, zName, zTier, bal, disc, events, factions, offers, logs);
+    }
+
+    public static void handle(SyncPdaStatePacket pkt, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPda.receive(pkt)));
+        ctx.get().setPacketHandled(true);
+    }
+}

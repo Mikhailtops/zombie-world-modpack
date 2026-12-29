@@ -70,6 +70,73 @@ public class WalletItem extends Item {
         return sum;
     }
 
+    public static long totalPlayerBalance(Player player) {
+        long sum = 0L;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.getItem() instanceof WalletItem) {
+                sum += totalBalance(s);
+            } else {
+                sum += (long) valueOf(s) * s.getCount();
+            }
+        }
+        return sum;
+    }
+
+    public static boolean chargePlayer(Player player, long amount) {
+        if (amount <= 0) {
+            return true;
+        }
+        if (totalPlayerBalance(player) < amount) {
+            return false;
+        }
+        Inventory inv = player.getInventory();
+        long remaining = amount;
+        // 1) Drain from wallets first (packs clean change back inside)
+        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
+            ItemStack s = inv.getItem(i);
+            if (!(s.getItem() instanceof WalletItem)) {
+                continue;
+            }
+            long wBal = totalBalance(s);
+            if (wBal <= 0) {
+                continue;
+            }
+            long take = Math.min(wBal, remaining);
+            SimpleContainer c = loadContainer(s);
+            packExact(c, wBal - take);
+            saveContainer(s, c);
+            remaining -= take;
+        }
+        // 2) If still needed, consolidate loose bills in inventory and return exact change
+        if (remaining > 0) {
+            long looseTotal = 0L;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack s = inv.getItem(i);
+                int val = valueOf(s);
+                if (val > 0) {
+                    looseTotal += (long) val * s.getCount();
+                    inv.setItem(i, ItemStack.EMPTY);
+                }
+            }
+            long change = Math.max(0L, looseTotal - remaining);
+            for (int denom : DENOMS) {
+                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("zombieworld", "ruble_" + denom));
+                while (change >= denom) {
+                    int give = (int) Math.min(item.getMaxStackSize(), change / denom);
+                    ItemStack refund = new ItemStack(item, give);
+                    if (!inv.add(refund)) {
+                        player.drop(refund, false);
+                    }
+                    change -= (long) give * denom;
+                }
+            }
+        }
+        inv.setChanged();
+        return true;
+    }
+
     private static SimpleContainer loadContainer(ItemStack wallet) {
         SimpleContainer container = new SimpleContainer(SLOTS) {
             @Override

@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -32,6 +32,21 @@ public final class ModNetwork {
                 .encoder(SyncCityZonesPacket::encode)
                 .decoder(SyncCityZonesPacket::decode)
                 .consumerMainThread(SyncCityZonesPacket::handle)
+                .add();
+        channel.messageBuilder(SyncPdaStatePacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncPdaStatePacket::encode)
+                .decoder(SyncPdaStatePacket::decode)
+                .consumerMainThread(SyncPdaStatePacket::handle)
+                .add();
+        channel.messageBuilder(PdaOrderPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(PdaOrderPacket::encode)
+                .decoder(PdaOrderPacket::decode)
+                .consumerMainThread(PdaOrderPacket::handle)
+                .add();
+        channel.messageBuilder(PdaRefreshPacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(PdaRefreshPacket::encode)
+                .decoder(PdaRefreshPacket::decode)
+                .consumerMainThread(PdaRefreshPacket::handle)
                 .add();
     }
 
@@ -56,6 +71,24 @@ public final class ModNetwork {
     public static void sendCityZonesToPlayer(ServerPlayer player, SyncCityZonesPacket pkt) {
         if (channel != null && player != null) {
             channel.send(PacketDistributor.PLAYER.with(() -> player), pkt);
+        }
+    }
+
+    public static void sendPdaState(ServerPlayer player, SyncPdaStatePacket pkt) {
+        if (channel != null && player != null) {
+            channel.send(PacketDistributor.PLAYER.with(() -> player), pkt);
+        }
+    }
+
+    public static void sendPdaOrder(int offerIndex) {
+        if (channel != null) {
+            channel.sendToServer(new PdaOrderPacket(offerIndex));
+        }
+    }
+
+    public static void sendPdaRefresh() {
+        if (channel != null) {
+            channel.sendToServer(new PdaRefreshPacket());
         }
     }
 }
