@@ -6552,6 +6552,16 @@ hash = "199c6ed7a2f1fcd6b15065d0add9b3517fef49b356e4d0e75e1b695cca2b1089"
 metafile = true
 
 [[files]]
+file = "mods/easy-npc-config-ui.pw.toml"
+hash = "ab9f2563cb0453d88db207eb34c231dc99e40631afe55cd35b13136aa595a1a3"
+metafile = true
+
+[[files]]
+file = "mods/easy-npc-core.pw.toml"
+hash = "bdab9572538ff489a99204b2dabe61e5f7d7e7b2e2412f56e362b6ee79639a93"
+metafile = true
+
+[[files]]
 file = "mods/eating-animation-forge.pw.toml"
 hash = "d9c46e6e1dfc2fe1686303273680d43a5934fde03c368827c97427010a00ac3a"
 metafile = true
@@ -7224,6 +7234,11 @@ metafile = true
 [[files]]
 file = "mods/tacz-addon.pw.toml"
 hash = "c9730cb150a94fbe19800a58a7bf57aba27daff9d20652eea88ffcf186e2c586"
+metafile = true
+
+[[files]]
+file = "mods/tacz-biome-soldiers.pw.toml"
+hash = "aff8c56592fce27ca3ed05664cd9eeec4ca3eae9c70c8e7e4eefa32a6c9d9e8b"
 metafile = true
 
 [[files]]

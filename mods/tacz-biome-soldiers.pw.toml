@@ -1,0 +1,13 @@
+name = "[TACZ] Biome Soldiers"
+filename = "[TACZ]_Biome_Soldiers-1.20.1-1.2.5.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/z1CgmFi8/versions/Lsbfgo18/%5BTACZ%5D_Biome_Soldiers-1.20.1-1.2.5.jar"
+hash-format = "sha512"
+hash = "f6387d7f4dad502a49cecb2a82e1d8966eecb244e4777bef121af2f1d6e338081f652d25be8431c41c40047aecf823e7e7455cec8b9a76f79bd34ff8bf2ed450"
+
+[update]
+[update.modrinth]
+mod-id = "z1CgmFi8"
+version = "Lsbfgo18"
