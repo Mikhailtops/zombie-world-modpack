@@ -7,8 +7,9 @@ import java.nio.file.Files;
 import java.util.regex.Pattern;
 import net.minecraftforge.fml.loading.FMLPaths;
 
-record LootConfig(long cooldownTicks, boolean clearBeforeRefill) {
-    static final LootConfig DEFAULT = new LootConfig(24000, true);
+record LootConfig(long cooldownTicks, boolean clearBeforeRefill,
+                  boolean replaceAuthoredWildChests, boolean protectWrittenBooks) {
+    static final LootConfig DEFAULT = new LootConfig(24000, true, true, true);
     private static final Pattern DURATION = Pattern.compile("([0-9]+)([mhd]?)", Pattern.CASE_INSENSITIVE);
 
     static long parseDuration(String duration) {
@@ -40,10 +41,14 @@ record LootConfig(long cooldownTicks, boolean clearBeforeRefill) {
                     ? parseDuration(json.get("defaultCooldown").getAsString()) : DEFAULT.cooldownTicks();
             boolean clear = json.has("clearBeforeRefill")
                     ? json.get("clearBeforeRefill").getAsBoolean() : DEFAULT.clearBeforeRefill();
-            return new LootConfig(cooldown, clear);
+            boolean replaceAuthored = json.has("replaceAuthoredWildChests")
+                    ? json.get("replaceAuthoredWildChests").getAsBoolean() : DEFAULT.replaceAuthoredWildChests();
+            boolean protectBooks = json.has("protectWrittenBooks")
+                    ? json.get("protectWrittenBooks").getAsBoolean() : DEFAULT.protectWrittenBooks();
+            return new LootConfig(cooldown, clear, replaceAuthored, protectBooks);
         } catch (IOException | RuntimeException invalid) {
-            LogUtils.getLogger().warn("Invalid zombieworld-loot.json; using a one-day cooldown with clearing disabled.");
-            return new LootConfig(DEFAULT.cooldownTicks(), false);
+            LogUtils.getLogger().warn("Invalid zombieworld-loot.json; using safe defaults with clearing disabled.");
+            return new LootConfig(DEFAULT.cooldownTicks(), false, false, true);
         }
     }
 }

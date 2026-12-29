@@ -1,6 +1,7 @@
 package dev.zombieworld;
 
 import dev.zombieworld.audit.AuditEvents;
+import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.loot.LootEvents;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -32,5 +33,7 @@ public final class ZombieWorld {
         forgeBus.addListener(EventPriority.LOWEST, loot::broken);
         forgeBus.addListener(EventPriority.LOWEST, loot::rememberLootTable);
         forgeBus.addListener(loot::opened);
+
+        forgeBus.addListener(FactionCommands::register);
     }
 }

@@ -113,7 +113,8 @@ final class LootCommands {
         String protection = protectedBy.isEmpty() ? "none" : protectedBy;
         var mark = selection.data().markAt(selection.location());
         if (mark == null) {
-            return success(source, "Pool: unmarked | Name: " + displayName(selection, "")
+            return success(source, "Pool: unmarked | Status: " + loot.skipReason(selection.level(), selection.data(), selection.target())
+                    + " | Name: " + displayName(selection, "")
                     + " | Protection: " + protection);
         }
         long remaining = mark.remaining(selection.level().getGameTime());

@@ -1,4 +1,6 @@
 {
   "defaultCooldown": "1d",
-  "clearBeforeRefill": true
+  "clearBeforeRefill": true,
+  "replaceAuthoredWildChests": true,
+  "protectWrittenBooks": true
 }

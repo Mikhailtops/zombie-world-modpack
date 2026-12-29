@@ -157,7 +157,11 @@ public final class LootEvents {
         ResourceLocation liveTable = target.pendingTable();
         ResourceLocation original = captured == null ? liveTable : captured;
         if (original == null && !target.inventory().isEmpty()) {
-            return false;
+            if (!config.replaceAuthoredWildChests() || isAuthoredProtected(target)) {
+                return false;
+            }
+            mark = CityLoot.choose(level, target, null, config.cooldownTicks());
+            return refill(level, data, target, mark, player, true) == Refill.FILLED;
         }
         mark = CityLoot.choose(level, target, original, config.cooldownTicks());
         if (captured != null && liveTable == null && captured.equals(mark.pool())) {
@@ -170,6 +174,38 @@ public final class LootEvents {
 
     long defaultCooldown() {
         return config.cooldownTicks();
+    }
+
+    boolean isAuthoredProtected(LootContainers.Target target) {
+        if (!config.protectWrittenBooks()) {
+            return false;
+        }
+        var inv = target.inventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var stack = inv.getItem(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (stack.is(net.minecraft.world.item.Items.WRITTEN_BOOK)
+                    || stack.is(net.minecraft.world.item.Items.WRITABLE_BOOK)
+                    || stack.hasCustomHoverName()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    String skipReason(ServerLevel level, LootData data, LootContainers.Target target) {
+        String protectedBy = protection(level, data, target);
+        if (!protectedBy.isEmpty()) {
+            return protectedBy;
+        }
+        if (target.pendingTable() == null && !target.inventory().isEmpty()) {
+            if (!config.replaceAuthoredWildChests() || isAuthoredProtected(target)) {
+                return "authored-protected";
+            }
+        }
+        return "unmarked-wild";
     }
 
     String protection(ServerLevel level, LootData data, LootContainers.Target target) {
