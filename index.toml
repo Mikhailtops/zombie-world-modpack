@@ -1050,55 +1050,55 @@ hash = "0b1b3c45343435184c9dde3149b38afcdb97953e287686ecda54385f53ebcddc"
 
 [[files]]
 file = "config/ftbquests/quests/chapter_groups.snbt"
-hash = "9bd706b237a8bfca4291e254245d35d400db2c357dae0d177f7cece229c41da6"
+hash = "b7a20570685884936d498676fb1ed79aff18ded8915bb8a0b46402397d315762"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/air_travel.snbt"
-hash = "c964031805e2280b88ca90b21e7f6169b8f53d1639866eb0aae94d1420d291ba"
+hash = "6980a9b0b03a177dacb90bcebb4d37fd9b61471e30b7cf36fbf5559b63c06f82"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/backpacks.snbt"
-hash = "e3ee06fa6b4cc671de43edbf8bf6939baadfa0207f8c2985dff015a58c567f89"
+hash = "285abf85a8abd06c9ffa3789eb51bd35d9104e1dde4cb87a7e1f8f6c30cc5d19"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ballistics_division.snbt"
-hash = "2e66743aa74651053289ec730d2b929c12e92c58a975adc4f9a23772bc84e251"
+hash = "94370bcfa5e22055d0f6c4630fb48c6576a67cb2be8484f6482f7316105d5502"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/base_security.snbt"
-hash = "f7e1a97df1516ccec9b47839b480bfee08b0bd8c75064b2d62f05a6b9a47b641"
+hash = "99f93a0d31a8558696b36f96b28db43ae15b2600ea4a1823184473a0970f4690"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/chestplates.snbt"
-hash = "b1b11ed3a5532c918230420e2a4badeb38b70f562e88d75ec5020f97fd396def"
+hash = "8baf3ade60e407f40c421c315fc246c34774d0bcb361ea9302f8ae08d3c47564"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/close_combat_weapons.snbt"
-hash = "a490467cf3e58549cba07cd666d9d1ccdb3491ae67b2ad9b26f81be5108ac822"
+hash = "e105e1a2d6f2d9fc8d5a038dbb3c3ab60745d6f94f0c44c589b9179ee02f1aa7"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create_t1.snbt"
-hash = "797bae5c4e9a9878275ad5b8aca9b196322a7ea1a99af04001575b5d70ecf2e6"
+hash = "42770645919a63e1f47d3fc02b68d02e1ad95708fb122e82eb847e25c15594c2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create_t2.snbt"
-hash = "4a1284c897ff277ab3fd4379cac2ab117f06a2d84d82885d73cd2b8af56b2977"
+hash = "53d4ddfefb48af6f1840582e28b7d88e78bcda8d245c447a4a4db65e2c9e3f2d"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create_t3.snbt"
-hash = "6b17f7a91e6850fb80361512ff426c07de686d12b1725e6792aafaefdecdf0bf"
+hash = "40c37a3846f85b4c760a843d2c5ad468548d522c9f5f0651c4c492fbf9721a9e"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/culinary_craft.snbt"
-hash = "a1f0faa2f106bc41af67120d31690f844596cd7e54d0641613cacb44d4bc185f"
+hash = "2e7232107470b1185951322db99046bbaacc264cacf07e3cb853f1f000677b53"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/guides_and_tips.snbt"
-hash = "58389c26425798f6ccb817dc92f7172e3cdd970994844f0a97b863068a33bf11"
+hash = "e2e033dd6f0bccf74efeb5b7f0608a51dd1f47f33066bc5e510c9a90a3d43014"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/land_travel.snbt"
-hash = "f0911cccb381660065ed21accee82a8e38c4beb21669105764c57252d32284bc"
+hash = "1decfb480584036b3b8319c0c1014db5f47ee09c66c77b54a38ad484b7f12e90"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"

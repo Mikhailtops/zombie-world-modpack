@@ -17,7 +17,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Every man needs a place to work. Time to build your first &l&6workbench&r&l&8&r where ideas turn into firepower. "]
+			description: ["Каждому выжившему нужен свой верстак. Время собрать первый &l&6оружейный стол&r&l&8&r, где идеи превращаются в огневую мощь."]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -42,14 +42,14 @@
 				}
 				type: "item"
 			}]
-			title: "Tier 1 guns"
+			title: "Оружие 1-го уровня"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
 			dependency_requirement: "one_completed"
-			description: ["Two options with two &l&3very different experiences.&r&r Both fun to use!"]
+			description: ["Два ствола — два &l&3совсем разных характера.&r&r Оба хороши в деле!"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -85,13 +85,13 @@
 					type: "item"
 				}
 			]
-			title: "T1 Pistols"
+			title: "Пистолеты T1"
 			x: -1.5d
 			y: -2.0d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["&6&lCheap ammo&r&r and &4&llarge capacity&r&r make this a great gun. Just keep in mind it can quickly overheat.&r&r"]
+			description: ["&6&lДешёвые патроны&r&r и &4&lёмкий магазин&r&r делают его отличным выбором. Только следи за перегревом.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -111,13 +111,13 @@
 				}
 				type: "item"
 			}]
-			title: "T1 SMGs"
+			title: "ПП T1"
 			x: 0.0d
 			y: -3.5d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["These type of guns hold &l&9little rounds&r&r but they &l&4pack a punch!&r&r"]
+			description: ["Вместимость &l&9небольшая&r&r, зато &l&4бьют как кувалда!&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -167,37 +167,37 @@
 					type: "item"
 				}
 			]
-			title: "T1 Shotguns"
+			title: "Дробовики T1"
 			x: -1.5d
 			y: -3.5d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["&rMajor leap in &6&lprecision engineering&r&r and &a&lcostly materials&r&r. Designed for crafting &l&chigh-performance weapons&r&r. These weapons are &9&lmodern-era&r&r weapons."]
+			description: ["&rКрупный скачок в &6&lточной механике&r&r и &a&lдорогих материалах&r&r. Открывает &l&cмощное&r&r &9&lсовременное оружие.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: false
 			id: "3E62F68250F25F92"
 			shape: "square"
 			size: 1.5d
-			subtitle: "Craftable in the tier 1 workbench"
+			subtitle: "Крафтится на верстаке 1-го уровня"
 			tasks: [{
 				id: "1F96ACEB57B07A1F"
 				item: "tacz:gun_smith_table"
 				type: "item"
 			}]
-			title: "Tier 2 guns"
+			title: "Оружие 2-го уровня"
 			x: 7.5d
 			y: 0.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["The most &6&ladvanced&r&r weapons craftable. Requires great quantities of &r&rrare&r&r and &a&lexpensive&r&r to make components, some of which come from the &9&lDepths.&r&r"]
+			description: ["Самое &6&lпродвинутое&r&r оружие для крафта. Требует много &r&rредких&r&r и &a&lдорогих&r&r компонентов — часть из них добывается в &9&lопасных зонах за Периметром.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: false
 			id: "4E01EBBFE3D4E4CB"
 			shape: "square"
 			size: 1.5d
-			subtitle: "Craftable in the tier 2 workbench"
+			subtitle: "Крафтится на верстаке 2-го уровня"
 			tasks: [{
 				id: "317FD82A5F4E8C0B"
 				item: {
@@ -209,13 +209,13 @@
 				}
 				type: "item"
 			}]
-			title: "Tier 3 guns"
+			title: "Оружие 3-го уровня"
 			x: 14.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["Learn to &e&lassemble&r&r, &e&lload&r&r, and test fire a &9&lmodern pistol&r&r. The very First step in &l&3modern-era ballistics&r&r. "]
+			description: ["Научись &e&lсобирать&r&r, &e&lзаряжать&r&r и пристреливать &9&lсовременный пистолет&r&r. Первый шаг в &l&3современной баллистике.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -335,13 +335,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 Pistols"
+			title: "Пистолеты T2"
 			x: 7.5d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["The &l&6Attachment Table&r&r is where you can craft &d&lattachments&r&r for your guns to make your guns&b &lperform way better&r&r in fights against the undead or against your enemies!"]
+			description: ["На &l&6столе обвесов&r&r можно собрать &d&lмодули&r&r для оружия, чтобы оно &b&lработало ещё эффективнее&r&r против зомби и врагов!"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "144B05480CB22A1B"
@@ -359,13 +359,13 @@
 				match_nbt: true
 				type: "item"
 			}]
-			title: "Attachment Table"
+			title: "Стол обвесов"
 			x: 7.5d
 			y: 1.9500000000000002d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["These rifles are great &3&lall-rounders.&r&r Three options, one for any budget.&r&r"]
+			description: ["Отличные &3&lуниверсальные винтовки.&r&r Три варианта под любой бюджет.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -415,13 +415,13 @@
 					type: "item"
 				}
 			]
-			title: "T1 Rifles"
+			title: "Винтовки T1"
 			x: 1.5d
 			y: -2.0d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["Snipers are expensive and slow to reload but deal &3&llots of damage.&r&r Perfect for taking out foes from a distance.&r&r"]
+			description: ["Снайперские винтовки дороги и медленно перезаряжаются, но наносят &3&lогромный урон.&r&r Идеальны для снятия целей издалека.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -457,13 +457,13 @@
 					type: "item"
 				}
 			]
-			title: "T1 Snipers"
+			title: "Снайперские винтовки T1"
 			x: 0.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["An &4&lSMG&r&r is great for &a&lbullet capacity&r&r and&l &dfire rate&r&r but &l&bnot the best choice for damage!&r &r"]
+			description: ["&4&lПП&r&r хорош &a&lобъёмом магазина&r&r и &l&dскорострельностью&r&r, но &l&bпо урону за выстрел уступает!&r &r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -546,13 +546,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 SMGs"
+			title: "ПП T2"
 			x: 6.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["&1&lAssault Rifles&r&r are &l&dgreat for medium-long range&r&r and have&a&l decent damage&r&r and &l&aammo capacity!&r&r"]
+			description: ["&1&lШтурмовые винтовки&r&r &l&dотлично работают на средней и дальней дистанции&r&r, сочетая &a&lнеплохой урон&r&r и &l&aхороший магазин!&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -800,13 +800,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 Assault Rifles"
+			title: "Штурмовые винтовки T2"
 			x: 9.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["&0&lShotguns&r&r are very &l&6good for damage&r&r but most shotguns &b&ldon't hold that much ammo&r&r and &l&btake a long time to reload!&r&r"]
+			description: ["&0&lДробовики&r&r выдают &l&6огромный урон&r&r, но у большинства &b&lмаленький магазин&r&r и &l&bдолгая перезарядка!&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -878,13 +878,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 Shotguns"
+			title: "Дробовики T2"
 			x: 6.0d
 			y: -3.5d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["&0&lSnipers&r&r are the best option for &l&9long ranged fights&r&r! Snipers &2&lpack a powerful punch&r&r but have a &4&lslow reload time&r&r and &4&llow ammo capacity!&r &r"]
+			description: ["&0&lСнайперки&r&r — лучший выбор для &l&9дальнего боя&r&r! &2&lМощный выстрел&r&r, но &4&lмедленная перезарядка&r&r и &4&lмало патронов!&r &r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -956,13 +956,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 Snipers"
+			title: "Снайперские винтовки T2"
 			x: 7.5d
 			y: -3.5d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["&l&8Explosive Weapons&r&r are &l&6extremely good for splash damage&r&r and &b&ldamage in general&r!&r RPGs and Grenade launchers both have &9&lvery low ammo capacity&r&r and&9 &ltake a while to reload!&r &r"]
+			description: ["&l&8Взрывное оружие&r&r даёт &l&6страшный урон по площади&r&r и &b&lвысокий общий урон&r!&r У РПГ и гранатомётов &9&lмалый боезапас&r&r и &9&lдолгая перезарядка!&r &r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1002,13 +1002,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 Heavy Guns"
+			title: "Тяжёлое оружие T2"
 			x: 7.5d
 			y: -5.0d
 		}
 		{
 			dependencies: ["3E62F68250F25F92"]
-			description: ["&l&0Machine Guns&r&r are &l&4very powerful&r&r for hoards of enemies! Machine Guns can &d&lcarry a very good amount of ammo&r&r and have a &b&lvery high fire rate!&r&r"]
+			description: ["&l&0Пулемёты&r&r &l&4смертоносны&r&r против орд! Вмещают &d&lогромный короб патронов&r&r и имеют &b&lбешеную скорострельность!&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1048,13 +1048,13 @@
 					type: "item"
 				}
 			]
-			title: "T2 Machine Guns"
+			title: "Пулемёты T2"
 			x: 9.0d
 			y: -3.5d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["These aren't just sidearms anymore, they're &9&lpocket cannons&r&r. &6&lCompact&r&r, &l&clethal&r&r, and &l&afaster than your reflexes.&r&r "]
+			description: ["Это уже не просто пистолеты, а &9&lкарманные пушки&r&r. &6&lКомпактные&r&r, &l&cсмертельные&r&r и &l&aбыстрее твоих рефлексов.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1142,13 +1142,13 @@
 					type: "item"
 				}
 			]
-			title: "T3 Pistols"
+			title: "Пистолеты T3"
 			x: 12.5d
 			y: -1.5d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["&8&lFast, fierce, flawless.&r&r Spray, pray and &l&cwatch the world melt&r&r. "]
+			description: ["&8&lБыстро, яростно, безотказно.&r&r Зажимаешь спуск — и &l&cвсё вокруг превращается в решето.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1170,13 +1170,13 @@
 				optional_task: true
 				type: "item"
 			}]
-			title: "T3 SMG"
+			title: "ПП T3"
 			x: 12.5d
 			y: -3.0d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["The definition of &8&lclose-quarters dominance.&r&r Designed for those who prefer their fights up &4&lclose and personal&r&r. &6&lVery lethal&r&r and can&l &1take down anything&r&r in it's path."]
+			description: ["Абсолютное &8&lдоминирование вблизи.&r&r Для тех, кто любит решать вопросы &4&lв упор&r&r. &6&lКрайне смертоносен&r&r и &l&1сносит всё&r&r на своём пути."]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1198,13 +1198,13 @@
 				optional_task: true
 				type: "item"
 			}]
-			title: "T3 Shotgun"
+			title: "Дробовик T3"
 			x: 14.0d
 			y: -1.5d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["These don't just hit targets, they&4 &lmake targets reconsider their life choices&r&r. &6&lSleek&r&r, &l&6brutal&r&r, and &6&lblessed with questionable enhancements&r&r."]
+			description: ["Они не просто поражают цель — они &4&lставят точку в споре&r&r. &6&lТочные&r&r, &l&6жестокие&r&r и &6&lнапичканные редкими модификациями.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1292,13 +1292,13 @@
 					type: "item"
 				}
 			]
-			title: "T3 Rifles"
+			title: "Винтовки T3"
 			x: 14.0d
 			y: -3.0d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["Sustained &4&lfire supremacy&r&r. &c&lUnrelenting&r&r. &4&lUnforgiving&r&r. &l&cUnavoidable.&r&r"]
+			description: ["Непрерывное &4&lогневое превосходство&r&r. &c&lНеудержимый&r&r. &4&lБеспощадный&r&r. &l&cНеотвратимый.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_dependent_lines: true
@@ -1321,13 +1321,13 @@
 				optional_task: true
 				type: "item"
 			}]
-			title: "T3 Machine Gun"
+			title: "Пулемёт T3"
 			x: 15.5d
 			y: -3.0d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["A &4&lhigh-capacity&r&r, &4&lstabilized ordance system&r&r built to deliver surgical &4&lsurface-to-surface demolition&r&r. &9&lExtreme lethal damage and range.&r&r"]
+			description: ["&4&lЁмкая&r&r, &4&lстабилизированная система&r&r для точечного &4&lсноса целей на дистанции.&r&r &9&lКолоссальный урон и дальность.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1349,13 +1349,13 @@
 				optional_task: true
 				type: "item"
 			}]
-			title: "T3 Heavy Weapon"
+			title: "Тяжёлое оружие T3"
 			x: 12.5d
 			y: -4.5d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["Engineered for &l&4absolute precision&r&r. Even across biomes, when you pull the trigger, &9&ldistance stops being a defense&r&r. "]
+			description: ["Созданы для &l&4абсолютной точности&r&r. Когда нажимаешь спуск, &9&lдистанция перестаёт спасать.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1411,13 +1411,13 @@
 					type: "item"
 				}
 			]
-			title: "T3 Snipers"
+			title: "Снайперские винтовки T3"
 			x: 15.5d
 			y: -4.5d
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["The &l&eQuick Colorizer&r&r &l&callows you to customize your guns&r&r by adding paint to them! "]
+			description: ["&l&eБыстрая покраска&r&r &l&cпозволяет кастомизировать оружие&r&r разными расцветками!"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2C576AE5D3104D76"
@@ -1441,10 +1441,10 @@
 		{
 			dependencies: ["3E62F68250F25F92"]
 			description: [
-				"The Tier 3 guns are &a&lvery expensive&r&r but worth it! Once you get your hands on a Tier 3 gun, you are &4&lconsidered unstoppable!&r&r"
+				"Оружие 3-го уровня &a&lочень дорогое&r&r, но оно того стоит! С таким стволом тебя &4&lпочти невозможно остановить!&r&r"
 				""
-				"The resources for T3 guns can &0&lprimarily be found in The Depths...&r&r. The depths is a dark eerie place with tons of strange beefed up and stronger zombies...?"
-				"If you get past them, valuable ores for gun crafting await you..."
+				"Ресурсы для T3-оружия &0&lв основном добываются за Периметром и в опасных зонах...&r&r Там полно усиленных заражённых и серьёзной угрозы."
+				"Если пробьёшься сквозь них — ценные материалы для топового оружия твои..."
 			]
 			disable_toast: true
 			hide_dependency_lines: true
@@ -1455,7 +1455,7 @@
 			size: 2.0d
 			tasks: [{
 				id: "4B68D5A58558BC38"
-				title: "Where to find the materials for the T3 Guns!"
+				title: "Где искать материалы для T3-оружия!"
 				type: "checkmark"
 			}]
 			x: 18.0d
@@ -1463,7 +1463,7 @@
 		}
 		{
 			dependencies: ["4E01EBBFE3D4E4CB"]
-			description: ["The definition of &8&lclose-quarters dominance.&r&r Designed for those who prefer their fights up &4&lclose and personal&r&r. &6&lVery lethal&r&r and can&l &1take down anything&r&r in it's path. This version of the T3 Shotgun is EVEN MORE lethal since it shoots &a&lthermites shells&r&r that can &4&lpierce through heavy armor!&r&r"]
+			description: ["Абсолютное &8&lдоминирование вблизи.&r&r Для тех, кто любит решать вопросы &4&lв упор&r&r. &6&lКрайне смертоносен&r&r и &l&1сносит всё&r&r на пути. Эта версия ещё страшнее — стреляет &a&lтермитными зарядами&r&r, которые &4&lпрожигают тяжёлую броню!&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1483,13 +1483,13 @@
 				}
 				type: "item"
 			}]
-			title: "T3 Thermite Shotgun"
+			title: "Термитный дробовик T3"
 			x: 15.5d
 			y: -1.5d
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["The &3&lAmmo Assembly table&r&r is where you can &e&lcraft your ammunition&r&r to fend off against zombies and foes! "]
+			description: ["На &3&lверстаке боеприпасов&r&r можно &e&lкрафтить патроны&r&r, чтобы отбиваться от зомби и врагов!"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "175C8EEADBDF2A26"
@@ -1511,7 +1511,7 @@
 		}
 		{
 			dependencies: ["7222DB65683EC5D4"]
-			description: ["Wnat something that shoots &l&4explosives&r&r for cheap? This is the gun for you."]
+			description: ["Хочешь стрелять &l&4взрывчаткой&r&r по дешёвке? Тогда это твой вариант."]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -1531,10 +1531,10 @@
 				}
 				type: "item"
 			}]
-			title: "T1 Heavy Weapons"
+			title: "Тяжёлое оружие T1"
 			x: 1.5d
 			y: -3.5d
 		}
 	]
-	title: " Ballistics Division"
+	title: " Баллистика (TaCZ)"
 }

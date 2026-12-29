@@ -16,7 +16,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Roughly carved from the nearest tree and held together by &d&lsheer determination&r&r. It won't win you any duels against the horrors that lay across the lands but its&4&l better that swinging your bare hands&r&r. "]
+			description: ["Грубо вытесано из ближайшей ветки и держится на &d&lодном упрямстве&r&r. Против тварей вокруг не панацея, но всё же &4&lлучше голых кулаков&r&r."]
 			disable_toast: true
 			id: "0BCB004FA6A01BF8"
 			shape: "diamond"
@@ -38,7 +38,7 @@
 		}
 		{
 			dependencies: ["0BCB004FA6A01BF8"]
-			description: ["A &1&lsturdier step up from splinter-filled sticks&r&r, this blade is chipped, heavy, and &6&lundeniably reliable&r&r. It won't cut clean, but &e&lit'll get the job done&r&r. "]
+			description: ["&1&lШаг вперёд после щепок и палок&r&r: тяжёлый, со сколами, но &6&lнадёжный&r&r. Режет грубо, зато &e&lдело своё делает&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6D15A626155B0D6A"
@@ -61,7 +61,7 @@
 		}
 		{
 			dependencies: ["6D15A626155B0D6A"]
-			description: ["Forged with purpose and &6&lsharpened with intent&r&r, this blade carries real weight and &c&lreal promise&r&r. Cold iron &5&lbites deeper than wood or stone&r&r, giving you a fighting chance. "]
+			description: ["Выкован с расчётом и &6&lзаточен на совесть&r&r. Холодное железо &5&lбьёт глубже дерева и камня&r&r и даёт &c&lреальный шанс выжить&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "5407B87CFE190230"
@@ -84,7 +84,7 @@
 		}
 		{
 			dependencies: ["5407B87CFE190230"]
-			description: ["Crafted from &b&lrare crystal-hard diamond&r&r, &4&lthis blade delivers sharp, dependable power&r&r. Its edge &8&lholds strong even against tougher foes&r&r, making it a trusted upgrade for any adventurer."]
+			description: ["Вырезан из &b&lредкого твёрдого алмаза&r&r — &4&lострый и безотказный клинок&r&r. &8&lДержит кромку даже против крепких врагов&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1D9368A135D2BF82"
@@ -107,7 +107,7 @@
 		}
 		{
 			dependencies: ["1D9368A135D2BF82"]
-			description: ["Forged from &0&lancient Netherite ingots&r&r, this blade is &6&lheavy, dark, and incredibly resilient&r&r. Its edge &c&lstays sharp through fire and battle&r&r alike, making it a weapon worthy of any seasoned adventurer."]
+			description: ["Выкован из &0&lнезеритовых слитков&r&r: &6&lтяжёлый, тёмный и невероятно живучий&r&r. &c&lНе тупится ни в огне, ни в бою&r&r — оружие для опытного выжившего."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "632C6A0D7C953F3B"
@@ -130,7 +130,7 @@
 		}
 		{
 			dependencies: ["6D15A626155B0D6A"]
-			description: ["A simple wooden bat built for the field, now repurposed for survival. &2&lLight,&r&r &1&lquick&r&r, and &8&ldependable when you need a clean swing.&r&r"]
+			description: ["Обычная деревянная бита, приспособленная для выживания. &2&lЛёгкая,&r&r &1&lбыстрая&r&r и &8&lнадёжная, когда нужен чёткий удар.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "27575A44C72B2124"
@@ -152,7 +152,7 @@
 		}
 		{
 			dependencies: ["27575A44C72B2124"]
-			description: ["A classic bat &4&lwrapped in cruel barbed wire&r&r. &d&lSwings heavier&r&r, &c&lhits harder&r&r, and &0&lleaves a mark no zombie forgets&r&r."]
+			description: ["Классическая бита, &4&lобмотанная колючей проволокой&r&r. &d&lТяжелее замах&r&r, &c&lбольнее удар&r&r — &0&lзомби точно не забудут.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7E10A503FF9542BD"
@@ -175,7 +175,7 @@
 		}
 		{
 			dependencies: ["7E10A503FF9542BD"]
-			description: ["A &8&lreinforced metal bat&r&r built for force over finesse. Its solid weight delivers &e&lsatisfying impact&r&r, &3&lperfect for clearing space when things get too close&r&r."]
+			description: ["&8&lУсиленная металлическая бита&r&r: грубая сила вместо изящества. Солидный вес даёт &e&lуверенный отброс&r&r — &3&lидеально, когда толпа подошла слишком близко.&r&r"]
 			disable_toast: true
 			id: "11C45FAEB1609B48"
 			shape: "diamond"
@@ -197,7 +197,7 @@
 		}
 		{
 			dependencies: ["6D15A626155B0D6A"]
-			description: ["A &d&lheavy, industrial wrench&r&r once meant for plumbing. Its &8&lweight and grip&r&r make it surprisingly effective for… other kinds of problems."]
+			description: ["&d&lТяжёлый разводной ключ&r&r для труб. Его &8&lвес и хват&r&r неожиданно хорошо решают… совсем другие проблемы."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "04F893821EE25CA7"
@@ -221,7 +221,7 @@
 		{
 			dependencies: ["04F893821EE25CA7"]
 			description: [
-				"A &4&ldependable tool&r&r for prying open doors or closing them on threats. &6&lSturdy&r&r, &e&lsimple&r&r, and &0&l&lalways ready for work.&r&r"
+				"&4&lНадёжный инструмент&r&r, чтобы вскрывать двери или закрывать ими дорогу врагам. &6&lПрочный&r&r, &e&lпростой&r&r и &0&l&lвсегда готовый к делу.&r&r"
 				"&r"
 			]
 			disable_toast: true
@@ -246,7 +246,7 @@
 		}
 		{
 			dependencies: ["6D15A626155B0D6A"]
-			description: ["Standard issue crowd-control tool. &a&lLightweight&r&r, &9&lsturdy&r&r, and &c&lreliable for quick strikes&r&r when you need precision over power."]
+			description: ["Штатный инструмент разгона толпы. &a&lЛёгкая&r&r, &9&lпрочная&r&r и &c&lудобная для быстрых ударов&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "71C6AC86F14F04D5"
@@ -269,7 +269,7 @@
 		}
 		{
 			dependencies: ["1D9368A135D2BF82"]
-			description: ["Once a simple traffic sign, now a &2&lblunt instrument of warning&r&r.&l &3Heavy and unwieldy&r&r, it’s &7&lperfect for making sure whatever’s coming learns to stop—permanently.&r&r"]
+			description: ["Когда-то дорожный знак, теперь — &2&lтяжёлое напоминание об остановке&r&r. &l&3Громоздкий&r&r, зато &7&lуспокаивает всё, что движется — навсегда.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "637B7EE4D16DC0A3"
@@ -292,7 +292,7 @@
 		}
 		{
 			dependencies: ["637B7EE4D16DC0A3"]
-			description: ["A massive hammer built for breaking concrete, now breaking… other things. &6&lSlow to swing&r&r, but &4&l&ldevastating when it lands.&r&r&r"]
+			description: ["Огромная кувалда для бетона, теперь ломающая… другое. &6&lМедленный замах&r&r, но &4&l&lсокрушительное попадание.&r&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7A7C845473EF31E0"
@@ -315,7 +315,7 @@
 		}
 		{
 			dependencies: ["1D9368A135D2BF82"]
-			description: ["A small, balanced axe designed for &2&l close combat&r&r. &c&lLight&r&r, &6&lsharp&r,&r and &l&bsurprisingly versatile when chaos comes calling.&r&r"]
+			description: ["Небольшой сбалансированный топор для &2&lближнего боя&r&r. &c&lЛёгкий&r&r, &6&lострый&r,&r &l&bуниверсальный в любом замесе.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "59A26BFCA800F84A"
@@ -339,7 +339,7 @@
 		{
 			dependencies: ["59A26BFCA800F84A"]
 			description: [
-				"Originally meant for emergencies, now &c&lmeant for survival&r&r. &8&lHeavy&r,&r &b&lsharp,&r&r and &6&lperfect for clearing obstacles or enemies."
+				"Создан для чрезвычайных ситуаций — а теперь &c&lдля выживания&r&r. &8&lТяжёлый&r,&r &b&lострый&r&r и &6&lодинаково хорош против дверей и зомби."
 				"&r&r"
 			]
 			disable_toast: true
@@ -364,7 +364,7 @@
 		}
 		{
 			dependencies: ["3582C95413D21B39"]
-			description: ["A contemporary take on a classic tool. &1&lDurable&r&r,&5 &lwell balanced&r&r, and &8&ldesigned to chop efficiently—whether wood or something less innocent.&r&r"]
+			description: ["Современная версия классического топора. &1&lПрочный&r&r, &5&lудобный&r&r и &8&lрубит эффективно — будь то дерево или что-то менее мирное.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6B24C823436C25AB"
@@ -387,7 +387,7 @@
 		}
 		{
 			dependencies: ["5407B87CFE190230"]
-			description: ["A short, &4&lrazor-edged&r&r blade crafted for&8&l swift&r&r, &l&9precise strikes&r.&r &5&lLight in the hand and deadly up close&r.&r"]
+			description: ["Короткий, &4&lкак бритва острый&r&r клинок для &8&lбыстрых&r&r и &l&9точных ударов&r.&r &5&lЛёгкий в руке и смертельный вплотную&r.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1C6FDADEA7909A74"
@@ -409,7 +409,7 @@
 		}
 		{
 			dependencies: ["1C6FDADEA7909A74"]
-			description: ["A &8&lfinely forged curved blade&r&r with a &9&lclean,&r&r &6&lconfident cut&r&r.&3 &lBalanced and sharp&r&r, it rewards skill with unmatched slicing power."]
+			description: ["&8&lОтлично выкованный изогнутый клинок&r&r с &9&lчистым&r&r и &6&lуверенным резом&r&r. &3&lСбалансированный и острый&r&r — раскрывается в умелых руках."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7251A696BC0DA190"
@@ -431,7 +431,7 @@
 		}
 		{
 			dependencies: ["5407B87CFE190230"]
-			description: ["A crude saw once meant for bones, now repurposed for survival. &4&lSlow and brutal,&r&r it’s more about &a&lleaving a mark than finesse.&r&r"]
+			description: ["Грубая пила по кости, перекочевавшая в руки выживших. &4&lМедленная и жестокая&r&r — &a&lурон важнее изящества.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3D3BFB45C699D843"
@@ -454,7 +454,7 @@
 		}
 		{
 			dependencies: ["3D3BFB45C699D843"]
-			description: ["A broad, sharp blade designed for &2&lhacking through thick foliage&r&r or worse.&c&l Lightweight&r&r,&l&3 deadly&r&r, and &a&lperfect for clearing a path&r&r."]
+			description: ["Широкий острый клинок для &2&lпрорубания зарослей&r&r и всего похуже. &c&lЛёгкое&r&r, &l&3смертоносное&r&r и &a&lотлично расчищает путь.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7E1D23875B6C5C5D"
@@ -477,7 +477,7 @@
 		}
 		{
 			dependencies: ["5407B87CFE190230"]
-			description: ["Forged from &1&lsolid steel&r&r, this sword is &l&creliable and sharp&r&r. Strong enough to &6&lhold its edge against both the living and the infected.&r&r"]
+			description: ["Выкован из &1&lпрочной стали&r&r: этот меч &l&cнадёжный и острый&r&r. &6&lДержит заточку и против живых, и против заражённых.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7FFEC8B3D3FBE25A"
@@ -500,7 +500,7 @@
 		}
 		{
 			dependencies: ["7FFEC8B3D3FBE25A"]
-			description: ["&0&lLight yet incredibly strong,&r&r this sword &6&lslices with precision&r&r and endures where others would bend. A &l&dweapon for those who demand the best.&r&r"]
+			description: ["&0&lЛёгкий, но невероятно прочный&r&r меч: &6&lрежет точно&r&r и выдерживает там, где другие гнутся. &l&dОружие для тех, кто берёт лучшее.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2DF5D939F5FEACB6"
@@ -522,5 +522,5 @@
 			y: 3.5d
 		}
 	]
-	title: "Close Combat Weapons"
+	title: "Ближний бой"
 }

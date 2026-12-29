@@ -10,7 +10,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["A&6 &lreliable heat source for cooking meals&r.&r Powers cooking pots and skillets without needing constant fuel, making it ideal for a permanent kitchen setup."]
+			description: ["&6&lНадёжный источник жара для готовки.&r&r Питает котелки и сковородки без постоянного расхода топлива — идеально для постоянной кухни на базе."]
 			disable_toast: true
 			id: "0B9D47E14D289743"
 			shape: "rsquare"
@@ -26,7 +26,7 @@
 		}
 		{
 			dependencies: ["2A81B39D451B7D48"]
-			description: ["Place it over a heat source to &6&lcombine multiple ingredients into nourishing dishes.&r&r"]
+			description: ["Поставь над источником жара, чтобы &6&lобъединять ингредиенты в сытные блюда.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "666AC41187A08647"
@@ -43,7 +43,7 @@
 		}
 		{
 			dependencies: ["0B9D47E14D289743"]
-			description: ["A piece of wood used for &e&lcutting things precisely. &r&r "]
+			description: ["Деревянная доска для &e&lаккуратной нарезки продуктов.&r&r "]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "20F65F7D7BD56E65"
@@ -60,7 +60,7 @@
 		}
 		{
 			dependencies: ["0B9D47E14D289743"]
-			description: ["A crude but functional cutting tool."]
+			description: ["Простой, но рабочий инструмент для нарезки."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1C98D253150170C3"
@@ -82,7 +82,7 @@
 		}
 		{
 			dependencies: ["1C98D253150170C3"]
-			description: ["A durable and reliable kitchen tool. &7&lSlices ingredients more efficiently&r&r and lasts longer than primitive knives."]
+			description: ["Прочный и удобный кухонный нож. &7&lРежет продукты эффективнее&r&r и служит дольше примитивных клинков."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "5A2AB1FE8DB0AC21"
@@ -104,7 +104,7 @@
 		}
 		{
 			dependencies: ["5A2AB1FE8DB0AC21"]
-			description: ["A high-quality knife with exceptional durability."]
+			description: ["Качественный нож с отличной прочностью."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1DEB0DBAD51B96D1"
@@ -126,7 +126,7 @@
 		}
 		{
 			dependencies: ["1DEB0DBAD51B96D1"]
-			description: ["The ultimate culinary tool. Extremely durable and fireproof, &4&lperfect for master chefs preparing meals in the harshest environments.&r&r"]
+			description: ["Вершина кулинарного ремесла. Невероятно прочный и огнестойкий — &4&lидеален для поваров в самых суровых условиях.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3C6E45B7348BE892"
@@ -147,14 +147,14 @@
 			y: 1.0d
 		}
 		{
-			description: ["Growable crops and wild plants that form the foundation of farming."]
+			description: ["Культуры и дикие растения — основа фермерства."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: "farmersdelight:wild_beetroots"
 			id: "54B2852C16258AB9"
 			shape: "rsquare"
 			size: 1.5d
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "6FF810E529E3AA10"
@@ -206,13 +206,13 @@
 					type: "item"
 				}
 			]
-			title: "Plants"
+			title: "Растения"
 			x: -2.0d
 			y: 3.0d
 		}
 		{
 			dependencies: ["54B2852C16258AB9"]
-			description: ["Fresh produce harvested from farms and wild plants. Used in a &d&lwide variety of meals, from simple salads to complex dishes.&r&r"]
+			description: ["Свежий урожай с грядок и дикой природы. Идёт в &d&lмножество блюд — от простых салатов до сытных обедов.&r&r"]
 			disable_toast: true
 			hide_dependent_lines: true
 			hide_until_deps_complete: true
@@ -220,7 +220,7 @@
 			id: "69914734C120A4FF"
 			shape: "rsquare"
 			size: 2.0d
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "382E63BC6F7774B6"
@@ -272,13 +272,13 @@
 					type: "item"
 				}
 			]
-			title: "Fruits + Veggies"
+			title: "Фрукты и овощи"
 			x: 1.0d
 			y: 3.0d
 		}
 		{
 			dependencies: ["0B9D47E14D289743"]
-			description: ["Ideal for cooking meats and vegetables quickly over an open flame."]
+			description: ["Отлично подходит для быстрой жарки мяса и овощей на огне."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2A81B39D451B7D48"
@@ -300,7 +300,7 @@
 		}
 		{
 			dependencies: ["2A81B39D451B7D48"]
-			description: ["A simple container used to hold soups, stews, and salads. &c&lRequired for serving many meals and often returned after eating.&r&r"]
+			description: ["Простая посуда для супов, рагу и салатов. &c&lНужна для многих блюд и обычно возвращается после еды.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6037D6EC97FD4FC2"
@@ -316,13 +316,13 @@
 		}
 		{
 			dependencies: ["20F65F7D7BD56E65"]
-			description: ["Meat that has been &l&4properly butchered&r&r and prepared for cooking."]
+			description: ["Мясо, &l&4аккуратно разделанное&r&r и готовое к готовке."]
 			disable_toast: true
 			hide_dependent_lines: true
 			hide_until_deps_complete: true
 			id: "448336F249256289"
 			shape: "square"
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "2664C0011A371E24"
@@ -360,17 +360,17 @@
 					type: "item"
 				}
 			]
-			title: "Sliced Meat"
+			title: "Нарезанное мясо"
 			x: 2.5d
 			y: -3.0d
 		}
 		{
 			dependencies: ["20F65F7D7BD56E65"]
-			description: ["Prepared by &9&lcutting raw produce into usable pieces&r.&r"]
+			description: ["Получается при &9&lнарезке сырых продуктов на куски&r.&r"]
 			disable_toast: true
 			id: "79A85DDBE932A935"
 			shape: "square"
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "51305D561B3F5009"
@@ -401,7 +401,7 @@
 					type: "item"
 				}
 			]
-			title: "Sliced Ingrediants"
+			title: "Нарезанные ингредиенты"
 			x: 4.5d
 			y: -3.0d
 		}
@@ -411,7 +411,7 @@
 				"448336F249256289"
 				"69914734C120A4FF"
 			]
-			description: ["Simple, comforting dishes made by simmering ingredients together. Easy to digest and &d&lgreat for making the most of basic crops.&r&r"]
+			description: ["Простые, сытные блюда из тушёных продуктов. &d&lОтличный способ выжать максимум из базового урожая.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_dependent_lines: true
@@ -419,7 +419,7 @@
 			icon: "farmersdelight:noodle_soup"
 			id: "709681D2F8D251C9"
 			shape: "diamond"
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "1899BDBD729AFB75"
@@ -457,7 +457,7 @@
 					type: "item"
 				}
 			]
-			title: "Soup"
+			title: "Суп"
 			x: 6.0d
 			y: -0.5d
 		}
@@ -467,14 +467,14 @@
 				"69914734C120A4FF"
 				"448336F249256289"
 			]
-			description: ["Slowly cooked meals combining meats, vegetables, and spices. Stews are &b&lfilling, warming, and ideal for long days of farming and adventuring.&r&r"]
+			description: ["Долго томлённые блюда из мяса, овощей и специй. Рагу &b&lсытное, согревающее и отлично подходит для дальних вылазок.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
 			icon: "ecologics:tropical_stew"
 			id: "43295C2F8EAA79A1"
 			shape: "diamond"
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "0117A4CB96B1A655"
@@ -519,7 +519,7 @@
 					type: "item"
 				}
 			]
-			title: "Stew"
+			title: "Рагу"
 			x: 6.0d
 			y: 1.0d
 		}
@@ -529,14 +529,14 @@
 				"69914734C120A4FF"
 				"448336F249256289"
 			]
-			description: ["Fresh, uncooked mixes of vegetables and herbs. &a&lLight&r&r, &a&lhealthy&r&r, and &a&lquick to prepare.&r&r"]
+			description: ["Свежие смеси овощей и трав без готовки. &a&lЛёгкие&r&r, &a&lполезные&r&r и &a&lбыстрые.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
 			icon: "farmersdelight:fruit_salad"
 			id: "4ECE68FA8199175A"
 			shape: "diamond"
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "165FEFC026731178"
@@ -553,7 +553,7 @@
 					type: "item"
 				}
 			]
-			title: "Salads"
+			title: "Салаты"
 			x: 6.0d
 			y: 2.5d
 		}
@@ -563,7 +563,7 @@
 				"448336F249256289"
 				"69914734C120A4FF"
 			]
-			description: ["Delicate meals crafted from rice and fresh fish. Requires precision and quality ingredients, but &5&lrewards with efficient nourishment.&r&r"]
+			description: ["Тонкое блюдо из риса и свежей рыбы. Требует хороших продуктов, но &5&lдаёт отличное насыщение.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -571,7 +571,7 @@
 			id: "580EF71A04B04D01"
 			shape: "diamond"
 			size: 1.1d
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "0D84768304C222F6"
@@ -616,7 +616,7 @@
 					type: "item"
 				}
 			]
-			title: "Sushi"
+			title: "Суши"
 			x: 7.0d
 			y: 0.0d
 		}
@@ -626,7 +626,7 @@
 				"69914734C120A4FF"
 				"448336F249256289"
 			]
-			description: ["Portable meals made by&4&l layering ingredients&r&r between bread. Convenient, customizable, and perfect for eating while on the move."]
+			description: ["Удобная еда в дорогу: &4&lслои начинки&r&r между ломтями хлеба. Легко есть прямо на ходу."]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -634,7 +634,7 @@
 			id: "57915D4DDD995E46"
 			shape: "diamond"
 			size: 1.1d
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "11FA1A7F118AB6A4"
@@ -665,7 +665,7 @@
 					type: "item"
 				}
 			]
-			title: "Sandwiches"
+			title: "Сэндвичи"
 			x: 7.0d
 			y: 2.0d
 		}
@@ -675,7 +675,7 @@
 				"666AC41187A08647"
 				"448336F249256289"
 			]
-			description: ["Hearty meals served on a plate, &c&loffering balanced nourishment&r&r. Perfect for a proper feast!"]
+			description: ["Полноценные горячие блюда на тарелке — &c&lсбалансированное питание&r&r для настоящего отдыха на базе!"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -683,7 +683,7 @@
 			id: "5A4D5EFAA2F2C53B"
 			shape: "diamond"
 			size: 1.15d
-			subtitle: "(You only need 1 to complete the quest)"
+			subtitle: "(Нужен всего 1 предмет)"
 			tasks: [
 				{
 					id: "1E5458BEF8DC9FE8"
@@ -777,10 +777,10 @@
 					type: "item"
 				}
 			]
-			title: "Plates of Food"
+			title: "Порционные блюда"
 			x: 8.0d
 			y: 1.0d
 		}
 	]
-	title: "Culinary Craft"
+	title: "Кулинария"
 }

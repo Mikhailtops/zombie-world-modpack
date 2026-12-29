@@ -9,7 +9,7 @@
 	quests: [
 		{
 			dependencies: ["5009B40F4EC3F8A1"]
-			description: ["&lA new era, this sheet is used in both gun recipes aswell as making trains.&r"]
+			description: ["&lНовая эра: этот лист нужен как для крафта оружия, так и для постройки поездов.&r"]
 			disable_toast: true
 			id: "5CDA803190DB3BD5"
 			shape: "gear"
@@ -23,13 +23,13 @@
 				}
 				type: "item"
 			}]
-			title: "&lSturdy Sheet"
+			title: "&lПрочный лист"
 			x: -0.5d
 			y: 0.0d
 		}
 		{
 			dependencies: ["5CDA803190DB3BD5"]
-			description: ["&lIt's time to make trains.&r"]
+			description: ["&lПора строить поезда.&r"]
 			disable_toast: true
 			id: "7B1086EF9204A309"
 			shape: "hexagon"
@@ -43,13 +43,13 @@
 				}
 				type: "item"
 			}]
-			title: "&lTrain Casing"
+			title: "&lЖелезнодорожный корпус"
 			x: -0.5d
 			y: -2.0d
 		}
 		{
 			dependencies: ["7B1086EF9204A309"]
-			description: ["&lAllows you to connect parts of trains with eachother.&r"]
+			description: ["&lПозволяет сцеплять вагоны и части поезда между собой.&r"]
 			disable_toast: true
 			id: "3A642A9F8B38C85D"
 			tasks: [{
@@ -66,7 +66,7 @@
 		}
 		{
 			dependencies: ["7B1086EF9204A309"]
-			description: ["&lAllows you to store fuel which the train can use&r"]
+			description: ["&lПозволяет хранить топливо для работы поезда.&r"]
 			disable_toast: true
 			id: "328085F6CD97E578"
 			shape: "hexagon"
@@ -84,7 +84,7 @@
 		}
 		{
 			dependencies: ["7B1086EF9204A309"]
-			description: ["&lDetects if a train has went over it.&r"]
+			description: ["&lФиксирует момент, когда над ним проезжает поезд.&r"]
 			disable_toast: true
 			id: "7880E5636618B680"
 			tasks: [{
@@ -101,7 +101,7 @@
 		}
 		{
 			dependencies: ["7B1086EF9204A309"]
-			description: ["&lEssential for each train to have, without it you can't start the train.&r"]
+			description: ["&lОбязательная деталь любого поезда — без неё состав не тронется.&r"]
 			disable_toast: true
 			id: "1C5EA671463F6913"
 			shape: "hexagon"
@@ -119,7 +119,7 @@
 		}
 		{
 			dependencies: ["4E304527CC6FA414"]
-			description: ["&lThis item is used for assembling your first train, right click on a track and then switch to assembly mode.&r"]
+			description: ["&lСтанция нужна для сборки первого поезда: кликни ПКМ по рельсам и переключись в режим сборки.&r"]
 			disable_toast: true
 			id: "1ABD9484A5C9397E"
 			shape: "gear"
@@ -133,13 +133,13 @@
 				}
 				type: "item"
 			}]
-			title: "&lTrain Assembling"
+			title: "&lСборка поезда"
 			x: -4.0d
 			y: -4.5d
 		}
 		{
 			dependencies: ["7B1086EF9204A309"]
-			description: ["&lYou need them to create a path for the train to follow.&r"]
+			description: ["&lНужны, чтобы проложить маршрут для поезда.&r"]
 			disable_toast: true
 			id: "4E304527CC6FA414"
 			shape: "hexagon"
@@ -152,16 +152,16 @@
 						value: "create:tracks"
 					}
 				}
-				title: "Any #create:tracks"
+				title: "Любые #create:tracks"
 				type: "item"
 			}]
-			title: "&lTracks"
+			title: "&lРельсы"
 			x: -2.5d
 			y: -3.5d
 		}
 		{
 			dependencies: ["5CDA803190DB3BD5"]
-			description: ["&l&lAllows you to make \"conductors\" that can transmit redstone power, they can also carry toolboxes.&r"]
+			description: ["&l&lПозволяет делать \"кондукторов\", которые передают редстоун-сигнал и могут носить ящики с инструментами.&r"]
 			disable_toast: true
 			id: "18C9A6799F758730"
 			tasks: [{
@@ -173,16 +173,16 @@
 						value: "railways:conductor_caps"
 					}
 				}
-				title: "Any #railways:conductor_caps"
+				title: "Любые #railways:conductor_caps"
 				type: "item"
 			}]
-			title: "&lConductors"
+			title: "&lКондукторы"
 			x: -0.5d
 			y: 2.0d
 		}
 		{
 			dependencies: ["7B1086EF9204A309"]
-			description: ["&lAllows you to automate the flow of trains that aren't controlled by players.&r"]
+			description: ["&lПозволяет автоматизировать движение поездов без машиниста.&r"]
 			disable_toast: true
 			id: "6C095CDD62C1AC38"
 			tasks: [{
@@ -198,12 +198,12 @@
 			y: -3.0d
 		}
 		{
-			description: ["&lBest of both worlds, can be used to descend slower.&r"]
+			description: ["&lЛучший вариант на все случаи: позволяет плавно снижаться с высоты.&r"]
 			disable_toast: true
 			id: "5791BB8F569D3BDB"
 			shape: "gear"
 			size: 2.0d
-			subtitle: "Watch out for your stamina...oh wrong game..."
+			subtitle: "Следи за выносливостью... ой, это не та игра..."
 			tasks: [{
 				id: "23693586B4196066"
 				item: {
@@ -215,10 +215,10 @@
 				}
 				type: "item"
 			}]
-			title: "&lParagliding"
+			title: "&lПараплан"
 			x: -5.0d
 			y: -2.0d
 		}
 	]
-	title: "Land Travel"
+	title: "Наземный транспорт"
 }

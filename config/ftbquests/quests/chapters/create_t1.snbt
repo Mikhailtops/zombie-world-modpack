@@ -31,16 +31,16 @@
 	quests: [
 		{
 			description: [
-				"The &6&lcreate&r&r journey starts here. SU for short means stress units."
+				"Здесь начинается путь в &6&lCreate&r&r. SU — это единицы нагрузки (stress units)."
 				""
-				"Use the &6&lPonder&r&r feature of create to find out how to use each block."
+				"Пользуйся функцией &6&lPonder (Осмотр)&r&r в Create, чтобы понять работу каждого блока."
 				""
-				"How it works:"
-				"- Search for the item in &lJEI or in your inventory&r and hover over it"
-				"- Press the key assinged to \"ponder\" (default is W)"
-				"- Turn on &linspection mode&r (default Q) to ponder about more blocks"
-				"- If its too fast, at the bottom right there is a button for comfy reading"
-				"- Click on the blocks hovering on the left to find out more about dependent blocks/features"
+				"Как это работает:"
+				"- Найди предмет в &lJEI или инвентаре&r и наведи на него курсор"
+				"- Зажми клавишу \"Ponder\" (по умолчанию W)"
+				"- Включи &lрежим осмотра&r (по умолчанию Q), чтобы изучить детали"
+				"- Если анимация слишком быстрая, справа внизу есть кнопка паузы"
+				"- Кликай по блокам слева, чтобы открыть связанные механизмы"
 			]
 			id: "66D897C8E769F0D4"
 			shape: "gear"
@@ -50,13 +50,13 @@
 				item: "create:andesite_alloy"
 				type: "item"
 			}]
-			title: "&l&fThe beginning of create"
+			title: "&l&fНачало Create"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["66D897C8E769F0D4"]
-			description: ["The one and only way to &d&lconnect&r&r and &c&lprovide&r&r stress units to other machines."]
+			description: ["Единственный способ &d&lсвязывать&r&r и &c&lпередавать&r&r энергию (SU) другим механизмам."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "072E7E6E20BF3261"
@@ -67,13 +67,13 @@
 				item: "create:shaft"
 				type: "item"
 			}]
-			title: "&l&fShaft"
+			title: "&l&fВал"
 			x: 0.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["072E7E6E20BF3261"]
-			description: ["The first decent, cheap way to generate &5&lbigger&r&r amounts of SU using water. Water wheels stack."]
+			description: ["Первый дешёвый способ получать &5&lприличный&r&r объём SU от воды. Колёса можно ставить в ряд."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "267A6D71762358B4"
@@ -84,13 +84,13 @@
 				item: "create:water_wheel"
 				type: "item"
 			}]
-			title: "&l&fWater wheel"
+			title: "&l&fВодяное колесо"
 			x: 0.0d
 			y: -4.0d
 		}
 		{
 			dependencies: ["267A6D71762358B4"]
-			description: ["Just a larger version of the water wheel. Takes up more &b&lspace&r&r, but generates more &l&dSU&r&r."]
+			description: ["Увеличенная версия водяного колеса. Занимает больше &b&lместа&r&r, но даёт больше &l&dSU&r&r."]
 			disable_toast: true
 			id: "65B857FA330BFE9D"
 			shape: "square"
@@ -99,13 +99,13 @@
 				item: "create:large_water_wheel"
 				type: "item"
 			}]
-			title: "&l&fLarge waterwheel"
+			title: "&l&fБольшое водяное колесо"
 			x: 0.0d
 			y: -6.0d
 		}
 		{
 			dependencies: ["072E7E6E20BF3261"]
-			description: ["Allows the player to &d&lconnect&r&r SU (stress units) harder to  reach areas. Also allows to &a&lspeed up&r&r the rotation speed with a certain trick."]
+			description: ["Позволяет &d&lподводить&r&r SU в труднодоступные места и &a&lускорять&r&r вращение через пару шестерён."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3C4A38FD7EAB4B5B"
@@ -123,13 +123,13 @@
 					type: "item"
 				}
 			]
-			title: "&l&fThe cogs"
+			title: "&l&fШестерни"
 			x: -2.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3C4A38FD7EAB4B5B"]
-			description: ["Allows the player to easily change the &c&ldirection&r&r of the shafts in the process &3&linverting&r&r the rotation itself."]
+			description: ["Позволяет легко менять &c&lнаправление&r&r валов, при этом &3&lменяя сторону&r&r вращения."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3FEAD42EB8E56FDB"
@@ -146,16 +146,16 @@
 					type: "item"
 				}
 			]
-			title: "&l&fGearboxes"
+			title: "&l&fРедукторы"
 			x: -2.0d
 			y: -4.0d
 		}
 		{
 			dependencies: ["66D897C8E769F0D4"]
 			description: [
-				"A &4&lcrucial&r&r block used for creating many new items. Also allows to &e&lcover up&r&r shafts, conveyors, cogs."
+				"&4&lКлючевой&r&r блок для создания кучи механизмов. Также позволяет &e&lзашивать&r&r валы, конвейеры и шестерни."
 				""
-				"Rarity - &a&lcommon&r&r."
+				"Редкость — &a&lобычная&r&r."
 			]
 			disable_toast: true
 			hide_until_deps_complete: true
@@ -165,13 +165,13 @@
 				item: "create:andesite_casing"
 				type: "item"
 			}]
-			title: "&l&fAndesite casing"
+			title: "&l&fАндезитовый корпус"
 			x: 0.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["5480A1815D0641A9"]
-			description: ["Depots are used to &6&lstore&r&r items up to a stack and easily let them be pressed, taken by the mechanical arm and so on."]
+			description: ["Депо &6&lхранит&r&r до одного стака предметов для пресса, механической руки и других механизмов."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6795ED9DA55114D8"
@@ -181,13 +181,13 @@
 				item: "create:depot"
 				type: "item"
 			}]
-			title: "&l&fDepot"
+			title: "&l&fДепо"
 			x: 0.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["5480A1815D0641A9"]
-			description: ["The mechanical press allows to press down alloys into &9&lplates&r&r. These plates are widely used across all of create mod."]
+			description: ["Механический пресс расплющивает слитки в &9&lпластины&r&r — они нужны почти везде в Create."]
 			hide_until_deps_complete: true
 			id: "1015F0B0B2398767"
 			shape: "square"
@@ -196,13 +196,13 @@
 				item: "create:mechanical_press"
 				type: "item"
 			}]
-			title: "&l&fMechanical press"
+			title: "&l&fМеханический пресс"
 			x: -2.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["66D897C8E769F0D4"]
-			description: ["The &a&lcheapest&r&r and &c&lquickest&r&r way tu aquire stress units in the early game. Consumes &6&lhunger&r&r."]
+			description: ["&a&lСамый дешёвый&r&r и &c&lбыстрый&r&r способ получить SU на старте. Тратит &6&lголод&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1EF6E9D428C5638D"
@@ -212,13 +212,13 @@
 				item: "create:hand_crank"
 				type: "item"
 			}]
-			title: "&l&fHand crank"
+			title: "&l&fРучная рукоятка"
 			x: -2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["3FEAD42EB8E56FDB"]
-			description: ["Has a lot of interesting &6&lmechanics&r&r. Allows the player to connect SU more &l&aeasily&r&r than using other ways."]
+			description: ["Открывает массу удобных &6&lмеханик&r&r и позволяет передавать SU &l&aпроще&r&r обычных валов."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "0A85A110ADB75CEE"
@@ -228,13 +228,13 @@
 				item: "create:encased_chain_drive"
 				type: "item"
 			}]
-			title: "&l&fChain drive"
+			title: "&l&fЦепной привод"
 			x: -2.0d
 			y: -6.0d
 		}
 		{
 			dependencies: ["3FEAD42EB8E56FDB"]
-			description: ["When given a redstone signal &4&lstops&r&r all transported SU from it."]
+			description: ["При сигнале редстоуна &4&lостанавливает&r&r передачу SU дальше."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6579B2B259C0B74E"
@@ -244,13 +244,13 @@
 				item: "create:clutch"
 				type: "item"
 			}]
-			title: "&l&fClutch"
+			title: "&l&fСцепление"
 			x: -3.0d
 			y: -6.0d
 		}
 		{
 			dependencies: ["3FEAD42EB8E56FDB"]
-			description: ["When given a redstone signal &2&linverts&r&r the rotation of the shaft."]
+			description: ["При сигнале редстоуна &2&lменяет направление&r&r вращения вала."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "22671150833A3D2F"
@@ -260,13 +260,13 @@
 				item: "create:gearshift"
 				type: "item"
 			}]
-			title: "&l&fGearshift"
+			title: "&l&fРеверсивный привод"
 			x: -4.0d
 			y: -6.0d
 		}
 		{
 			dependencies: ["3FEAD42EB8E56FDB"]
-			description: ["When given a redstone signal &a&lspeeds up&r&r connected chain drives to it."]
+			description: ["При сигнале редстоуна &a&lускоряет&r&r подключённые цепные приводы."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "517912FFE28D99F7"
@@ -276,13 +276,13 @@
 				item: "create:adjustable_chain_gearshift"
 				type: "item"
 			}]
-			title: "&l&fAdjustable chain gearshift"
+			title: "&l&fРегулируемый цепной привод"
 			x: -5.0d
 			y: -6.0d
 		}
 		{
 			dependencies: ["1EF6E9D428C5638D"]
-			description: ["Allows the player to &e&lcrush&r&r certain items in the early game."]
+			description: ["Позволяет &e&lизмельчать&r&r ресурсы в самом начале игры."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7A43462D4A82A120"
@@ -292,13 +292,13 @@
 				item: "create:millstone"
 				type: "item"
 			}]
-			title: "&l&fMillstone"
+			title: "&l&fЖёрнов"
 			x: -4.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["1015F0B0B2398767"]
-			description: ["The mechanical saw can &3&lcut&r&r down trees and &5&lstrip&r&r down logs. You can utilize the wood cutting feature with a hand crack in the early game for quick and big amounts of logs."]
+			description: ["Механическая пила &3&lрубит&r&r деревья и &5&lобтёсывает&r&r брёвна. На старте удобно крутить даже ручной рукояткой ради быстрой заготовки древесины."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2ED1BB803F41D1F7"
@@ -308,13 +308,13 @@
 				item: "create:mechanical_saw"
 				type: "item"
 			}]
-			title: "&l&fMechanical saw"
+			title: "&l&fМеханическая пила"
 			x: -4.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["1015F0B0B2398767"]
-			description: ["The mechanical drill breaks blocks in front of it. It can be used with cobblestone &5&lfarms&r&r, &7&lmining drills&r&r and in many more places."]
+			description: ["Механический бур ломает блоки перед собой — пригодится для &5&lферм&r&r булыжника, &7&lбуровых машин&r&r и многого другого."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "26791D9434EF1F57"
@@ -324,13 +324,13 @@
 				item: "create:mechanical_drill"
 				type: "item"
 			}]
-			title: "&l&fMechanical drill"
+			title: "&l&fМеханический бур"
 			x: -4.0d
 			y: 3.0d
 		}
 		{
 			dependencies: ["1015F0B0B2398767"]
-			description: ["Usefull in creating &2&lautomatic&r&r crop farms. It can only harvest fully grown crops."]
+			description: ["Незаменим для &2&lавтоматических&r&r ферм урожая: собирает только полностью созревшие культуры."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "03530272026F271E"
@@ -340,13 +340,13 @@
 				item: "create:mechanical_harvester"
 				type: "item"
 			}]
-			title: "&l&fMechanical harvester"
+			title: "&l&fМеханический комбайн"
 			x: -4.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["5480A1815D0641A9"]
-			description: ["Mechanical bearing is what allows windmills, crop farms, tree farms to &5&lfunction&r&r as it allows the contraption to &6&lspin&r&r and provide SU to the contraption's sawmills, mechanical harvesters and deployers."]
+			description: ["Механический подшипник позволяет ветрякам и автофермам &5&lработать&r&r: он &6&lвращает&r&r конструкцию и передаёт SU на пилы, комбайны и активаторы."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7ACE6B2F455ADD34"
@@ -356,13 +356,13 @@
 				item: "create:mechanical_bearing"
 				type: "item"
 			}]
-			title: "&l&fMechanical bearing"
+			title: "&l&fМеханический подшипник"
 			x: 2.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["1015F0B0B2398767"]
-			description: ["The encased fan allows for pushing or pulling items via air. Also it can push lava's, campfire's, soul camfire's, water's particals onto items allowing them to &a&lchange&r&r, &6&lcook&r&r or &b&lwash&r&r."]
+			description: ["Вентилятор в корпусе толкает или притягивает предметы потоком воздуха, а также гонит жар лавы, костра или воду на предметы — чтобы их &a&lменять&r&r, &6&lплавить&r&r или &b&lпромывать&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "77E664F05F01B731"
@@ -372,13 +372,13 @@
 				item: "create:encased_fan"
 				type: "item"
 			}]
-			title: "&l&fEncased fan"
+			title: "&l&fВентилятор"
 			x: -4.0d
 			y: 5.0d
 		}
 		{
 			dependencies: ["66D897C8E769F0D4"]
-			description: ["The belt can be used to &a&ltransfer&r&r items and &3&lautomating&r&r certain cycles like blaze rod crafting."]
+			description: ["Конвейер служит для &a&lперемещения&r&r предметов и &3&lавтоматизации&r&r производственных цепочек."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "75BB8E10D3218976"
@@ -388,13 +388,13 @@
 				item: "create:belt_connector"
 				type: "item"
 			}]
-			title: "&l&fMechanical belt"
+			title: "&l&fМеханический ремень"
 			x: 2.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["66D897C8E769F0D4"]
-			description: ["The best &c&lfriend&r&r of a create mod user. Allows to quickly grab, rotate objects from the &6&lcreate&r&r mod."]
+			description: ["Лучший &c&lдруг&r&r инженера: позволяет быстро снимать и поворачивать блоки из &6&lCreate&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "356288EE9AFE10D9"
@@ -404,13 +404,13 @@
 				item: "create:wrench"
 				type: "item"
 			}]
-			title: "&l&fWrench"
+			title: "&l&fГаечный ключ"
 			x: 2.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["356288EE9AFE10D9"]
-			description: ["Goggles play a big part in managing your SU and seeing special properties of certain blocks. If you look at a block, which uses SU, it will show how much it &9&luses&r&r. Same goes for seeing how much does a water wheel or a steam engine &2&lmake&r&r."]
+			description: ["Очки инженера незаменимы для расчёта SU: глядя на механизм, ты видишь, сколько он &9&lпотребляет&r&r, а на колесо или паровой двигатель — сколько &2&lвырабатывает&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3515E0CE2A2744DF"
@@ -420,13 +420,13 @@
 				item: "create:goggles"
 				type: "item"
 			}]
-			title: "&l&fEngineer's goggles"
+			title: "&l&fОчки инженера"
 			x: 4.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["66D897C8E769F0D4"]
-			description: ["Used for &4&ltransporting&r&r stuff from or in to containers like chests, vaults and so on."]
+			description: ["Нужен для &4&lпередачи&r&r предметов в сундуки, хранилища и обратно."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "74FC4BD8A9E30B70"
@@ -436,13 +436,13 @@
 				item: "create:andesite_funnel"
 				type: "item"
 			}]
-			title: "&l&fAndesite funnel"
+			title: "&l&fАндезитовый шлюз"
 			x: 2.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["74FC4BD8A9E30B70"]
-			description: ["Allows the player to &d&lequaly&r&r split the items onto x amount of belts."]
+			description: ["Позволяет &d&lравномерно&r&r делить поток предметов между несколькими конвейерами."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "4F828965B3D1F3CD"
@@ -452,13 +452,13 @@
 				item: "create:andesite_tunnel"
 				type: "item"
 			}]
-			title: "&l&fAndesite tunnel"
+			title: "&l&fАндезитовый туннель"
 			x: 4.0d
 			y: 2.0d
 		}
 		{
 			dependencies: ["7ACE6B2F455ADD34"]
-			description: ["Linear chassies are the &4preffered&r block used for making moving contraptions as it allows for &a&leasy&r&r connections or even &2&lglueing&r&r."]
+			description: ["Линейное шасси — &4удобнейший&r блок для подвижных конструкций: позволяет &a&lлегко&r&r скреплять блоки или использовать &2&lсуперклей&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "007E607D66302CC1"
@@ -468,13 +468,13 @@
 				item: "create:linear_chassis"
 				type: "item"
 			}]
-			title: "&l&fLinear chassis"
+			title: "&l&fЛинейное шасси"
 			x: 2.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["7ACE6B2F455ADD34"]
-			description: ["A crucial part of making a &b&lwindmill&r&r. The Windmill is a &6&lmid-tier&r&r SU generation contraption."]
+			description: ["Основа &b&lветряной мельницы&r&r — надёжного &6&lсреднего&r&r источника SU."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "4A5B7D65AB8CD5EA"
@@ -484,13 +484,13 @@
 				item: "create:white_sail"
 				type: "item"
 			}]
-			title: "&l&fWindmill sail"
+			title: "&l&fПарус ветряка"
 			x: 4.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["3515E0CE2A2744DF"]
-			description: ["Super glue is &4&lcrucial&r&r for making contraptions. Without it blocks won't be &e&lconnected&r&r."]
+			description: ["Суперклей &4&lкритически важен&r&r для подвижных машин — без него блоки не будут &e&lскреплены&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7B3356B25E17AD4A"
@@ -506,13 +506,13 @@
 				}
 				type: "item"
 			}]
-			title: "&l&fSuper glue"
+			title: "&l&fСуперклей"
 			x: 6.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["1015F0B0B2398767"]
-			description: ["The mixer allows for making &e&lnew&r&r items, alloys and so on. It is well paired with a &7&lbasin&r&r and a &6&lblaze&r&r burner for more heat."]
+			description: ["Смеситель создаёт &e&lновые&r&r материалы и сплавы. Работает в паре с &7&lчашей&r&r и &6&lгорелкой всполоха&r&r для нагрева."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1550F072927B2583"
@@ -522,13 +522,13 @@
 				item: "create:mechanical_mixer"
 				type: "item"
 			}]
-			title: "&l&fMechanical mixer"
+			title: "&l&fМеханический смеситель"
 			x: -3.0d
 			y: 5.0d
 		}
 		{
 			dependencies: ["6795ED9DA55114D8"]
-			description: ["Basins are used to &2&lcompress&r&r items or to &2&lmake&r&r new resources with the mechanical mixer."]
+			description: ["Чаша нужна, чтобы &2&lсжимать&r&r ресурсы или &2&lсмешивать&r&r их в механическом смесителе."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "69BAB7CFE6D69ABF"
@@ -538,13 +538,13 @@
 				item: "create:basin"
 				type: "item"
 			}]
-			title: "&l&fBasin"
+			title: "&l&fЧаша"
 			x: 0.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["69BAB7CFE6D69ABF"]
-			description: ["Chutes are used to quickly &5&ltransport&r&r items from one chest to another. A basic chute can output 16 items per one cicle."]
+			description: ["Желоб быстро &5&lпередаёт&r&r предметы между контейнерами по вертикали (до 16 штук за раз)."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "25B67B43FDDF67B1"
@@ -554,13 +554,13 @@
 				item: "create:chute"
 				type: "item"
 			}]
-			title: "&l&fChute"
+			title: "&l&fЖелоб"
 			x: 0.0d
 			y: 8.0d
 		}
 		{
 			dependencies: ["7B3356B25E17AD4A"]
-			description: ["The table is needed to upload schematics on to a empty &9&lschematic&r&r."]
+			description: ["Стол нужен, чтобы записать чертёж на пустую &9&lсхему&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2FB53333D4FECA85"
@@ -570,13 +570,13 @@
 				item: "create:schematic_table"
 				type: "item"
 			}]
-			title: "&l&fSchematic table"
+			title: "&l&fСтол схематики"
 			x: 8.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["2FB53333D4FECA85"]
-			description: ["Using the &2&ltable&r&r you can upload the schematic onto this empty schematic."]
+			description: ["Через &2&lстол&r&r на эту пустую схему загружается сохранённая постройка."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "112EF383214743AC"
@@ -586,13 +586,13 @@
 				item: "create:empty_schematic"
 				type: "item"
 			}]
-			title: "&l&fEmpty schematic"
+			title: "&l&fПустая схема"
 			x: 10.0d
 			y: -1.0d
 		}
 		{
 			dependencies: ["2FB53333D4FECA85"]
-			description: ["The only way to &5&lcreate&r&r a schematic is to use a schematic and quill."]
+			description: ["Единственный способ &5&lсохранить&r&r схему постройки — перо и схема."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "5EE6253F47E363C8"
@@ -602,13 +602,13 @@
 				item: "create:schematic_and_quill"
 				type: "item"
 			}]
-			title: "&l&fSchematic and quill"
+			title: "&l&fСхема и перо"
 			x: 10.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["2FB53333D4FECA85"]
-			description: ["The cannon is what builds stuff from a schematic. A &6&lchest&r&r on the side of the canon with resources is required for it to work. The canon uses &7&lgunpowder&r&r as fuel. You can also insert a &e&lclipboard&r&r to get the resource requirements for the build."]
+			description: ["Схематичная пушка сама возводит постройку по чертежу. Рядом нужен &6&lсундук&r&r с ресурсами, а топливом служит &7&lпорох&r&r. Можно вставить &e&lпланшет&r&r, чтобы получить список материалов."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6A62886441509DC2"
@@ -618,13 +618,13 @@
 				item: "create:schematicannon"
 				type: "item"
 			}]
-			title: "&l&fSchematicannon"
+			title: "&l&fСхематичная пушка"
 			x: 10.0d
 			y: 1.0d
 		}
 		{
 			dependencies: ["1015F0B0B2398767"]
-			description: ["Vaults are essential for storing &6&lmassive&r&r amounts of items. Vaults can be a &b&lmulti-block&r&r contraption like, 1x1x(1-3), 2x2(1-6) and 3x3x(1-9). The bigger the vault, the more items it can store."]
+			description: ["Хранилища вмещают &6&lогромные&r&r запасы вещей. Бывают &b&lмультиблочными&r&r: 1×1×(1–3), 2×2×(1–6) и 3×3×(1–9) — чем больше, тем выше вместимость."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "12B990A5E49D73DB"
@@ -634,10 +634,10 @@
 				item: "create:item_vault"
 				type: "item"
 			}]
-			title: "&l&fItem vault"
+			title: "&l&fХранилище предметов"
 			x: -2.0d
 			y: 5.0d
 		}
 	]
-	title: "Create Andesite Age"
+	title: "Create: Андезитовая эпоха"
 }

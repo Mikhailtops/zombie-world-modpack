@@ -29,7 +29,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["This is where the &6&lcopper&r&r part of create &lshines&r!"]
+			description: ["Здесь во всю мощь раскрывается &6&lмедная эпоха&r Create!&r"]
 			disable_toast: true
 			id: "65854270634E02BC"
 			shape: "gear"
@@ -39,13 +39,13 @@
 				item: "minecraft:copper_ingot"
 				type: "item"
 			}]
-			title: "&l&fThe start of the &6copper &fage"
+			title: "&l&fНачало &6медной &fэпохи"
 			x: -0.5d
 			y: 0.0d
 		}
 		{
 			dependencies: ["65854270634E02BC"]
-			description: ["Used to transport &9&lliquids&r&r."]
+			description: ["Служит для транспортировки &9&lжидкостей&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "005D8CBFAAAC3057"
@@ -55,13 +55,13 @@
 				item: "create:fluid_pipe"
 				type: "item"
 			}]
-			title: "&lFluid pipe"
+			title: "&lТруба"
 			x: -0.5d
 			y: -2.0d
 		}
 		{
 			dependencies: ["005D8CBFAAAC3057"]
-			description: ["The one and only way to &5&lpump&r&r the liquids so they can &6&lflow&r&r thru the pipes."]
+			description: ["Единственный способ &5&lперекачивать&r&r жидкости, чтобы они &6&lтекли&r&r по трубам."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2C18FFB0671BD89C"
@@ -71,13 +71,13 @@
 				item: "create:mechanical_pump"
 				type: "item"
 			}]
-			title: "&lMechanical pump"
+			title: "&lМеханическая помпа"
 			x: -0.5d
 			y: -4.0d
 		}
 		{
 			dependencies: ["2C18FFB0671BD89C"]
-			description: ["Let's you assign a &e&lset&r&r liquid that can flow thru the &c&lpipe&r&r."]
+			description: ["Позволяет назначить &e&lконкретную&r&r жидкость, которая сможет идти по &c&lтрубе&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "32C3427D3104076D"
@@ -87,13 +87,13 @@
 				item: "create:smart_fluid_pipe"
 				type: "item"
 			}]
-			title: "&lSmart fluid pipe"
+			title: "&lУмная труба"
 			x: 0.5d
 			y: -6.0d
 		}
 		{
 			dependencies: ["2C18FFB0671BD89C"]
-			description: ["If put in the pipe loop allows ther player to &4&lstop&r&r the liquid flowing with a turn of a &a&lvalve&r&r."]
+			description: ["Врезается в трубу и позволяет &4&lперекрывать&r&r поток жидкости поворотом &a&lвентиля&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "15C1EA04535A6A0A"
@@ -103,13 +103,13 @@
 				item: "create:fluid_valve"
 				type: "item"
 			}]
-			title: "&lFluid valve"
+			title: "&lКлапан трубы"
 			x: -1.5d
 			y: -6.0d
 		}
 		{
 			dependencies: ["65854270634E02BC"]
-			description: ["Used for &3&lcrafting&r&r and &d&lcovering&r&r up shafts, belts and so on."]
+			description: ["Нужен для &3&lкрафта&r&r и &d&lобшивки&r&r валов, конвейеров и механизмов."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "15B7B3850624CB2E"
@@ -119,13 +119,13 @@
 				item: "create:copper_casing"
 				type: "item"
 			}]
-			title: "&lCopper casing"
+			title: "&lМедный корпус"
 			x: -0.5d
 			y: 2.0d
 		}
 		{
 			dependencies: ["15B7B3850624CB2E"]
-			description: ["The &e&lonly&r&r way to &d&lextract&r&r liquids from potions, bottles and buckets to &6&lfluid tanks&r&r."]
+			description: ["&e&lЕдинственный&r&r способ &d&lсливать&r&r жидкости из зелий, бутылок и вёдер в &6&lжидкостные баки&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "661D2BDAAD37C6EE"
@@ -135,13 +135,13 @@
 				item: "create:item_drain"
 				type: "item"
 			}]
-			title: "&lItem drain"
+			title: "&lСлив предметов"
 			x: -0.5d
 			y: 4.0d
 		}
 		{
 			dependencies: ["65854270634E02BC"]
-			description: ["A &5&lmulti-block&r&r contraption that can store &9&lfluids&r&r. Can be made in these dimensions - 1x(1-32)x1 ; 2x(1-20)x2."]
+			description: ["&5&lМультиблочное&r&r хранилище для &9&lжидкостей&r&r. Размеры: 1×(1–32)×1 или 2×(1–20)×2."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "00C2E808BE242131"
@@ -151,13 +151,13 @@
 				item: "create:fluid_tank"
 				type: "item"
 			}]
-			title: "&lFluid tank"
+			title: "&lЖидкостный бак"
 			x: -2.5d
 			y: 0.0d
 		}
 		{
 			dependencies: ["00C2E808BE242131"]
-			description: ["If attached to a &6&lfluid tank&r&r, provided &c&lheat&r&r and &b&lwater&r&r will produce SU. This is the &a&lbest&r&r way to generate big amounts of SU."]
+			description: ["При подключении к &6&lбаку&r&r с &c&lжаром&r&r и &b&lводой&r&r вырабатывает SU. &a&lЛучший&r&r способ получать много энергии."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "459CCE0D94B2C5E2"
@@ -167,13 +167,13 @@
 				item: "create:steam_engine"
 				type: "item"
 			}]
-			title: "&lSteam engine"
+			title: "&lПаровой двигатель"
 			x: -4.5d
 			y: 0.0d
 		}
 		{
 			dependencies: ["65854270634E02BC"]
-			description: ["The best &6&lheatsource&r&r in the create mod. Can be used to power steam engines, provide heat to basins. It can be &b&lsuper&r&r &6&lheated&r&r with a blaze cake."]
+			description: ["Лучший &6&lисточник жара&r&r в Create: питает паровые двигатели и греет чаши. Можно &b&lперегреть&r&r &6&lвсполоховым пирогом&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "50036DD169CCE12E"
@@ -188,7 +188,7 @@
 		}
 		{
 			dependencies: ["661D2BDAAD37C6EE"]
-			description: ["Spouts allow the player to &6&lfill up&r&r buckets, botlles with fluids. This can be &9&lautomated&r&r with belts."]
+			description: ["Дозатор позволяет &6&lнаполнять&r&r вёдра и бутылки жидкостями — легко &9&lавтоматизировать&r&r с конвейером."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6C5BCC525645F0FA"
@@ -198,15 +198,15 @@
 				item: "create:spout"
 				type: "item"
 			}]
-			title: "&lSpout"
+			title: "&lДозатор"
 			x: -2.5d
 			y: 4.0d
 		}
 		{
 			dependencies: ["661D2BDAAD37C6EE"]
 			description: [
-				"A fluid interface &l&esame&r&r as "
-				"an item interface allows to &a&lextract&r&r or &b&linput&r&r fluids from moving contraptions."
+				"Жидкостный интерфейс — &l&eто же самое,&r что и "
+				"предметный: позволяет &a&lзабирать&r&r и &b&lподавать&r&r жидкости на подвижные механизмы."
 			]
 			disable_toast: true
 			hide_until_deps_complete: true
@@ -217,13 +217,13 @@
 				item: "create:portable_fluid_interface"
 				type: "item"
 			}]
-			title: "&lPortable fluid interface"
+			title: "&lПереносной жидкостный интерфейс"
 			x: 1.5d
 			y: 4.0d
 		}
 		{
 			dependencies: ["50036DD169CCE12E"]
-			description: ["Use to &b&lsuper&r&r &6&lheat&r&r blaze burners for a limited time."]
+			description: ["Используется для временного &b&lперегрева&r&r &6&lгорелок всполоха&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "4521E57182846F75"
@@ -238,7 +238,7 @@
 		}
 		{
 			dependencies: ["15B7B3850624CB2E"]
-			description: ["Used to &6&lfill&r&r or &2&lextract&r&r liquids from liquid pools, oceans, lakes, ponds and so on."]
+			description: ["Служит для &6&lзаполнения&r&r или &2&lоткачки&r&r озёр, бассейнов и любых водоёмов."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6589E35EAC1DFF7E"
@@ -252,5 +252,5 @@
 			y: 2.0d
 		}
 	]
-	title: "&7Create Copper Age"
+	title: "&7Create: Медная эпоха"
 }

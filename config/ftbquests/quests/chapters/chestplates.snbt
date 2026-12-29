@@ -17,7 +17,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Basic protection crafted from old leather. Not much, but in this world &d&levery sliver of armor counts&r&r."]
+			description: ["Базовая защита из старой кожи. Немного, но в этом мире &d&lважна любая броня&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -30,7 +30,7 @@
 			id: "5FC560102D95B1A6"
 			shape: "square"
 			size: 1.5d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "40FF36E714FD513D"
@@ -77,13 +77,13 @@
 					type: "item"
 				}
 			]
-			title: "Leather Armor"
+			title: "Кожаная броня"
 			x: 3.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["5FC560102D95B1A6"]
-			description: ["A lifeline in a world where the &4&lair itself turns hostile&r&r. The gas mask &e&lfilters out toxic spores&r&r, &l&bchoking fumes&r&r, and &9&lwhatever unnatural mists drift across the wasteland&r&r. "]
+			description: ["Спасение там, где &4&lдаже воздух опасен&r&r. Противогаз &e&lфильтрует споры&r&r, &l&bедкий дым&r&r и &9&lлюбую отравленную взвесь над пустошью.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -280,13 +280,13 @@
 					type: "item"
 				}
 			]
-			title: "Gas Masks"
+			title: "Противогазы"
 			x: 3.0d
 			y: 2.5d
 		}
 		{
 			dependencies: ["5FC560102D95B1A6"]
-			description: ["A tangled mesh of burlap and foliage, perfect for &l&2vanishing into the overgrowth&r&r. "]
+			description: ["Сетка из мешковины и листвы — идеально, чтобы &l&2раствориться в зарослях.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -400,13 +400,13 @@
 					type: "item"
 				}
 			]
-			title: "Ghillie Suit"
+			title: "Маскхалат (Ghillie)"
 			x: 3.0d
 			y: -2.5d
 		}
 		{
 			dependencies: ["5FC560102D95B1A6"]
-			description: ["Forged from &6&lsolid iron&r&r and built to endure the horrors wandering this world. It &c&lwon't stop the truly cursed threats&r&r, but it's a &9&lmassive upgrade&r&r from scavenged scraps and worn leather. "]
+			description: ["Выкована из &6&lпрочного железа&r&r. Она &c&lне остановит самых жутких мутантов&r&r, но это &9&lогромный шаг вперёд&r&r после поношенной кожи."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -419,7 +419,7 @@
 			id: "32CF208A06AB75CF"
 			shape: "square"
 			size: 1.5d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "4F4CF878781327EA"
@@ -466,13 +466,13 @@
 					type: "item"
 				}
 			]
-			title: "Iron Armor"
+			title: "Железная броня"
 			x: 6.5d
 			y: 0.0d
 		}
 		{
 			dependencies: ["32CF208A06AB75CF"]
-			description: ["A &e&lsealed barrier between you and everything&r&r the world has become. The hazmat suit &4&lshields against corrosive sludge&r&r,&6&l drifting toxins&r&r, and the &d&linvisible horrors lingering after each cursed storm&r&r. It allows you to &a&lwalk through places where no sane survivor would breathe in.&r&r"]
+			description: ["&e&lГерметичный барьер&r&r между тобой и отравленным миром. Костюм химзащиты &4&lдержит кислоту&r&r, &6&lтоксины&r&r и &d&lневидимую заразу&r&r, позволяя &a&lзаходить туда, где обычный человек не выживет.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -485,7 +485,7 @@
 			id: "6EC98AAA21FBEA18"
 			shape: "square"
 			size: 1.25d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "346C17C3B6C07F0D"
@@ -532,13 +532,13 @@
 					type: "item"
 				}
 			]
-			title: "Hazmat Suit"
+			title: "Костюм химзащиты"
 			x: 6.5d
 			y: 2.5d
 		}
 		{
 			dependencies: ["32CF208A06AB75CF"]
-			description: ["Diamond armor is a &6&lmassive step up from puny gold armor&r&r. Diamond armor forces your enemies to be &3&lfeared of you&r&r. You turn into a &e&lwalking fortress&r&r while your enemies are still trembling to get leather armor."]
+			description: ["&6&lСерьёзный скачок&r&r после слабой золотой брони. Заставляет врагов &3&lбояться тебя&r&r: ты превращаешься в &e&lходячую крепость&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -551,7 +551,7 @@
 			id: "2592487CB9979903"
 			shape: "square"
 			size: 1.5d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "1B98E75318B21215"
@@ -598,13 +598,13 @@
 					type: "item"
 				}
 			]
-			title: "Diamond Armor"
+			title: "Алмазная броня"
 			x: 10.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["A &4&l&lslab of hardened metal&r&r designed to take the hits you can’t afford to. &7&lUsed to craft light/heavy carriers or juggernaut armor&r&r. This plate &e&labsorbs bullets, shrapnel, and savage blows&r&r that would &1&lotherwise end your survival.&r&r"]
+			description: ["&4&l&lЗакалённая бронепластина&r&r. &7&lИдёт на лёгкие и тяжёлые плитники, а также броню Джаггернаута&r&r. Гасит &e&lпули, осколки и тяжёлые удары&r&r, которые &1&lиначе стоили бы жизни.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3AFC9DFB865A7EA9"
@@ -619,7 +619,7 @@
 		}
 		{
 			dependencies: ["3AFC9DFB865A7EA9"]
-			description: ["A &8&lcompromise between mobility and protection.&r&r The light plate carrier allows you to &c&lmove fast while keeping vital organs safe&r.&r"]
+			description: ["&8&lБаланс между защитой и мобильностью.&r&r Лёгкий плитник даёт &c&lбыстро двигаться, прикрывая жизненно важные органы.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "3B2CE348E03C9CC8"
@@ -649,13 +649,13 @@
 					type: "item"
 				}
 			]
-			title: "Light Plate Carriers"
+			title: "Лёгкие плитники"
 			x: 14.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["3B2CE348E03C9CC8"]
-			description: ["Heavy carriers are a &a&lstep up from light carriers&r&r and heavy carriers &c&loffer more armor than light carriers&r&r do but &9&ldon't offer the same mobility&r&r."]
+			description: ["&a&lШаг выше лёгких плитников&r&r: дают &c&lзаметно больше защиты&r&r, но &9&lжертвуют подвижностью.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "51801B9E6903B9B9"
@@ -685,13 +685,13 @@
 					type: "item"
 				}
 			]
-			title: "Heavy Plate Carriers"
+			title: "Тяжёлые плитники"
 			x: 16.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["51801B9E6903B9B9"]
-			description: ["A &0&lwalking slab of metal and misery&r&r. Built from&9&l layered titanium and reinforced plates&r&r, Juggernaut armor turns you into a &b&lmoving fortress&r&r that &a&lshrugs off gunfire&r&r, &d&lclaws&r&r, and &8&lbites.&r&r But mobility is a luxury you surrender the moment you strap it on. &1&lEvery step feels like dragging a mountain through the ash&r.&r"]
+			description: ["&0&lХодячий монолит из металла&r&r. Из &9&lмногослойного титана и усиленных плит&r&r: превращает тебя в &b&lживую крепость&r&r, которой не страшны &a&lпули&r&r, &d&lкогти&r&r и &8&lукусы.&r&r Но цена — скорость: &1&lкаждый шаг ощущается как тонна пепла за спиной.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -704,7 +704,7 @@
 			id: "4AC82DB85AB16252"
 			shape: "square"
 			size: 1.5d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "37D74C8302B97E78"
@@ -751,13 +751,13 @@
 					type: "item"
 				}
 			]
-			title: "Black Juggernaut Armor"
+			title: "Чёрная броня Джаггернаута"
 			x: 18.75d
 			y: -1.5d
 		}
 		{
 			dependencies: ["51801B9E6903B9B9"]
-			description: ["A &0&lwalking slab of metal and misery&r&r. Built from&9&l layered titanium and reinforced plates&r&r, Juggernaut armor turns you into a &b&lmoving fortress&r&r that &a&lshrugs off gunfire&r&r, &d&lclaws&r&r, and &8&lbites.&r&r But mobility is a luxury you surrender the moment you strap it on. &1&lEvery step feels like dragging a mountain through the ash&r.&r"]
+			description: ["&0&lХодячий монолит из металла&r&r. Из &9&lмногослойного титана и усиленных плит&r&r: превращает тебя в &b&lживую крепость&r&r, которой не страшны &a&lпули&r&r, &d&lкогти&r&r и &8&lукусы.&r&r Но цена — скорость: &1&lкаждый шаг ощущается как тонна пепла за спиной.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -770,7 +770,7 @@
 			id: "268A738B34E97211"
 			shape: "square"
 			size: 1.5d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "4298ED76DE8C5A0C"
@@ -817,7 +817,7 @@
 					type: "item"
 				}
 			]
-			title: "Olive Juggernaut Armor"
+			title: "Оливковая броня Джаггернаута"
 			x: 18.75d
 			y: 1.5d
 		}
@@ -827,7 +827,7 @@
 				"4AC82DB85AB16252"
 			]
 			dependency_requirement: "one_completed"
-			description: ["Born from ancient fire and tempered in the depths where &4&lno light survives&r&r, netherite armor is the &9&lpinnacle of protection&r&r. It &5&lshurgs off heat&r&r, &1&ldecay&r&r, and &d&lblows that would crush lesser metals&r&r. "]
+			description: ["Закалённая там, где &4&lне выживает даже свет&r&r, незеритовая броня — &9&lвершина защиты&r&r. Выдерживает &5&lжар&r&r, &1&lраспад&r&r и &d&lудары, дробящие обычный металл.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -840,7 +840,7 @@
 			id: "24551EBBDEBF9E33"
 			shape: "square"
 			size: 1.5d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "1DEBA7F421B4F0B6"
@@ -887,13 +887,13 @@
 					type: "item"
 				}
 			]
-			title: "Netherite Armor"
+			title: "Незеритовая броня"
 			x: 21.75d
 			y: 0.0d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["Forged for &1&lorder in a world gone mad&r&r. These pieces of armor allow you to &e&lstand firm against chaos&r&r. Heavy plates and reinforced padding &c&lcan take hits that would shatter bones&r&r, but &b&levery movement reminds you how fragile humanity has become. &r&r"]
+			description: ["Создана держать &1&lпорядок в сошедшем с ума мире&r&r. Позволяет &e&lстоять против хаоса&r&r: тяжёлые щитки &c&lгасят удары, ломающие кости&r&r, но &b&lкаждое движение чувствуется.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -906,7 +906,7 @@
 			id: "4BAE1BD3B48217C9"
 			shape: "square"
 			size: 1.25d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "5D12A3E8CFE7E161"
@@ -953,13 +953,13 @@
 					type: "item"
 				}
 			]
-			title: "Riot Armor"
+			title: "Штурмовая броня (Riot)"
 			x: 8.125d
 			y: -1.875d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["This armor is a blend of &l&4relentless strength&r&r and&l&5 advanced craftsmanship&r&r. Steel provides &a&osolid defense against the ordinary dangers&r&r, &e&lwhile titanium keeps it surprisingly light and corrosion-resistant&r&r. Perfect for &d&lsurviving both infected creatures and harsh environments.&r&r"]
+			description: ["Сочетание &l&4грубой прочности&r&r и &l&5современной обработки&r&r. Сталь даёт &a&oнадёжную защиту от обычных угроз&r&r, а &e&lтитан снижает вес и защищает от коррозии&r&r. Отлично подходит &d&lпротив заражённых и суровой среды.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -972,7 +972,7 @@
 			id: "2669E7ACDDFE04EC"
 			shape: "square"
 			size: 1.25d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "392DADCC1C0F7AF6"
@@ -1019,13 +1019,13 @@
 					type: "item"
 				}
 			]
-			title: "Titanium Armor"
+			title: "Титановая броня"
 			x: 10.0d
 			y: -3.0d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["Engineered for &l&6modern climates,&r&r this tactical armor &e&lbalances protection&r&r, &l&emobility&r&r, and &e&lconcealment.&r&r &4&lReinforced steel shield vital areas&r&r while specialized camouflage patterns let soldiers &c&lmove unseen in hostile terrian.&r&r"]
+			description: ["Тактический комплект для &l&6сурового климата&r&r: &e&lбаланс защиты&r&r, &l&eмобильности&r&r и &e&lмаскировки.&r&r &4&lСтальные пластины прикрывают корпус&r&r, а камуфляж помогает &c&lне светиться на опасной территории.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -1038,7 +1038,7 @@
 			id: "4FE71BA97D1BE0EF"
 			shape: "square"
 			size: 1.25d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "6B962ED3789D859E"
@@ -1085,13 +1085,13 @@
 					type: "item"
 				}
 			]
-			title: "Winter Camo Armor"
+			title: "Зимний камуфляж"
 			x: 11.875d
 			y: -1.875d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["This armor is a blend of &l&4relentless strength&r&r and&l&5 advanced craftsmanship&r&r. Steel provides &a&osolid defense against the ordinary dangers&r&r, &e&lwhile titanium keeps it surprisingly light and corrosion-resistant&r&r. Perfect for &d&lsurviving both infected creatures and harsh environments.&r&r"]
+			description: ["Сочетание &l&4грубой прочности&r&r и &l&5современной обработки&r&r. Сталь даёт &a&oнадёжную защиту от обычных угроз&r&r, а &e&lтитан снижает вес и защищает от коррозии&r&r. Отлично подходит &d&lпротив заражённых и суровой среды.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -1104,7 +1104,7 @@
 			id: "596D05C5A1ECE161"
 			shape: "square"
 			size: 1.25d
-			subtitle: "(Unlock the entire set to complete the quest)"
+			subtitle: "(Собери весь комплект)"
 			tasks: [
 				{
 					id: "5D9997AF7BE8B13B"
@@ -1151,13 +1151,13 @@
 					type: "item"
 				}
 			]
-			title: "Steel Armor"
+			title: "Стальная броня"
 			x: 8.125d
 			y: 1.875d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["Forged for &1&lorder in a world gone mad&r&r. These pieces of armor allow you to &e&lstand firm against chaos&r&r. Heavy plates and reinforced padding &c&lcan take hits that would shatter bones&r&r, but &b&levery movement reminds you how fragile humanity has become. &r&r"]
+			description: ["Создана держать &1&lпорядок в сошедшем с ума мире&r&r. Позволяет &e&lстоять против хаоса&r&r: тяжёлые щитки &c&lгасят удары, ломающие кости&r&r, но &b&lкаждое движение чувствуется.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -1216,13 +1216,13 @@
 					type: "item"
 				}
 			]
-			title: "Swat Armor"
+			title: "Броня спецназа (SWAT)"
 			x: 10.0d
 			y: 3.0d
 		}
 		{
 			dependencies: ["2592487CB9979903"]
-			description: ["Engineered for &l&6modern climates,&r&r this tactical armor &e&lbalances protection&r&r, &l&emobility&r&r, and &e&lconcealment.&r&r &4&lReinforced steel shield vital areas&r&r while specialized camouflage patterns let soldiers &c&lmove unseen in hostile terrian.&r&r"]
+			description: ["Тактический комплект для &l&6сурового климата&r&r: &e&lбаланс защиты&r&r, &l&eмобильности&r&r и &e&lмаскировки.&r&r &4&lСтальные пластины прикрывают корпус&r&r, а камуфляж помогает &c&lне светиться на опасной территории.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: {
@@ -1281,10 +1281,10 @@
 					type: "item"
 				}
 			]
-			title: "Desert Camo Armor"
+			title: "Пустынный камуфляж"
 			x: 11.875d
 			y: 1.875d
 		}
 	]
-	title: "Protective Gear"
+	title: "Защитное снаряжение"
 }

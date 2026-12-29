@@ -10,12 +10,12 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["&lBackpacks are useful items for increasing your inventory size! They can also have upgrades, you can add / remove them in the top left of the backpack GUI.&r"]
+			description: ["&lРюкзаки увеличивают объём инвентаря! В них можно ставить улучшения — добавляй и снимай их в левом верхнем углу окна рюкзака.&r"]
 			disable_toast: true
 			id: "3594FB866D1AAC30"
 			shape: "gear"
 			size: 2.0d
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "7834A399C3E50155"
 				item: {
@@ -25,19 +25,19 @@
 						value: "curios:back"
 					}
 				}
-				title: "Any #curios:back"
+				title: "Любой #curios:back"
 				type: "item"
 			}]
-			title: "&lBackpacks"
+			title: "&lРюкзаки"
 			x: 2.0d
 			y: 1.0d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lDouble the capacity!&r"]
+			description: ["&lВдвое больше места!&r"]
 			disable_toast: true
 			id: "5C5AC1CAA6D3A0A3"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "6380460CBB2C955E"
 				item: {
@@ -47,16 +47,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lIron Backpack"
+			title: "&lЖелезный рюкзак"
 			x: 4.5d
 			y: 1.0d
 		}
 		{
 			dependencies: ["5C5AC1CAA6D3A0A3"]
-			description: ["&lAnd again!&r"]
+			description: ["&lИ ещё больше!&r"]
 			disable_toast: true
 			id: "300FFFBE228CC10C"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "2C79D73A14BAC638"
 				item: {
@@ -66,16 +66,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lGold Backpack"
+			title: "&lЗолотой рюкзак"
 			x: 7.0d
 			y: 1.0d
 		}
 		{
 			dependencies: ["300FFFBE228CC10C"]
-			description: ["&lAnd again!&r"]
+			description: ["&lИ ещё больше!&r"]
 			disable_toast: true
 			id: "4A524C008125FFEA"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "65994C5CADC70DFC"
 				item: {
@@ -85,18 +85,18 @@
 				}
 				type: "item"
 			}]
-			title: "&lDiamond Backpack"
+			title: "&lАлмазный рюкзак"
 			x: 9.5d
 			y: 1.0d
 		}
 		{
 			dependencies: ["4A524C008125FFEA"]
-			description: ["&lThe best of the best!&r"]
+			description: ["&lЛучший из лучших!&r"]
 			disable_toast: true
 			id: "78A4D9EF01AC62BA"
 			shape: "gear"
 			size: 2.0d
-			subtitle: "&d&lEpic"
+			subtitle: "&d&lЭпический"
 			tasks: [{
 				id: "6E9467F82E75F354"
 				item: {
@@ -106,16 +106,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lNetherite Backpack"
+			title: "&lНезеритовый рюкзак"
 			x: 12.0d
 			y: 1.0d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lMakes picked up items go to the backpack instead of the inventory.&r"]
+			description: ["&lОтправляет подобранные предметы сразу в рюкзак вместо инвентаря.&r"]
 			disable_toast: true
 			id: "6E813495D74CBF38"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "4772C43A39CC6767"
 				item: {
@@ -125,16 +125,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lPickup Upgrade I"
+			title: "&lУлучшение: сбор I"
 			x: 3.5d
 			y: -0.5d
 		}
 		{
 			dependencies: ["6E813495D74CBF38"]
-			description: ["&lNow has filtering options.&r"]
+			description: ["&lТеперь с настройками фильтра.&r"]
 			disable_toast: true
 			id: "7FC1FFC7CAF303CA"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "36C2277F1FB49A67"
 				item: {
@@ -144,16 +144,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lPickup Upgrade II"
+			title: "&lУлучшение: сбор II"
 			x: 5.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lFilters items that go in / go out of the backpack.&r"]
+			description: ["&lФильтрует предметы, которые попадают в рюкзак или выходят из него.&r"]
 			disable_toast: true
 			id: "2FE09510ABF0B988"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "0C3B86069D9145E8"
 				item: {
@@ -163,16 +163,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lFilter Upgrade I"
+			title: "&lУлучшение: фильтр I"
 			x: 2.0d
 			y: -1.0d
 		}
 		{
 			dependencies: ["2FE09510ABF0B988"]
-			description: ["&lNow has more filtering options.&r"]
+			description: ["&lЕщё больше режимов фильтрации.&r"]
 			disable_toast: true
 			id: "4D5DC7976AEE3C28"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "38A3942D7A1397DC"
 				item: {
@@ -182,16 +182,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lFilter Upgrade II"
+			title: "&lУлучшение: фильтр II"
 			x: 2.0d
 			y: -2.5d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lCompacts items into their block forms, only supports 2x2 recipes."]
+			description: ["&lСжимает предметы в блоки (только рецепты 2×2)."]
 			disable_toast: true
 			id: "41CD6773667315EA"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "73F13578E14E0A28"
 				item: {
@@ -201,16 +201,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lCompacting Upgrade I"
+			title: "&lУлучшение: сжатие I"
 			x: 0.5d
 			y: -0.5d
 		}
 		{
 			dependencies: ["41CD6773667315EA"]
-			description: ["&lCompacts items into blocks, supports 3x3 crafting.&r"]
+			description: ["&lСжимает предметы в блоки, поддерживает крафт 3×3.&r"]
 			disable_toast: true
 			id: "0310725588D7705D"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "14C32E1707B20B6D"
 				item: {
@@ -220,16 +220,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lCompacting Upgrade II"
+			title: "&lУлучшение: сжатие II"
 			x: -1.0d
 			y: -2.0d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lIncreases the stack amount in backpacks from 64 to 96.&r"]
+			description: ["&lУвеличивает размер стака в рюкзаке с 64 до 96.&r"]
 			disable_toast: true
 			id: "68DB465CE63ACDB2"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "46490B935D38A01F"
 				item: {
@@ -239,16 +239,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lStack Upgrade I"
+			title: "&lУлучшение: стак I"
 			x: 2.0d
 			y: 3.0d
 		}
 		{
 			dependencies: ["68DB465CE63ACDB2"]
-			description: ["&lIncreases the stack amount in backpacks to 128.&r"]
+			description: ["&lУвеличивает размер стака в рюкзаке до 128.&r"]
 			disable_toast: true
 			id: "362A39B20897568F"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "4F76159DA63C228A"
 				item: {
@@ -258,18 +258,18 @@
 				}
 				type: "item"
 			}]
-			title: "&lStack Upgrade II"
+			title: "&lУлучшение: стак II"
 			x: 2.0d
 			y: 4.5d
 		}
 		{
 			dependencies: ["362A39B20897568F"]
-			description: ["&lIncreases the stack amount in backpacks to 256.&r"]
+			description: ["&lУвеличивает размер стака в рюкзаке до 256.&r"]
 			disable_toast: true
 			id: "4E55CC8A1EF00E1D"
 			shape: "gear"
 			size: 2.0d
-			subtitle: "&d&lEpic"
+			subtitle: "&d&lЭпический"
 			tasks: [{
 				id: "618E90B336A0456A"
 				item: {
@@ -279,16 +279,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lStack Upgrade III"
+			title: "&lУлучшение: стак III"
 			x: 2.0d
 			y: 6.0d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lAllows you to deposit backpacks inventory into a block.&r"]
+			description: ["&lПозволяет выгружать содержимое рюкзака прямо в сундук или хранилище.&r"]
 			disable_toast: true
 			id: "5AFF191B901B9133"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "565250D7373A0D92"
 				item: {
@@ -298,16 +298,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lDeposit Upgrade"
+			title: "&lУлучшение: выгрузка"
 			x: 0.5d
 			y: 2.5d
 		}
 		{
 			dependencies: ["5AFF191B901B9133"]
-			description: ["&lThe same thing but it now also has filtering options.&r"]
+			description: ["&lТо же самое, но теперь ещё и с фильтром.&r"]
 			disable_toast: true
 			id: "144D6CEF1FD8B812"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "32C7E74711F1EF25"
 				item: {
@@ -317,16 +317,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lDeposit Upgrade II"
+			title: "&lУлучшение: выгрузка II"
 			x: -1.0d
 			y: 4.0d
 		}
 		{
 			dependencies: ["3594FB866D1AAC30"]
-			description: ["&lPulls items towards you.&r"]
+			description: ["&lПритягивает лежащие рядом предметы к тебе.&r"]
 			disable_toast: true
 			id: "4403060E374F22AC"
-			subtitle: "&a&lCommon"
+			subtitle: "&a&lОбычный"
 			tasks: [{
 				id: "6D95D2419689FD60"
 				item: {
@@ -336,16 +336,16 @@
 				}
 				type: "item"
 			}]
-			title: "&lMagnet Upgrade I"
+			title: "&lУлучшение: магнит I"
 			x: 3.5d
 			y: 2.5d
 		}
 		{
 			dependencies: ["4403060E374F22AC"]
-			description: ["&lPulls items towards you much faster.&r"]
+			description: ["&lПритягивает предметы намного быстрее.&r"]
 			disable_toast: true
 			id: "38A9CB0BC7BE3BF9"
-			subtitle: "&9&lRare"
+			subtitle: "&9&lРедкий"
 			tasks: [{
 				id: "51AFACFB01092C26"
 				item: {
@@ -355,10 +355,10 @@
 				}
 				type: "item"
 			}]
-			title: "&lMagnet Upgrade II"
+			title: "&lУлучшение: магнит II"
 			x: 5.0d
 			y: 4.0d
 		}
 	]
-	title: "Backpacks"
+	title: "Рюкзаки"
 }

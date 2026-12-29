@@ -19,7 +19,7 @@
 		{
 			click: "https://discord.gg/nd5f7wZDte"
 			height: 2.0d
-			hover: ["Our Discord is where you can get updates on the modpack and teasers for future updates!"]
+			hover: ["Наш Discord — там выходят обновления сборки и тизеры будущих патчей!"]
 			image: "cw:textures/quests/discord.png"
 			rotation: 0.0d
 			width: 2.0d
@@ -29,7 +29,7 @@
 		{
 			click: "https://wabbanode.com/partner/cursedwalking"
 			height: 1.5d
-			hover: ["Want to play multiplayer? Get a deal on a server now and support me in the process!"]
+			hover: ["Хотите играть по сети? Можно арендовать сервер со скидкой и поддержать автора."]
 			image: "cw:textures/quests/bleh.png"
 			rotation: 0.0d
 			width: 16.0d
@@ -42,56 +42,56 @@
 	quests: [
 		{
 			description: [
-				"One &4&lbite&r&r, and you’re on the &6&lclock&r&r. There is a &2&lchance&r zombies can infect you if they hit you."
+				"Один &4&lукус&r&r — и твой &6&lсчётчик&r&r запущен. При ударе зомби есть &2&lшанс&r заразить тебя."
 				""
-				"&4&lFour&r&r stages of infection, with &l&7death&r&r waiting at the end. Fight hard, or join the ranks of the undead."
+				"&4&lЧетыре&r&r стадии инфекции, и в финале ждёт &l&7смерть&r&r. Борись до конца — или сам пополнишь ряды нежити."
 				""
-				"Zombie hordes will attack your location in waves every &4&l10&r&r days. Be prepared."
+				"Каждые &4&l10&r&r дней орды зомби будут идти волнами на твою позицию. Будь готов."
 				""
-				"Your mission: carve out a safe haven, fortify your defenses, and endure the relentless chaos of the zombie apocalypse."
+				"Твоя задача: отбить безопасное убежище, укрепить оборону и выстоять в хаосе зомби-апокалипсиса."
 				""
-				"even if you are just beginning your journey, the clock is &6&lticking&r&r..."
+				"Даже в самом начале пути время уже &6&lтикает&r&r..."
 			]
 			disable_toast: true
 			icon: "minecraft:zombie_head"
 			id: "59304AD49DAE43FF"
 			shape: "diamond"
 			size: 2.0d
-			subtitle: "&l&4One bite is all it takes..."
+			subtitle: "&l&4Одного укуса достаточно..."
 			tasks: [{
 				id: "42D69F26887FC154"
-				title: "Check?"
+				title: "Понятно?"
 				type: "checkmark"
 			}]
-			title: "&l&aHealth"
+			title: "&l&aЗдоровье"
 			x: -5.0d
 			y: 0.0d
 		}
 		{
 			description: [
-				"The chapters in this quest book are entirely &b&loptional&r&r and won’t hinder your progression if skipped."
+				"Главы этой книги квестов полностью &b&lнеобязательны&r&r — их можно пропускать без потери прогресса."
 				""
-				"However, you might find valuable &2&ltips&r&r and &l&2insights&r about navigating the modpack within its pages. Take a moment to explore as you never know what helpful knowledge you might uncover!"
+				"Но здесь полно полезных &2&lсоветов&r&r и &l&2подсказок&r по выживанию в сборке. Заглядывай сюда почаще!"
 				""
-				"&l&4The current quests are temporarily and mainly serve as a guide for unexperienced players. Most of them will be reworked in a later update.&r&r"
+				"&l&4Текущие квесты — базовый ориентир для новичков и постепенно будут дополняться.&r&r"
 			]
 			disable_toast: true
 			icon: "minecraft:paper"
 			id: "0238953DAF49BF6E"
 			shape: "diamond"
 			size: 4.0d
-			subtitle: "&l&fHello World"
+			subtitle: "&l&fПривет, мир"
 			tasks: [{
 				id: "6C46DF6A6707A1A7"
-				title: "READ ME!"
+				title: "ПРОЧТИ!"
 				type: "checkmark"
 			}]
-			title: "&l&2Read me!"
+			title: "&l&2Прочти меня!"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			description: ["Grass and foliage colors will change throughout the year, and in the &b&lwinter&r&r, temperatures will shift and allow for &lsnow&r to fall in some biomes that don't normally receive any. Seasons also affect various other features, like crop &2&lgrowth&r, &9&lweather&r, and more!"]
+			description: ["Цвет травы и листвы меняется в течение года, а &b&lзимой&r&r холодает — и &lснег&r может выпасть даже в тех биомах, где его обычно нет. Времена года влияют на &2&lрост&r культур, &9&lпогоду&r и многое другое!"]
 			disable_toast: true
 			icon: "sereneseasons:calendar"
 			id: "7AAC6386CE748C3F"
@@ -101,7 +101,7 @@
 			tasks: [
 				{
 					id: "6E279961CA7A474A"
-					title: "Check?"
+					title: "Понятно?"
 					type: "checkmark"
 				}
 				{
@@ -110,54 +110,54 @@
 					type: "item"
 				}
 			]
-			title: "&l&5Seasons"
+			title: "&l&5Времена года"
 			x: 3.0d
 			y: 0.0d
 		}
 		{
 			description: [
-				"Though the cure has been discovered, it came far too late to save the &4&lfallen&r&r. "
+				"Лекарство нашли, но для &4&lпавших&r&r оно пришло слишком поздно."
 				""
-				"The vaccine is crafted from &l&aFoxweed flowers&r&r found in most forests. In addition to curing the infection, vaccines also give you over &b&l5 minutes of immunity&r&r to the infection."
+				"Вакцина делается из &l&aцветов лисоцвета (Foxweed)&r&r, которые растут в большинстве лесов. Помимо лечения, она даёт более &b&l5 минут иммунитета&r&r к заражению."
 				""
-				"Alternatively, &l&egolden apples&r&r can also cure an infection, though they do not provide any further immunity."
+				"Также инфекцию снимают &l&eзолотые яблоки&r&r, но иммунитет они не дают."
 				""
-				"The world lies in ruins, overrun by the undead, and survival now rests on &4&lyour&r&r shoulders."
+				"Мир в руинах и кишит мертвецами — теперь всё зависит от &4&lтебя&r&r."
 			]
 			disable_toast: true
 			icon: "cure:vaccine"
 			id: "2B26182AF32B4C6D"
 			shape: "diamond"
 			size: 2.0d
-			subtitle: "&l&fThere is &eHope&r."
+			subtitle: "&l&fНадежда &eесть&r."
 			tasks: [{
 				id: "544E9ED36F3DAC17"
-				title: "Check?"
+				title: "Понятно?"
 				type: "checkmark"
 			}]
-			title: "&l&6The cure"
+			title: "&l&6Лекарство"
 			x: 5.0d
 			y: 0.0d
 		}
 		{
 			description: [
-				"JEI/EMI is a very helpful tool. It is the thing on the right of your inventory. In there you can do various things:"
+				"JEI — незаменимый инструмент справа от инвентаря. Вот что он умеет:"
 				""
-				"- Search for a item in the &asearchbar&r at the bottom of your inventory (&efilter by mod with @ infront&r)"
-				"- Click on it and you will see its &acrafting recipe&r"
-				"- click on a item in the crafting recipe to find out &ahow to craft it&r"
-				"- for many items, you can &anavigate on the top bar&r to see all the usecases of the item"
+				"- Искать предметы через &aстроку поиска&r внизу инвентаря (&eфильтр по моду — через @ перед названием&r)"
+				"- Кликни по предмету, чтобы увидеть &aрецепт крафта&r"
+				"- Кликни по ингредиенту в рецепте, чтобы узнать, &aкак скрафтить его&r"
+				"- На &aверхней панели&r можно переключаться между всеми способами применения предмета"
 				""
-				"See next page for hotkeys "
-				"(all default keybinds) ->"
+				"Горячие клавиши — на следующей странице "
+				"(клавиши по умолчанию) ->"
 				"{@pagebreak}"
-				"Hotkeys:"
-				"- hover over an item and press &aR&r (default) to view its recipe"
-				"- hover over an item and press &aU&r (default) to view its uses"
-				"- &adouble-click&r on the searchbar and you'll filter for a item with the given name"
-				"- You can &afavorite recipes&r by clicking the &adefault key \"A\"&r"
-				"- &ashift + left click&r to craft a bookmarked recipe once"
-				"- &actrl + left click&r to craft a bookmarked recipe as much as possible"
+				"Горячие клавиши:"
+				"- наведи курсор на предмет и нажми &aR&r — посмотреть рецепт"
+				"- наведи курсор на предмет и нажми &aU&r — посмотреть применения"
+				"- &aдвойной клик&r по строке поиска включает подсветку предмета в инвентаре"
+				"- &aЗакладки:&r наведи на предмет и нажми &a\"A\"&r"
+				"- &aShift + ЛКМ&r — скрафтить рецепт из закладки один раз"
+				"- &aCtrl + ЛКМ&r — скрафтить максимум возможных штук"
 			]
 			disable_toast: true
 			id: "3DC885EB94E76F65"
@@ -174,7 +174,7 @@
 		}
 		{
 			can_repeat: true
-			description: ["This is the guide book for the mod \"Security Craft\" learn all about base defence and other cool stuff in here"]
+			description: ["Справочник по моду \"Security Craft\" — здесь собраны все механики обороны базы и защиты построек."]
 			disable_toast: true
 			id: "75FAA3BF860864C8"
 			shape: "circle"
@@ -190,10 +190,10 @@
 		{
 			can_repeat: true
 			description: [
-				"Learn all about the wild animals you find in the world in here."
-				"&aInteract&r with it while looking at the animal to open its page, but watch out!"
+				"Здесь собраны сведения о диких животных мира."
+				"&aИспользуй&r книгу, глядя на животное, чтобы открыть его страницу — но будь осторожен!"
 				""
-				"Note: Not all of the mobs you will see in this book are able to live in this world."
+				"Примечание: не все животные из этой книги встречаются в этом мире."
 			]
 			disable_toast: true
 			id: "3B47EA987C4268D7"
@@ -208,7 +208,7 @@
 		}
 		{
 			can_repeat: true
-			description: ["Check your food &adiversity level&r in here. You also can see &abuffs&r you can get trough eating diverse food."]
+			description: ["Проверяй свой уровень &aразнообразия еды&r и смотри, какие &aбонусы&r даёт полноценное питание."]
 			disable_toast: true
 			id: "0672F6263CB24FFA"
 			size: 1.8d
@@ -230,40 +230,40 @@
 		}
 		{
 			description: [
-				"These quests are not about rewards or progression, they exist to help you understand the modpack. Each quest acts as a tutorial, explaining mechanics, mods, and systems you’ll encounter while playing."
+				"Эти квесты созданы не ради наград, а чтобы помочь разобраться в сборке. Каждое задание объясняет механики, моды и системы, которые встретятся по ходу выживания."
 				""
-				"There are no item rewards for completing quests. Instead, the real reward is knowledge: learning how things work, avoiding confusion, and surviving longer in this apocalyptic world. "
+				"За выполнение нет обязательных наград — главная награда это знания: меньше путаницы и больше шансов выжить в апокалипсисе."
 				""
-				"You are free to complete quests at your own pace, in any order, or ignore them entirely. Use this quest book as a reference whenever you’re unsure how something works."
+				"Выполняй задания в любом порядке и в своём темпе — или вообще игнорируй. Книга всегда под рукой как справочник."
 				""
-				"Survival is up to you. The quests are here to guide, not to hold your hand."
+				"Выживание зависит только от тебя. Квесты направляют, а не водят за руку."
 			]
 			disable_toast: true
 			icon: "ftbquests:book"
 			id: "6AEEE00BAA6B6718"
 			shape: "diamond"
 			size: 2.0d
-			subtitle: "Welcome to the Cursed Walking Quest Guide!"
+			subtitle: "Добро пожаловать в справочник выжившего!"
 			tasks: [{
 				id: "79E4FB437D81F3CD"
-				title: "Questn"
+				title: "Понятно"
 				type: "checkmark"
 			}]
-			title: "Quest Rundown"
+			title: "О книге квестов"
 			x: 7.0d
 			y: 0.0d
 		}
 		{
 			description: [
-				"The &9Minimap&r and &9World Map&r are essential tools for surviving in this apocalyptic world."
-				"They help you &atrack your position&r, &amark important locations&r, and &anavigate the world without getting lost&r."
+				"&9Миникарта&r и &9карта мира&r — главные инструменты выживания в руинах."
+				"Они помогают &aследить за позицией&r, &aотмечать важные точки&r и &aне теряться в городе&r."
 				""
-				"Take some time to learn the &ekeybinds and settings&r since most of the keybinds are unbinded but here are some of the more important keybinds that are binded automatically - "
-				"&eEnlarge Minimap - Z"
-				"&eMinimap Settings - Y&r"
-				"&eNew Waypoint - B&r"
-				"&eOpen Waypoint Screen - U&r&r"
-				"&eOpen World Map - M&r"
+				"Основные &eклавиши по умолчанию&r (остальные можно назначить в настройках):"
+				"&eУвеличить миникарту — Z"
+				"&eНастройки миникарты — Y&r"
+				"&eНовая метка — B&r"
+				"&eСписок меток — U&r&r"
+				"&eКарта мира — M&r"
 			]
 			disable_toast: true
 			icon: "minecraft:map"
@@ -272,7 +272,7 @@
 			size: 2.0d
 			tasks: [{
 				id: "0FD6A7E32CAA5403"
-				title: "Mapping Essentials"
+				title: "Основы навигации"
 				type: "checkmark"
 			}]
 			x: -7.0d
@@ -280,39 +280,39 @@
 		}
 		{
 			description: [
-				"The Official Cursed Walking Public Server is the best place to experience the modpack alongside other players!"
+				"Официальный публичный сервер Cursed Walking — место для игры с другими выжившими!"
 				""
-				"&nOn the server, you can:&r"
+				"&nНа сервере можно:&r"
 				""
-				"&4&lPlay multiplayer Cursed Walking with the community!&r&r"
+				"&4&lИграть в мультиплеер вместе с сообществом!&r&r"
 				""
-				"&l&aTeam up or survive solo in a shared world!&r&r"
+				"&l&aОбъединяться в отряды или выживать в одиночку!&r&r"
 				""
-				"&b&lGet help from staff and experienced players!&r&r"
+				"&b&lПолучать помощь от модераторов и опытных игроков!&r&r"
 				""
-				"&9&lStay up to date with server specific rules and changes!&r&r&l"
+				"&9&lСледить за правилами и обновлениями сервера!&r&r&l"
 				""
-				"&l&eBe part of the active Cursed Walking community!&r&r&r"
+				"&l&eСтать частью сообщества!&r&r&r"
 				""
-				"The server follows the same core experience as singleplayer, with rules in place to keep gameplay fair and enjoyable for everyone."
+				"Сервер повторяет базовый опыт одиночной игры с правилами для честного выживания."
 				""
-				"(Server information, rules, and connection details are shared through the official Discord.)"
-				"&6&l(You cannot physically join the server without joining the discord)&r&r"
+				"(Информация, правила и IP публикуются в официальном Discord.)"
+				"&6&l(Подключение доступно только участникам Discord)&r&r"
 			]
 			disable_toast: true
 			icon: "minecraft:zombie_head"
 			id: "706E4B7163DBCE5D"
 			shape: "square"
 			size: 2.0d
-			subtitle: "CW Public Server"
+			subtitle: "Публичный сервер"
 			tasks: [{
 				id: "713F600C5419612D"
-				title: "Cursed Walking Official Server"
+				title: "Официальный сервер CW"
 				type: "checkmark"
 			}]
 			x: 6.15d
 			y: 3.0d
 		}
 	]
-	title: "Guides and Tips"
+	title: "Гайды и советы"
 }

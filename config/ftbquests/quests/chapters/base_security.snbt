@@ -16,7 +16,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["&lStart reinforcing your base.&r"]
+			description: ["&lНачни укреплять свою базу.&r"]
 			disable_toast: true
 			id: "72C9234D80267286"
 			shape: "gear"
@@ -37,7 +37,7 @@
 		}
 		{
 			dependencies: ["72C9234D80267286"]
-			description: ["&lA more sturdy and reliable version of the reinforcer&r"]
+			description: ["&lБолее прочная и надёжная версия укрепителя.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1C964F7D47E8627A"
@@ -79,9 +79,9 @@
 		{
 			dependencies: ["72C9234D80267286"]
 			description: [
-				"&lBlock reinforcing is a mechanic that makes it impossible for everyone except you to break blocks of your base, most vanilla blocks can be reinforced. In order to reinforce a block, right click with any tier of block reinforcer and drag into the only slot that there is and then after putting the items press esc. If you have a higher tier reinforcer you can simply just punch a block to auto reinforce it.&r"
+				"&lУкрепление блоков делает постройки твоей базы неразрушимыми для всех, кроме тебя (работает с большинством ванильных блоков). Чтобы укрепить блок, нажми ПКМ любым укрепителем, положи предмет в единственный слот и нажми Esc. Укрепителями высокого уровня можно просто ударить по блоку, чтобы укрепить его сразу.&r"
 				""
-				"&6&lIn order to remove reinforced blocks you need a universal block reinforcer.&r&r"
+				"&6&lЧтобы сломать укреплённые блоки, нужен универсальный съёмник блоков.&r&r"
 			]
 			disable_toast: true
 			hide_until_deps_complete: true
@@ -89,7 +89,7 @@
 			size: 2.0d
 			tasks: [{
 				id: "50AB395559C55C9B"
-				title: "Block Reinforcing"
+				title: "Укрепление блоков"
 				type: "checkmark"
 			}]
 			x: 2.0d
@@ -97,7 +97,7 @@
 		}
 		{
 			dependencies: ["72C9234D80267286"]
-			description: ["&lTo open one you will need a reinforced button, or perhaps a keypad&r"]
+			description: ["&lЧтобы открыть такую дверь, понадобится укреплённая кнопка или кодовая панель.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "616E8AC4E841907C"
@@ -115,7 +115,7 @@
 		}
 		{
 			dependencies: ["616E8AC4E841907C"]
-			description: ["&lFuse the keypad with the reinforced door, now you can set a code to easily open and close the door.&r"]
+			description: ["&lСоедини кодовую панель с укреплённой дверью — сможешь задать код и легко открывать проход.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "0044622C65379A2F"
@@ -133,7 +133,7 @@
 		}
 		{
 			dependencies: ["0044622C65379A2F"]
-			description: ["&lThis door now will only scan your eyes and then it will let you through, making it the fastest door by far!&r"]
+			description: ["&lЭта дверь сканирует только твои глаза и сразу пропускает — самый быстрый вход на базу!&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7095346F63030A99"
@@ -153,7 +153,7 @@
 		}
 		{
 			dependencies: ["72C9234D80267286"]
-			description: ["&lAllows you to set up security cameras, click on one of them with the portable viewer and then you will be able to access it's view from anywhere you are.&r"]
+			description: ["&lПозволяет ставить камеры наблюдения: привяжи камеру портативным монитором и смотри трансляцию откуда угодно.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "7B7BDE34308B862B"
@@ -182,7 +182,7 @@
 		}
 		{
 			dependencies: ["72C9234D80267286"]
-			description: ["&lSentries can be placed down and they will automatically attack nearby hostile mobs, you can control them a bunch with the control pad&r"]
+			description: ["&lТурели автоматически атакуют враждебных мобов поблизости, а настроить их можно через пульт управления.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2D32D3CDD673E638"
@@ -211,7 +211,7 @@
 		}
 		{
 			dependencies: ["72C9234D80267286"]
-			description: ["&lMines, they explode, wow, incredible!&r"]
+			description: ["&lМины. Они взрываются. Впечатляет!&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "50063BEAECBC19A4"
@@ -229,7 +229,7 @@
 		}
 		{
 			dependencies: ["72C9234D80267286"]
-			description: ["&l&lAllows you to break reinforced blocks &l&6placed by you&r, and only you.&r&r&r"]
+			description: ["&l&lПозволяет ломать укреплённые блоки, &l&6установленные тобой&r и только тобой.&r&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1EA677452E0E6AF4"
@@ -252,9 +252,9 @@
 		{
 			dependencies: ["72C9234D80267286"]
 			description: [
-				"&lStrikes nearby foes with lightning.&r"
+				"&lБьёт ближайших врагов молнией.&r"
 				""
-				"&4&lDON'T USE NEAR VILLAGERS&r&4&r"
+				"&4&lНЕ СТАВЬ РЯДОМ С ЖИТЕЛЯМИ&r&4&r"
 			]
 			disable_toast: true
 			hide_until_deps_complete: true
@@ -272,5 +272,5 @@
 			y: 2.5d
 		}
 	]
-	title: "Security Craft"
+	title: "Оборона базы"
 }

@@ -9,7 +9,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["A simple &c&learly-game power&r&r unit that delivers reliable thrust."]
+			description: ["Простая &c&lсиловая установка ранней игры&r&r с надёжной тягой."]
 			disable_toast: true
 			id: "37E923E90CF02D11"
 			shape: "gear"
@@ -25,7 +25,7 @@
 		}
 		{
 			dependencies: ["37E923E90CF02D11"]
-			description: ["The Advanced Engine offers &a&lbetter acceleration&r&r, &a&limproved efficiency&r&r, and &a&lhigher top speed&r&r. Ideal for mid to late game aircraft that need serious power."]
+			description: ["Продвинутый двигатель даёт &a&lлучший разгон&r&r, &a&lменьший расход топлива&r&r и &a&lвысокую максимальную скорость&r&r. Идеален для серьёзных машин."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1E07D3C9728739A5"
@@ -40,7 +40,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["The Biplane is &l&9quick&r&r, &l&9agile&r&r, and &l&9great&r for scouting new terrain&r. It requires fuel but rewards you with excellent &l&9speed and responsive controls&r&r. Perfect for early-game pilots wanting their first true flying machine."]
+			description: ["Биплан &l&9быстрый&r&r, &l&9манёвренный&r&r и &l&9отлично подходит&r для разведки&r. Расходует топливо, но окупается &l&9скоростью и отзывчивым управлением&r&r. Лучший первый самолёт."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "610214F03C8AFEEF"
@@ -56,7 +56,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["The Airship floats effortlessly and consumes &b&llittle fuel&r&r, making it a reliable transport vehicle. While not as fast as the Biplane, it &b&lexcels in carrying items&r&r and navigating safely over dangerous terrain."]
+			description: ["Дирижабль легко держится в воздухе и тратит &b&lмало топлива&r&r. Он медленнее биплана, зато &b&lотлично перевозит грузы&r&r и безопасно пролетает над опасной зоной."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: "immersive_aircraft:airship"
@@ -73,7 +73,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["The Quadrocopter provides excellent stability in the air and allows for &e&lcontrolled hovering&r&r. It’s useful for tasks requiring precision—&l&etower construction&r&r, &e&lmap scouting&r&r, and &e&lshort-range transport&r&r. A perfect utility aircraft."]
+			description: ["Квадрокоптер даёт отличную стабильность и позволяет &e&lзависать на месте&r&r. Удобен для &l&eстройки баз и вышек&r&r, &e&lразведки карты&r&r и &e&lкоротких перелётов&r&r."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "301BC343459EBF63"
@@ -94,7 +94,7 @@
 		}
 		{
 			dependencies: ["610214F03C8AFEEF"]
-			description: ["A lightweight, eco-friendly hopper crafted from bamboo components that &b&lallow you to land on water safely.&r&r"]
+			description: ["Лёгкий бамбуковый аппарат, который &b&lпозволяет безопасно садиться на воду.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "4C9762C697469184"
@@ -110,7 +110,7 @@
 		}
 		{
 			dependencies: ["52F0AC9E05839592"]
-			description: ["A large, buoyant transport craft &d&ldesigned for hauling massive amounts of items across long distances.&r&r"]
+			description: ["Крупный грузовой дирижабль, &d&lсозданный для перевозки огромного количества лута на дальние расстояния.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "4F069966EE50C3F9"
@@ -126,7 +126,7 @@
 		}
 		{
 			dependencies: ["4F069966EE50C3F9"]
-			description: ["A heavily reinforced flying vessel built for &4&lstrength&r&r, &4&ldefense&r&r, &4&land sky combat.&r&r"]
+			description: ["Тяжело укреплённый летающий корабль для &4&lпрочности&r&r, &4&lобороны&r&r и &4&lбоёв в воздухе.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "0C3F1198391FA4AA"
@@ -142,7 +142,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A long-range sighting tool that &3&lenhances accuracy and target detection.&r&r"]
+			description: ["Дальнобойный прицел, который &3&lповышает точность и помогает замечать цели.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -159,7 +159,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A powerful, &b&lbolt-firing weapon&r &rideal for &b&lmid-range aerial combat.&r&r"]
+			description: ["Мощное &b&lстрелковое крепление&r &rдля &b&lвоздушного боя на средней дистанции.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -176,7 +176,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A specialized compartment for &4&ldropping explosive payloads from above.&r&r"]
+			description: ["Специальный отсек для &4&lсброса взрывчатки с воздуха.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -193,7 +193,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A rapid-fire mechanical weapon capable of&l&e unleashing sustained bursts of projectiles.&r&r"]
+			description: ["Скорострельная турель, способная &l&eполивать цель плотными очередями.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -210,7 +210,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A simple stabilizing device that &b&lkeeps aircraft balanced during flight.&r&r"]
+			description: ["Простой стабилизатор, который &b&lдержит машину ровно в полёте.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -228,7 +228,7 @@
 		}
 		{
 			dependencies: ["366594D16057A387"]
-			description: ["A refined stabilizing system engineered for &d&lgreater precision and control.&r&r"]
+			description: ["Улучшенная система стабилизации для &d&lболее точного управления.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "058EE9FB1AA6AC55"
@@ -245,7 +245,7 @@
 		}
 		{
 			dependencies: ["058EE9FB1AA6AC55"]
-			description: ["A &c&lhigh-performance stabilization&r&r unit powered by electrical components."]
+			description: ["&c&lВысокопроизводительный стабилизатор&r&r на электрических компонентах."]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "2323ED4155BD57DA"
@@ -262,7 +262,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["Thick, reinforced piping that allows &6&lhigher fuel flow&r &rand &6&lgreater engine performance.&r&r"]
+			description: ["Толстые усиленные трубы для &6&lповышенной подачи топлива&r &rи &6&lбольшей мощности двигателя.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -279,7 +279,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["Reinforced landing struts designed for &a&lfaster take offs.&r &r"]
+			description: ["Усиленные стойки шасси для &a&lболее быстрого взлёта.&r &r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -296,7 +296,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["Precisely machined gears that optimize &9&lmechanical efficiency&r&r and &9&lreduce fuel consumption.&r&r"]
+			description: ["Точно подогнанные шестерни: повышают &9&lКПД механики&r&r и &9&lснижают расход топлива.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -313,7 +313,7 @@
 		}
 		{
 			dependencies: ["5315CA76A2DB7D01"]
-			description: ["Used for advanced aircraft that require durability. The Reinforced Hull &5&lincreases flight stability&r&r, &5&lsupports higher-tier upgrades&r&r, and &l&5&lhandles rougher landings.&r&r&r"]
+			description: ["Нужен для продвинутых машин. Усиленный корпус &5&lповышает стабильность полёта&r&r, &5&lподдерживает старшие улучшения&r&r и &l&5&lвыдерживает жёсткие посадки.&r&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			icon: "immersive_aircraft:hull_reinforcement"
@@ -330,7 +330,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["An engine powered by the intense heat of lava, providing a &a&llot more engine power&r&r while &l&cincreasing the fuel cost. &r&r"]
+			description: ["Двигатель на жаре лавы: даёт &a&lзаметно больше мощности&r&r, но &l&cувеличивает расход топлива.&r&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "4E6F2D83092B6388"
@@ -346,7 +346,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A specialized engine that &a&lreduces the fuel cost&r&r for the cost of a bit less &c&lengine power&r.&r "]
+			description: ["Специальный двигатель, который &a&lснижает расход топлива&r&r ценой небольшой потери &c&lмощности&r.&r "]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "6F7F5A4C272C2E86"
@@ -362,7 +362,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["An enhanced high-pressure boiler that &d&lboosts engine output&r.&r"]
+			description: ["Улучшенный котёл высокого давления, который &d&lповышает отдачу двигателя.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -379,7 +379,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["Every aircraft begins with a Hull. It &d&lsupports the frame&r&r, &d&lengine&r&r, &d&lfuel tank&r&r, and control surfaces. Lightweight but sturdy enough for early-game construction."]
+			description: ["Любой самолёт начинается с корпуса. Он &d&lдержит раму&r&r, &d&lдвигатель&r&r, &d&lтопливный бак&r&r и рули — лёгкий, но достаточно прочный для старта."]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -396,7 +396,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A powerful multi-blade propeller capable of &6&lgenerating high thrust.&r&r"]
+			description: ["Мощный многолопастный винт, способный &6&lвыдавать высокую тягу.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -413,7 +413,7 @@
 		}
 		{
 			dependencies: ["51BABA395673EFD9"]
-			description: ["Offers &e&lsmoother handling&r&r and &l&eimproved efficiency&r&r over wooden variants. Great for mid-game aircraft needing better control and&e &lslightly improved speed&r.&r"]
+			description: ["Даёт &e&lболее плавное управление&r&r и &l&eлучшую экономичность&r&r по сравнению с деревом. Хороший выбор для середины игры и &e&lчуть большей скорости&r.&r"]
 			disable_toast: true
 			hide_until_deps_complete: true
 			id: "1BD3E651CDDE6BB5"
@@ -429,7 +429,7 @@
 		}
 		{
 			dependencies: ["1E07D3C9728739A5"]
-			description: ["A wide, wind-catching sail &c&lused for airships and wind-assisted craft.&r&r"]
+			description: ["Широкий парус, который &c&lиспользуется в дирижаблях и ветровых аппаратах.&r&r"]
 			disable_toast: true
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -445,5 +445,5 @@
 			y: 0.0d
 		}
 	]
-	title: "Air Travel"
+	title: "Воздушный транспорт"
 }
