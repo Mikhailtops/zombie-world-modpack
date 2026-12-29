@@ -1249,7 +1249,6 @@ public final class EventManager {
                     setBaseAttr(zmb.getAttribute(Attributes.MOVEMENT_SPEED), 0.28);
                     setBaseAttr(zmb.getAttribute(Attributes.KNOCKBACK_RESISTANCE), 0.45);
                     zmb.setHealth(zmb.getMaxHealth());
-                    zmb.addEffect(new MobEffectInstance(MobEffects.GLOWING, 24000, 0, false, false));
                     zmb.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 24000, 0, false, false));
                 } else if (armored && mob instanceof Zombie zmb) {
                     zmb.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));

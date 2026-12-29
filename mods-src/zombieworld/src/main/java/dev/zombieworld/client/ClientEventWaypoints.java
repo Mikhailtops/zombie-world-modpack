@@ -13,7 +13,7 @@ final class ClientEventWaypoints {
     private ClientEventWaypoints() {}
 
     static void sync(List<SyncEventZonesPacket.Zone> zones) {
-        if (!ModList.get().isLoaded("xaerominimap")) {
+        if (!ModList.get().isLoaded("xaerominimap") && !ModList.get().isLoaded("xaerominimapfair")) {
             return;
         }
         try {
@@ -56,7 +56,7 @@ final class ClientEventWaypoints {
                     int.class, int.class, int.class, String.class, String.class, int.class, int.class, boolean.class);
             for (SyncEventZonesPacket.Zone z : zones) {
                 int color = switch (z.typeId()) {
-                    case "wave" -> 4;    // red
+                    case "wave" -> 12;   // bright red
                     case "sos" -> 15;    // white
                     case "convoy" -> 11; // aqua
                     case "market" -> 10; // green
