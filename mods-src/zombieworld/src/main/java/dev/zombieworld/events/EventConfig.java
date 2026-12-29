@@ -22,7 +22,7 @@ record EventConfig(
         int nearPlayerMaxBlocks
 ) {
     static final EventConfig DEFAULT = new EventConfig(
-            true, 2, 60, 90, 180, 60, 35,
+            true, 2, 60, 90, 180, 60, 12,
             -4800, 2800, -6400, 3300,
             80, 220
     );

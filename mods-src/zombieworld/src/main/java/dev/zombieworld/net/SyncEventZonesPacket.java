@@ -15,7 +15,20 @@ public final class SyncEventZonesPacket {
     public static final int STATE_UNLOCKED = 2;
     public static final int STATE_SIREN = 3;
 
-    public record Zone(int id, String typeId, String label, int chunkX, int chunkZ, int radiusChunks, int state) {}
+    public record Zone(
+            int id,
+            String typeId,
+            String label,
+            int chunkX,
+            int chunkZ,
+            int radiusChunks,
+            int state,
+            String statusText,
+            float progress,
+            int x,
+            int y,
+            int z
+    ) {}
 
     private final List<Zone> zones;
 
@@ -37,6 +50,11 @@ public final class SyncEventZonesPacket {
             buf.writeInt(z.chunkZ());
             buf.writeVarInt(z.radiusChunks());
             buf.writeByte(z.state());
+            buf.writeUtf(z.statusText(), 40);
+            buf.writeFloat(z.progress());
+            buf.writeInt(z.x());
+            buf.writeInt(z.y());
+            buf.writeInt(z.z());
         }
     }
 
@@ -51,7 +69,12 @@ public final class SyncEventZonesPacket {
                     buf.readInt(),
                     buf.readInt(),
                     buf.readVarInt(),
-                    buf.readUnsignedByte()
+                    buf.readUnsignedByte(),
+                    buf.readUtf(40),
+                    buf.readFloat(),
+                    buf.readInt(),
+                    buf.readInt(),
+                    buf.readInt()
             ));
         }
         return new SyncEventZonesPacket(list);

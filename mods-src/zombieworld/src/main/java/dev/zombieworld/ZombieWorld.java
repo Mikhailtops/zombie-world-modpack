@@ -59,6 +59,7 @@ public final class ZombieWorld {
         forgeBus.addListener(events::serverStarted);
         forgeBus.addListener(events::serverStopping);
         forgeBus.addListener(events::playerLoggedIn);
+        forgeBus.addListener(events::playerChangedDimension);
         forgeBus.addListener(events::serverTick);
         forgeBus.addListener(events::interactBlock);
         forgeBus.addListener(events::onEntityDeath);

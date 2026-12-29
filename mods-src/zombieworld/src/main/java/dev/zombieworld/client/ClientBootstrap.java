@@ -33,6 +33,7 @@ public final class ClientBootstrap {
 
     private static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("zone_banner", new ZoneBannerOverlay());
+        event.registerAboveAll("event_hud", new EventHudOverlay());
     }
 
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {

@@ -51,6 +51,7 @@ public final class EventData extends SavedData {
     }
 
     private final List<ActiveEvent> active = new ArrayList<>();
+    private final List<BlockPos> pendingCleanup = new ArrayList<>();
     private int nextId = 1;
     private long nextAutoGameTime = 0;
     private boolean autoEnabled = true;
@@ -62,6 +63,18 @@ public final class EventData extends SavedData {
 
     public List<ActiveEvent> active() {
         return active;
+    }
+
+    public List<BlockPos> pendingCleanup() {
+        return pendingCleanup;
+    }
+
+    public void queueCleanup(BlockPos pos) {
+        BlockPos imm = pos.immutable();
+        if (!pendingCleanup.contains(imm)) {
+            pendingCleanup.add(imm);
+            setDirty();
+        }
     }
 
     public int nextId() {
@@ -135,6 +148,13 @@ public final class EventData extends SavedData {
             list.add(t);
         }
         root.put("active", list);
+        if (!pendingCleanup.isEmpty()) {
+            long[] raw = new long[pendingCleanup.size()];
+            for (int i = 0; i < pendingCleanup.size(); i++) {
+                raw[i] = pendingCleanup.get(i).asLong();
+            }
+            root.putLongArray("pendingCleanup", raw);
+        }
         return root;
     }
 
@@ -178,6 +198,11 @@ public final class EventData extends SavedData {
                 }
             }
             data.active.add(ev);
+        }
+        if (root.contains("pendingCleanup", Tag.TAG_LONG_ARRAY)) {
+            for (long raw : root.getLongArray("pendingCleanup")) {
+                data.pendingCleanup.add(BlockPos.of(raw));
+            }
         }
         return data;
     }

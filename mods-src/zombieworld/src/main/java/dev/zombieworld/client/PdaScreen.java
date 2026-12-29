@@ -226,12 +226,17 @@ public final class PdaScreen extends Screen {
                 String meta = e.status() + (e.secondsLeft() > 0 ? " · " + formatSec(e.secondsLeft()) : "");
                 g.drawString(font, meta, cx + 6, y + 15, C_MUTED, false);
 
-                int bx = cx + cw - 44;
-                boolean hov = mx >= bx && mx <= bx + 40 && my >= y + 6 && my <= y + 20;
-                g.fill(bx, y + 6, bx + 40, y + 20, hov ? C_TAB_ON : C_ACCENT_SOFT);
-                drawBorder(g, bx, y + 6, 40, 14, alarm ? C_BAD : C_ACCENT);
-                g.drawString(font, "МЕТКА", bx + 5, y + 9, alarm ? C_BAD : C_ACCENT, false);
-                hits.add(new HitRect(bx, y + 6, 40, 14, () -> copyWaypoint(e)));
+                Minecraft mc = Minecraft.getInstance();
+                String distTxt = "AUTO";
+                if (mc.player != null) {
+                    int dist = (int) Math.round(Math.sqrt(
+                            mc.player.distanceToSqr(e.x() + 0.5, e.y(), e.z() + 0.5)));
+                    distTxt = dist + " м";
+                }
+                int bx = cx + cw - 46;
+                g.fill(bx, y + 6, bx + 42, y + 20, C_ACCENT_SOFT);
+                drawBorder(g, bx, y + 6, 42, 14, alarm ? C_BAD : C_ACCENT);
+                g.drawString(font, distTxt, bx + (42 - font.width(distTxt)) / 2, y + 9, alarm ? C_BAD : C_ACCENT, false);
                 y += 30;
             }
         }
@@ -355,19 +360,6 @@ public final class PdaScreen extends Screen {
             }
             y += 20;
         }
-    }
-
-    private void copyWaypoint(SyncPdaStatePacket.EventInfo e) {
-        String safe = e.label().replace(":", " ").replace("[", "").replace("]", "");
-        String wp = "xaero-waypoint:" + safe + ":A:" + e.x() + ":" + e.y() + ":" + e.z()
-                + ":14:false:0:Internal-dim%zombieworld$city-waypoints";
-        Minecraft mc = Minecraft.getInstance();
-        mc.keyboardHandler.setClipboard(wp);
-        if (mc.player != null) {
-            mc.player.displayClientMessage(Component.literal("§a[КПК] Метка скопирована: §f"
-                    + e.x() + " " + e.y() + " " + e.z() + " §7(вставь в чат)"), true);
-        }
-        clickSound(1.35f);
     }
 
     @Override

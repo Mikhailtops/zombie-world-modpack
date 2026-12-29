@@ -55,8 +55,6 @@ final class ClientEventWaypoints {
             Constructor<?> ctor = wpCls.getConstructor(
                     int.class, int.class, int.class, String.class, String.class, int.class, int.class, boolean.class);
             for (SyncEventZonesPacket.Zone z : zones) {
-                int bx = (z.chunkX() << 4) + 8;
-                int bz = (z.chunkZ() << 4) + 8;
                 int color = switch (z.typeId()) {
                     case "wave" -> 4;    // red
                     case "sos" -> 15;    // white
@@ -71,7 +69,7 @@ final class ClientEventWaypoints {
                     case "market" -> "$";
                     default -> "A";
                 };
-                Object wp = ctor.newInstance(bx, 88, bz, PREFIX + z.label(), sym, color, 0, true);
+                Object wp = ctor.newInstance(z.x(), z.y(), z.z(), PREFIX + z.label(), sym, color, 0, true);
                 list.add(wp);
             }
             // Notify Xaero's Minimap & World Map so waypoints appear/disappear immediately!

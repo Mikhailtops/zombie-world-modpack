@@ -3426,7 +3426,7 @@ hash = "867a450a85932eaca2d4a41d79c36271f2f855cfdca34574638aa23df2b63bf9"
 
 [[files]]
 file = "config/zombieworld-events.json"
-hash = "9f250e07f37aa22148540380f6fe3cb7953424cbf08b93ac12004561784174d8"
+hash = "b4c32042e596733a091b35bcae94d8f52a99abcdbd6ab49f56036d5a5182c33b"
 
 [[files]]
 file = "config/zombieworld-loot.json"
@@ -7410,8 +7410,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.9.1.jar"
-hash = "74085e6898e4df74de638003c6234fc34830bd30c6c39c5e882cdf0d5f3d1337"
+file = "mods/zombieworld-0.10.0.jar"
+hash = "34b805dca7f2ad51059771cb8ed844385378a584cba6f784efbeb322fd688c9b"
 
 [[files]]
 file = "options.txt"
