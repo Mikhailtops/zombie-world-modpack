@@ -6434,7 +6434,7 @@ metafile = true
 
 [[files]]
 file = "mods/cool-rain-reforged.pw.toml"
-hash = "7b0347cd13db646a253d7b50dc5a29f565661b0726da729d26963b928caf714c"
+hash = "6444b29c0f16a5a8e35db9b98f8ff28a35cd042308b31e21017239233b7fed1b"
 metafile = true
 
 [[files]]
@@ -6609,7 +6609,7 @@ metafile = true
 
 [[files]]
 file = "mods/explosive-enhancement-reforged.pw.toml"
-hash = "63e7175c33ebd0953611baa3d934b9718c5f4fcb1f3592a91cd245ae2dbcc5eb"
+hash = "197ae024f6d018efc44da09a5324c2cec24219e3213b3fd2a34b9b6f2f0f7f01"
 metafile = true
 
 [[files]]
@@ -7024,7 +7024,7 @@ metafile = true
 
 [[files]]
 file = "mods/particular-reforged.pw.toml"
-hash = "75cb9531752b63b8be2d1993363ad33f4c2100843b00d2d7534dfddc5f346fa2"
+hash = "3722f897bd3519b3bcf1bbb27eb26aa36ac9a581520056859d1ff1c931f3cbcc"
 metafile = true
 
 [[files]]
