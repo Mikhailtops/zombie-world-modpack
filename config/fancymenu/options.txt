@@ -16,7 +16,7 @@ B:advanced_customization_mode = 'false';
 
 B:game_intro_fade_out = 'true';
 S:game_intro_sound_channel = 'master';
-S:preload_resources = '[source:local]config/fancymenu/assets/sigma.fma%!source_end!%[source:local]config/fancymenu/assets/i4mage.png%!source_end!%';
+S:preload_resources = '[source:local]config/fancymenu/assets/i4mage.png%!source_end!%';
 B:allow_game_intro_skip = 'true';
 S:game_intro_animation_name = '';
 F:game_intro_volume = '1.0';
@@ -25,11 +25,11 @@ S:custom_game_intro_skip_text = '';
 
 ##[window]
 
-B:show_custom_window_icon = 'true';
-S:custom_window_icon_macos = '/config/fancymenu/assets/le.icns';
-S:custom_window_icon_32 = '/config/fancymenu/assets/cwlogo.png';
-S:custom_window_title = 'Cursed Walking - Version 3.3';
-S:custom_window_icon_16 = '/config/fancymenu/assets/cw2logo.png';
+B:show_custom_window_icon = 'false';
+S:custom_window_icon_macos = '';
+S:custom_window_icon_32 = '';
+S:custom_window_title = 'Zombie World - 1.20.1';
+S:custom_window_icon_16 = '';
 
 
 ##[multiplayer_screen]

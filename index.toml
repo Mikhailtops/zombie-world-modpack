@@ -801,60 +801,28 @@ file = "config/fancymenu/assets/amb.wav"
 hash = "492eb5d9fe001cb159828eb5cfd5ada47fc347c428c051dab38d6fc7cf105301"
 
 [[files]]
-file = "config/fancymenu/assets/athingofbeauty_20241129134059.ogg"
-hash = "7e9f1ff4e153825d1311d18605fd90020c1cc2111e712179faf8e86543bdd95b"
+file = "config/fancymenu/assets/backgrounds/city_sunset.jpg"
+hash = "2c9c3f445de54ce39711fc709d05528032dc0f2ea39164374a7d28b558ac8b67"
 
 [[files]]
-file = "config/fancymenu/assets/audio_20241129135507.ogg"
-hash = "4612d0759cebb926baf7f6e560d0733cc7e7dbc545a3477be1477ff455261b3e"
+file = "config/fancymenu/assets/backgrounds/forest_dusk.jpg"
+hash = "eee9138a77941946e4f29d56d347d2528053100a8fd124d69b8e8a850c35ebb8"
 
 [[files]]
-file = "config/fancymenu/assets/backgroundambience.ogg"
-hash = "76033db1ebcfe210bd1ec23885156e57089d68e124ba13e3bae1cf56a42e5f0a"
+file = "config/fancymenu/assets/backgrounds/night_camp.jpg"
+hash = "4100fdc2fdd9ca266c1417d2a1775fa6307f7c6e2dd89ff930ae83dcf15c9b3b"
 
 [[files]]
-file = "config/fancymenu/assets/black.png"
-hash = "f370851066add9762186fef2d4ad52f05d45edbd5e0c4f0516aaf12a5843427a"
+file = "config/fancymenu/assets/backgrounds/sunset_street.jpg"
+hash = "7846a19fd5e398fee324436b677977457fcef270dab5eb7223874f1bb2bb29a4"
 
 [[files]]
-file = "config/fancymenu/assets/click.wav"
-hash = "87ccb2f9649a937536d70d1e5707d054d1b4f371244f73fa9e3e7feda9078221"
-
-[[files]]
-file = "config/fancymenu/assets/cw.gif"
-hash = "1d9b7fc567a79b3ed223fbd650e2814f3bf9d8158a879b0f40efce0611404ab7"
-
-[[files]]
-file = "config/fancymenu/assets/cw2logo.png"
-hash = "3c13252b9bdf7e285db04f6d1bea2c0ab93a63dffb65cd6f3a7862576130a3e9"
-
-[[files]]
-file = "config/fancymenu/assets/cwguitar.wav"
-hash = "3b7fc74fa91cb95c481c78624b07ca20b183e2dda050e1b281761a05eb948505"
-
-[[files]]
-file = "config/fancymenu/assets/cwlogo.png"
-hash = "28fc1f773cf58e27d8b61847c6b7c3de64f3beeef94b9e2e5fc52290f4023bd5"
-
-[[files]]
-file = "config/fancymenu/assets/eh4-cutout.png"
-hash = "b451beb0a1a3a184455d7ee488e898a6237ef7294b1a5eb285b9d082e28fa4e5"
-
-[[files]]
-file = "config/fancymenu/assets/final.ogg"
-hash = "5a56f367e9a2ab86a1bf1c7419af00a336afb67014e9cdbc50a2129ec94255cb"
+file = "config/fancymenu/assets/cwguitar.ogg"
+hash = "34c25ef500a45559b55a0725711ea82790710317f5aaa1c8b39c89c94db698b7"
 
 [[files]]
 file = "config/fancymenu/assets/frick.wav"
 hash = "91b7c06ecec4c2a5159dda4f51055ae751d271adeb78faf03e051ffcba969351"
-
-[[files]]
-file = "config/fancymenu/assets/gray.png"
-hash = "ab02e68a01646a8bd9f1960c7fe66e703a220a8ddcb5437e03465464ab9a8f54"
-
-[[files]]
-file = "config/fancymenu/assets/gray1.png"
-hash = "9c92816ec3a5028248c67dda548b2a97212bd4904a95742b0f4515fda0ec49b1"
 
 [[files]]
 file = "config/fancymenu/assets/i4mage.png"
@@ -865,24 +833,20 @@ file = "config/fancymenu/assets/idea.png"
 hash = "50cef0f4a0eb2342d7c511c0b8bfc75244b357e1e39c2a71e98c9446b9485792"
 
 [[files]]
-file = "config/fancymenu/assets/le.icns"
-hash = "7ce3e029806adfb81f6e93dcc996fe581376f559f5f4f99fb3bad9460a98067f"
-
-[[files]]
 file = "config/fancymenu/assets/lightgray.png"
 hash = "a505f9d9b5c29b76674c3f8aa9b30f7e5d673e2850ad909c0b02c9dd56e02b8e"
 
 [[files]]
-file = "config/fancymenu/assets/slices.png"
-hash = "9b96fc2c3b5919f0dc67279814cc1a2d2f52c4b976e97f00b02779b455c8407c"
+file = "config/fancymenu/assets/ui/btn_hover.png"
+hash = "8fa19c128602c3daa2ab66cdd2a6305f07136cadd00dc0890cdca7b143a62a71"
 
 [[files]]
-file = "config/fancymenu/assets/uni.wav"
-hash = "351b4633fec7f940670c1e4afa082d7500ad177191f9fd438e3e7d214165fb7f"
+file = "config/fancymenu/assets/ui/btn_inactive.png"
+hash = "ebd26640ae63004d9aaa274eb52610a21da6ae057676dc55017a90d071279f62"
 
 [[files]]
-file = "config/fancymenu/assets/unitc.wav"
-hash = "91b7c06ecec4c2a5159dda4f51055ae751d271adeb78faf03e051ffcba969351"
+file = "config/fancymenu/assets/ui/btn_normal.png"
+hash = "28db5f5178f4a48b4cae64827a3f7c95104579378fb121feac3111ba0cb31ad4"
 
 [[files]]
 file = "config/fancymenu/audio_element_controller_metas.json"
@@ -926,7 +890,7 @@ hash = "968d8f60dfecb0632aafb1fe9a957693c22533585bdd1afceaa5d6b4676b14c7"
 
 [[files]]
 file = "config/fancymenu/customization/server.txt"
-hash = "03861a90f86da58025705ffecf6a8b3e39c83e8c265519e99df5bc9b7d3312ed"
+hash = "9d9bb1c44170a40e67cff192f25e63388758d30f27ec668e818516c0d2342abb"
 
 [[files]]
 file = "config/fancymenu/customization/test1.txt"
@@ -934,7 +898,7 @@ hash = "982f14ba93a6eddfd73f6bbddeeb4894501a1ffa0e8891c3c52966ba7d286836"
 
 [[files]]
 file = "config/fancymenu/customization/title_screen_layout.txt"
-hash = "3e5447209e2b868c6823466c0f29355458e31f0d2eb0a399de183a8196299938"
+hash = "5fcb7024a9ef963fb628b0824da3dcc59dddf9d9160029e02ae61f9eac16e778"
 
 [[files]]
 file = "config/fancymenu/customization/zombie.txt"
@@ -994,79 +958,7 @@ hash = "9dfa943b1306339bcea776147394c19db55f7cfc41ed3f3fb639f41a360baffe"
 
 [[files]]
 file = "config/fancymenu/options.txt"
-hash = "4ce02ca96192d8fda0163c90466709b110f677633f6dff6568acf36c9be33fc8"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/1.png"
-hash = "b770c92b23d51124b037d7e59a54decc7b88a819acf167f8d481fd1efa05c254"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/2.png"
-hash = "14b3b51b935020c47d62ad76f91a6f61814180b6c323381ea4d616317b032bfa"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/3.png"
-hash = "38a59e382cc06b71c1ba49dd221ad02f25a74e3b1683041cbec31a4c8741fed6"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/4.png"
-hash = "0d1a2996e170734fd21d67ce7468a748c78848ffae8ad3cd188d47815aa8877d"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/6.png"
-hash = "dbb1450961a0c542afb9f7036786566bcb84610e3404ec90e7dacc2409115900"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/7.png"
-hash = "ed740f058d215113fe9525e6cd9a53864c622af215cd461ab1899a60581bd029"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/8.png"
-hash = "861ed02e1de5f9d8c6333d0e3b2c64c64e9d8724469a7eed23859927acf607e7"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/9.1.png"
-hash = "5a2224b61a91b5e4f62ae2c227ed92b192112dbbdc8e2d744f6e3e344ff4753b"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/9.2.png"
-hash = "3ff50e404245855cb6cf13a13cdbf3db2b8df0b18ee190feb9fe3e1f28e53e01"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/9.3.png"
-hash = "69ddbd9256ea063363bbffffc4f6b45e567e9dc33246ba4a8ee5609d719a3b8b"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/images/9.png"
-hash = "b000d620a74368d041668da4b375b241cdb10a83babc167f724d571f2303d3bd"
-
-[[files]]
-file = "config/fancymenu/slideshows/myslideshow/properties.txt"
-hash = "83f62470732363bdd3d9f3270d94010fbe0ed5c977acd3c35b8ec13335f3f840"
-
-[[files]]
-file = "config/fancymenu/slideshows/news/images/image_1.png"
-hash = "65f31d05d28ac9c54d555be8bfea8fc03b1541f76c34020d86a9cac91d4b49cb"
-
-[[files]]
-file = "config/fancymenu/slideshows/news/images/image_2.png"
-hash = "6f31e3aebea170e06464d6efba6cc6d57a241d5c1da7ce643056fb46d5df08b6"
-
-[[files]]
-file = "config/fancymenu/slideshows/news/images/image_3.png"
-hash = "911b3ac130226adbccdb4dd62d6d322ee8f94484e5db0e72cc7b8335c8518bf0"
-
-[[files]]
-file = "config/fancymenu/slideshows/news/images/image_4.png"
-hash = "72a818ffbb37402f1fdbcd002578d8f9338f8565de93e055dbda4422a18d6bf7"
-
-[[files]]
-file = "config/fancymenu/slideshows/news/images/image_5.png"
-hash = "31e126cf68883b1a8c90dd4a6723e2e9ecdb03454156e6892664ed0bbc9b9e3f"
-
-[[files]]
-file = "config/fancymenu/slideshows/news/properties.txt"
-hash = "fda3000d8fbb8e1f6affb49205f2fc1793fa1681963b722860dfb10dad52b700"
+hash = "5bf465c57e56f3b40c41557c5f9227c1a5bb96df720c91eff2341388f469c437"
 
 [[files]]
 file = "config/fancymenu/ui_themes/cherry_blossom.json"
