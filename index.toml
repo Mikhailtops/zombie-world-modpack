@@ -6562,6 +6562,11 @@ hash = "bdab9572538ff489a99204b2dabe61e5f7d7e7b2e2412f56e362b6ee79639a93"
 metafile = true
 
 [[files]]
+file = "mods/easy-npc-tacz.pw.toml"
+hash = "55ace980603d16c75f4ebbc57a3f274c0ccd267c0cf2defc4f40b794a984d760"
+metafile = true
+
+[[files]]
 file = "mods/eating-animation-forge.pw.toml"
 hash = "d9c46e6e1dfc2fe1686303273680d43a5934fde03c368827c97427010a00ac3a"
 metafile = true
@@ -6927,6 +6932,11 @@ hash = "5859dfd186c4ac5e7e4627639dc2aeca5478dd1f9d6f09020e49a9788edbf4de"
 metafile = true
 
 [[files]]
+file = "mods/mobs-tacz.pw.toml"
+hash = "f97a259f769ade3c801815ffd78cfb70da2ca10c3c6870a0149c01b982249d71"
+metafile = true
+
+[[files]]
 file = "mods/modernfix.pw.toml"
 hash = "c542e5e9661a7fb46bc58fe71559352500cce3605b904697cd71f97b5e924c33"
 metafile = true
@@ -6959,6 +6969,11 @@ metafile = true
 [[files]]
 file = "mods/necronomicon.pw.toml"
 hash = "318a137293d0919ddeb5e25c3facd5bc83de60366ac6cd5707d28ee650330f62"
+metafile = true
+
+[[files]]
+file = "mods/neurolib.pw.toml"
+hash = "7598197bbd0c4257f626715b043e8a75f62d242027bb6a51472ac15145233453"
 metafile = true
 
 [[files]]
@@ -7232,13 +7247,13 @@ hash = "5dfd5e42573659ad84a5d870082aae38aaa8469aba2655e5b2cb14de4ca4cbdd"
 metafile = true
 
 [[files]]
-file = "mods/tacz-addon.pw.toml"
-hash = "c9730cb150a94fbe19800a58a7bf57aba27daff9d20652eea88ffcf186e2c586"
+file = "mods/tacz-biome-soldiers.pw.toml"
+hash = "aff8c56592fce27ca3ed05664cd9eeec4ca3eae9c70c8e7e4eefa32a6c9d9e8b"
 metafile = true
 
 [[files]]
-file = "mods/tacz-biome-soldiers.pw.toml"
-hash = "aff8c56592fce27ca3ed05664cd9eeec4ca3eae9c70c8e7e4eefa32a6c9d9e8b"
+file = "mods/taczaddon.pw.toml"
+hash = "c55006c93f24eb32b3c9d1d18d09c459362beb332d73715ab5900ab21816bf87"
 metafile = true
 
 [[files]]
@@ -7277,18 +7292,13 @@ hash = "46cc5956867ff7af36f8c46be1d058cdeb9ad9d118a2a3e4d71f2eb129128b5a"
 metafile = true
 
 [[files]]
-file = "mods/third-person-shooting.pw.toml"
-hash = "ab9571a6901dd14fbc424ebc834d2206c2dbbe39bf65e2f234286baa496538a9"
-metafile = true
-
-[[files]]
 file = "mods/tidal-towns.pw.toml"
 hash = "b998bc85c8cdd0a6b2c07ec18aebcceb43244a2446bc221f4ee10cadb6f0ba1c"
 metafile = true
 
 [[files]]
 file = "mods/timeless-and-classics-zero.pw.toml"
-hash = "96f050f35e17be03e4a61abb66db970051c4ba2c335e10b9b881fe2b136e37fa"
+hash = "9bfaf7f4d2a7440218859c5173f1b8a6e67751e3dc48eae3fc2f45bfdd756308"
 metafile = true
 
 [[files]]

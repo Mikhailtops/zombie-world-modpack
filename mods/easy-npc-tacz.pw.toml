@@ -1,0 +1,13 @@
+name = "Easy NPC TACZ"
+filename = "easynpc_tacz-1.1.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "bc527af549b46c1bb3f8cf9e3779c70466d4c215"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9571401
+project-id = 1791295

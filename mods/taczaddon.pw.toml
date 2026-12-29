@@ -1,0 +1,13 @@
+name = "TaCZ addon"
+filename = "taczaddon-1.2.0-hotfix2-forge-1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/3Ihyt5WL/versions/11X6EguI/taczaddon-1.2.0-hotfix2-forge-1.20.1.jar"
+hash-format = "sha512"
+hash = "059619616a668d63d944d67c8a14de07cb0d2ccaa2f7cd3f5a29449bc84bd8ab774323cf7edb821378320141f7bf4c8c2ce5bd59b9be59ad34a308614edeb9a3"
+
+[update]
+[update.modrinth]
+mod-id = "3Ihyt5WL"
+version = "11X6EguI"
