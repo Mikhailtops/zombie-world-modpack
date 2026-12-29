@@ -40,12 +40,16 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Container;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
@@ -60,6 +64,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -84,6 +89,8 @@ public final class EventManager {
     private static final String AIRDROP_VISUAL_TAG = "zombieworld_airdrop_visual";
     private static final String GUARD_ID_TAG = "zw_guard_id";
     private static final String GUARD_POS_TAG = "zw_guard_pos";
+    private static final String ELITE_TAG = "zw_elite";
+    private static final ResourceLocation RUBLE_10_ID = ResourceLocation.fromNamespaceAndPath("zombieworld", "ruble_10");
 
     private static final DustParticleOptions RED_SMOKE = new DustParticleOptions(new Vector3f(1.0f, 0.16f, 0.16f), 1.8f);
     private static final DustParticleOptions GREEN_SMOKE = new DustParticleOptions(new Vector3f(0.18f, 0.92f, 0.35f), 1.8f);
@@ -155,8 +162,35 @@ public final class EventManager {
     public void serverStarted(ServerStartedEvent event) {
         config = EventConfig.load();
         claims = new ClaimProtection();
+        hideLegacyZombieKillsSidebar(event.getServer());
         scheduleNextIfUnset(event.getServer());
         syncZones(event.getServer());
+    }
+
+    private static void hideLegacyZombieKillsSidebar(MinecraftServer server) {
+        var sb = server.getScoreboard();
+        var obj = sb.getDisplayObjective(1); // 1 = sidebar slot
+        if (obj != null && (obj.getName().equals("zKills")
+                || obj.getDisplayName().getString().contains("Zombie Kills"))) {
+            sb.setDisplayObjective(1, null);
+        }
+    }
+
+    public void onEntityDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Zombie z) || z.level().isClientSide) {
+            return;
+        }
+        if (!z.getPersistentData().getBoolean(ELITE_TAG)) {
+            return;
+        }
+        Item r50 = BuiltInRegistries.ITEM.getOptional(RUBLE_50_ID).orElse(null);
+        Item r10 = BuiltInRegistries.ITEM.getOptional(RUBLE_10_ID).orElse(null);
+        if (r50 != null) {
+            z.spawnAtLocation(new ItemStack(r50, 1));
+        }
+        if (r10 != null) {
+            z.spawnAtLocation(new ItemStack(r10, 2));
+        }
     }
 
     public void serverStopping(ServerStoppingEvent event) {
@@ -188,6 +222,7 @@ public final class EventManager {
 
     public void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            hideLegacyZombieKillsSidebar(player.server);
             ModNetwork.sendZonesToPlayer(player, buildZones(player.server));
         }
     }
@@ -360,7 +395,7 @@ public final class EventManager {
                     if (ev.wavesSpawned < SIREN_MAX_EXTRA_WAVES && now - ev.lastWaveTick >= SIREN_WAVE_INTERVAL_TICKS) {
                         ev.lastWaveTick = now;
                         ev.wavesSpawned++;
-                        spawnWave(city, ev.pos, 4, true, false, ev.id);
+                        spawnWave(city, ev.pos, 4, true, false, ev.wavesSpawned == 2 ? 1 : 0, ev.id);
                         data.markDirty();
                     }
                     if ((now / 20L) % 8L == 0L) {
@@ -950,7 +985,7 @@ public final class EventManager {
                 placeAirOnlyProp(city, ev, ev.pos.offset(0, 0, 2), Blocks.RED_CARPET.defaultBlockState());
                 placeAirOnlyProp(city, ev, ev.pos.offset(2, 0, 1),
                         Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-                spawnWave(city, ev.pos, 8, true, false, ev.id);
+                spawnWave(city, ev.pos, 8, true, false, 0, ev.id);
                 city.playSound(null, ev.pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 0.55f);
                 broadcast(city.getServer(), Component.literal(
                         "§6[104.2 FM] §cЛагерь SOS #" + ev.id
@@ -967,7 +1002,7 @@ public final class EventManager {
                 placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, 1), Blocks.IRON_BARS.defaultBlockState());
                 placeAirOnlyProp(city, ev, ev.pos.offset(1, 0, -1), Blocks.REDSTONE_TORCH.defaultBlockState());
                 placeAirOnlyProp(city, ev, ev.pos.offset(-1, 0, -1), Blocks.REDSTONE_TORCH.defaultBlockState());
-                spawnWave(city, ev.pos, 8, true, true, ev.id);
+                spawnWave(city, ev.pos, 8, true, true, 2, ev.id);
                 city.playSound(null, ev.pos, SoundEvents.RAID_HORN.get(), SoundSource.HOSTILE, 2.5f, 0.72f);
                 broadcast(city.getServer(), Component.literal(
                         "§6[104.2 FM] §cСирена #" + ev.id + " сработала у §fX≈"
@@ -984,8 +1019,8 @@ public final class EventManager {
         ev.unlockGameTime = now + config.airdropUnlockSeconds() * 20L;
         ev.unlockAnnounced = config.airdropUnlockSeconds() <= 0;
         placeAirdropCrate(city, ev.pos, RARE_LOOT, "§6Аирдроп #" + ev.id, !ev.unlockAnnounced);
-        // Stronger leashed guard squad (8 mobs incl. armored zombies & runners!)
-        spawnWave(city, ev.pos, 8, true, true, ev.id);
+        // Stronger leashed guard squad (8 mobs incl. 2 highlighted ELITE zombies!)
+        spawnWave(city, ev.pos, 8, true, true, 2, ev.id);
         city.playSound(null, ev.pos, SoundEvents.GENERIC_EXPLODE, SoundSource.WEATHER, 2.0f, 0.65f);
         city.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
                 ev.pos.getX() + 0.5, ev.pos.getY() + 0.5, ev.pos.getZ() + 0.5,
@@ -1084,25 +1119,27 @@ public final class EventManager {
         EntityType<?> soldierType = BuiltInRegistries.ENTITY_TYPE.getOptional(
                 ResourceLocation.fromNamespaceAndPath("biomesoldiers", "swat_soldier")).orElse(EntityType.ZOMBIE);
         for (int i = 0; i < count; i++) {
-            spawnMobNear(city, center, soldierType, 3, 8, false, eventId);
+            spawnMobNear(city, center, soldierType, 3, 8, false, false, eventId);
         }
     }
 
     private void spawnWave(ServerLevel city, BlockPos center, int count,
-                           boolean includeRunners, boolean includeArmored, int eventId) {
+                           boolean includeRunners, boolean includeArmored, int eliteCount, int eventId) {
         EntityType<?> runnerType = includeRunners
                 ? BuiltInRegistries.ENTITY_TYPE.getOptional(
                     ResourceLocation.fromNamespaceAndPath("zombies_plus", "runner_zombie")).orElse(EntityType.ZOMBIE)
                 : EntityType.ZOMBIE;
         for (int i = 0; i < count; i++) {
-            EntityType<?> type = (includeRunners && i % 3 == 0) ? runnerType : EntityType.ZOMBIE;
-            boolean armored = includeArmored && i < 2;
-            spawnMobNear(city, center, type, 4, 11, armored, eventId);
+            boolean elite = i < eliteCount;
+            EntityType<?> type = elite ? EntityType.ZOMBIE
+                    : ((includeRunners && i % 3 == 0) ? runnerType : EntityType.ZOMBIE);
+            boolean armored = !elite && includeArmored && i < eliteCount + 2;
+            spawnMobNear(city, center, type, 4, 11, armored, elite, eventId);
         }
     }
 
     private void spawnMobNear(ServerLevel city, BlockPos center, EntityType<?> type,
-                              int minR, int maxR, boolean armored, int eventId) {
+                              int minR, int maxR, boolean armored, boolean elite, int eventId) {
         for (int attempt = 0; attempt < 6; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             int dist = minR + random.nextInt(Math.max(1, maxR - minR + 1));
@@ -1123,13 +1160,33 @@ public final class EventManager {
                 mob.setPersistenceRequired();
                 mob.getPersistentData().putInt(GUARD_ID_TAG, eventId);
                 mob.getPersistentData().putLong(GUARD_POS_TAG, center.asLong());
-                if (armored && mob instanceof Zombie zmb) {
+                if (elite && mob instanceof Zombie zmb) {
+                    zmb.getPersistentData().putBoolean(ELITE_TAG, true);
+                    zmb.setCustomName(Component.literal("§cЭлитный заражённый"));
+                    zmb.setCustomNameVisible(true);
+                    zmb.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+                    zmb.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+                    zmb.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                    setBaseAttr(zmb.getAttribute(Attributes.MAX_HEALTH), 65.0);
+                    setBaseAttr(zmb.getAttribute(Attributes.ATTACK_DAMAGE), 7.0);
+                    setBaseAttr(zmb.getAttribute(Attributes.MOVEMENT_SPEED), 0.28);
+                    setBaseAttr(zmb.getAttribute(Attributes.KNOCKBACK_RESISTANCE), 0.45);
+                    zmb.setHealth(zmb.getMaxHealth());
+                    zmb.addEffect(new MobEffectInstance(MobEffects.GLOWING, 24000, 0, false, false));
+                    zmb.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 24000, 0, false, false));
+                } else if (armored && mob instanceof Zombie zmb) {
                     zmb.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
                     zmb.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
                 }
             }
             city.addFreshEntity(entity);
             return;
+        }
+    }
+
+    private static void setBaseAttr(AttributeInstance attr, double val) {
+        if (attr != null) {
+            attr.setBaseValue(val);
         }
     }
 

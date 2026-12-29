@@ -61,6 +61,7 @@ public final class ZombieWorld {
         forgeBus.addListener(events::playerLoggedIn);
         forgeBus.addListener(events::serverTick);
         forgeBus.addListener(events::interactBlock);
+        forgeBus.addListener(events::onEntityDeath);
 
         var zones = new ZoneManager();
         ZoneManager.setInstance(zones);

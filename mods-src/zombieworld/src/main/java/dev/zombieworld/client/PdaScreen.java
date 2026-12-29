@@ -95,14 +95,12 @@ public final class PdaScreen extends Screen {
         // 1) Draw weathered brushed-metal frame
         g.blit(FRAME_TEX, 0, 0, 0, 0, FW, FH, FW, FH);
 
-        // 2) Live LED glow on left edge of physical frame (aligned cleanly with metal housing)
+        // 2) Live LED glow on left edge of physical frame (exact inside cutout, no bleed)
         long ms = System.currentTimeMillis();
         if (state.online) {
-            g.fill(12, 46, 21, 53, 0xFF5CFF73);
-            g.fill(11, 45, 22, 54, 0x335CFF73);
+            g.fill(13, 47, 21, 53, 0xFF5CFF73);
         } else if ((ms / 500L) % 2L == 0L) {
-            g.fill(12, 35, 21, 42, 0xFFFF4A4A);
-            g.fill(11, 34, 22, 43, 0x44FF4A4A);
+            g.fill(13, 36, 21, 42, 0xFFFF4A4A);
         }
 
         // Physical right-side button hitboxes (top red = close, bottom green = refresh, D-pad up/down = tabs)

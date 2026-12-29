@@ -9,24 +9,27 @@ import net.minecraft.world.level.Level;
 import xaero.map.highlight.ChunkHighlighter;
 
 final class XaeroWorldMapZones extends ChunkHighlighter {
-    // Verified Xaero World Map 1.39.12 color format: 0xRR_GG_BB_AA
-    private static final int WARN_FILL = 0xF0B42964;
-    private static final int WARN_BORDER = 0xFFC029F0;
+    // Verified Xaero World Map 1.39.12 color format: 0xBB_GG_RR_AA (R and B swapped!)
+    private static final int WARN_FILL = 0x29B4F56E;
+    private static final int WARN_BORDER = 0x18C8FFF5;
 
-    private static final int LOCK_FILL = 0xE533337E;
-    private static final int LOCK_BORDER = 0xFF2828FA;
+    private static final int LOCK_FILL = 0x1A5AFF8C;
+    private static final int LOCK_BORDER = 0x1040FFFF;
 
-    private static final int AIRDROP_OPEN_FILL = 0x38D4666E;
-    private static final int AIRDROP_OPEN_BORDER = 0x4CE670F5;
+    private static final int AIRDROP_OPEN_FILL = 0x22D6FF78;
+    private static final int AIRDROP_OPEN_BORDER = 0x10E8FFFF;
 
-    private static final int CONVOY_FILL = 0x40A8E866;
-    private static final int CONVOY_BORDER = 0x5CC8FFF5;
+    private static final int CONVOY_FILL = 0xFFC8306C;
+    private static final int CONVOY_BORDER = 0xFFD840F8;
 
-    private static final int SOS_FILL = 0xE8F0F058;
+    private static final int SOS_FILL = 0xF2EAF25C;
     private static final int SOS_BORDER = 0xFFFFFFFF;
 
-    private static final int SIREN_FILL = 0xEC26268E;
-    private static final int SIREN_BORDER = 0xFF2020FF;
+    private static final int SIREN_FILL = 0x2020FF92;
+    private static final int SIREN_BORDER = 0x1818FFFF;
+
+    private static final int MARKET_FILL = 0x55E65578;
+    private static final int MARKET_BORDER = 0x60FF66FF;
 
     XaeroWorldMapZones() {
         super(true);
@@ -106,6 +109,10 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
                     fill = SOS_FILL;
                     border = SOS_BORDER;
                 }
+                case "market" -> {
+                    fill = MARKET_FILL;
+                    border = MARKET_BORDER;
+                }
                 default -> {
                     fill = AIRDROP_OPEN_FILL;
                     border = AIRDROP_OPEN_BORDER;
@@ -161,7 +168,8 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
             default -> switch (z.typeId()) {
                 case "convoy" -> "§b[Укреплённый конвой]";
                 case "sos" -> "§f[Лагерь SOS]";
-                default -> "§a[Открыт]";
+                case "market" -> "§a[Заказ КПК]";
+                default -> "§e[Открыт]";
             };
         };
         return z.label() + " " + stateText;

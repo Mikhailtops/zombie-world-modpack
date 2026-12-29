@@ -1,16 +1,14 @@
 package dev.zombieworld.client;
 
+import com.mojang.logging.LogUtils;
 import dev.zombieworld.net.SyncEventZonesPacket;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraftforge.fml.ModList;
 
 final class ClientEventWaypoints {
     private static final String PREFIX = "ZW:";
-    private static final Map<String, Object> TRACKED = new ConcurrentHashMap<>();
 
     private ClientEventWaypoints() {}
 
@@ -45,7 +43,6 @@ final class ClientEventWaypoints {
             Class<?> wpCls = Class.forName("xaero.common.minimap.waypoints.Waypoint");
             Method getName = wpCls.getMethod("getName");
 
-            // Remove old auto-created ZW waypoints cleanly
             list.removeIf(wp -> {
                 try {
                     String n = (String) getName.invoke(wp);
@@ -54,9 +51,7 @@ final class ClientEventWaypoints {
                     return false;
                 }
             });
-            TRACKED.clear();
 
-            // Add fresh waypoints for every active event/drop (no manual commands!)
             Constructor<?> ctor = wpCls.getConstructor(
                     int.class, int.class, int.class, String.class, String.class, int.class, int.class, boolean.class);
             for (SyncEventZonesPacket.Zone z : zones) {
@@ -67,7 +62,7 @@ final class ClientEventWaypoints {
                     case "sos" -> 15;    // white
                     case "convoy" -> 11; // aqua
                     case "market" -> 10; // green
-                    default -> z.state() == SyncEventZonesPacket.STATE_LOCKED ? 12 : 14; // red-light / yellow
+                    default -> z.state() == SyncEventZonesPacket.STATE_LOCKED ? 6 : 14; // gold / yellow
                 };
                 String sym = switch (z.typeId()) {
                     case "wave" -> "!";
@@ -76,13 +71,13 @@ final class ClientEventWaypoints {
                     case "market" -> "$";
                     default -> "A";
                 };
-                String name = PREFIX + z.label();
-                Object wp = ctor.newInstance(bx, 90, bz, name, sym, color, 0, true);
+                Object wp = ctor.newInstance(bx, 88, bz, PREFIX + z.label(), sym, color, 0, true);
                 list.add(wp);
-                TRACKED.put(name, wp);
             }
-        } catch (Throwable ignored) {
-            // Gracefully skip if Xaero's Minimap session isn't ready yet or API differs
+            // Notify Xaero's Minimap & World Map so waypoints appear/disappear immediately!
+            wm.getClass().getMethod("updateWaypoints").invoke(wm);
+        } catch (Throwable ex) {
+            LogUtils.getLogger().warn("Could not sync Zombie World auto-waypoints with Xaero's Minimap: {}", ex.toString());
         }
     }
 
