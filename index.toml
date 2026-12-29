@@ -2602,7 +2602,7 @@ hash = "4e37c085446f2a5be3a3cc4765ffc9657e71473245574c3e398c64fef07615a0"
 
 [[files]]
 file = "config/lootr-common.toml"
-hash = "1caa66145ad2fbb833da3a2de929b6a70b8fd275ec2bd3987ab3144b3de4452f"
+hash = "17d3092b7a874c894b1ae9341fcc83523385295d283026455b9aea86b477e5c5"
 
 [[files]]
 file = "config/lostcities/common.toml"
@@ -2797,12 +2797,36 @@ file = "config/openloader/data/cw_mutant_drop_fix.zip"
 hash = "37b3109dac361ce0bd367c5a42c3e370af4f1766343adf183997867222e116f1"
 
 [[files]]
+file = "config/openloader/data/zombieworld_city/data/owza_loot/loot_tables/chests/cargocrate.json"
+hash = "08d642bf2b213fb4a0577b4a2ea788629606be74afe40ed056c2d8f2d6cdf034"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/owza_loot/loot_tables/chests/trunk.json"
+hash = "43efcf69040a13575d9c004823b5be42508dfb9d20dae38f738d7d67d584a3ec"
+
+[[files]]
 file = "config/openloader/data/zombieworld_city/data/zombieworld/dimension/city.json"
 hash = "a4b618945abeed68218554357b0812b18c830dc222faa42d47a318272d5c56f6"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/data/zombieworld/dimension_type/city.json"
 hash = "168ba9c29ea9a80f9fbb37724626af6ef200f2d0edeed5036709bf0625a158c3"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_common.json"
+hash = "572875a2d3de43d322163e979719f7a565621a25b0cea830056d7d09aec9e7f2"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_medical.json"
+hash = "8170401bcee1c3cf1b60903ec4f0f56b321f17a9b6fbd0448610b4eebf1eaf4d"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_military.json"
+hash = "817be785bff6c93a2be01b83ead2fd48162fceaf17f00ec484833b0d59878720"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/city_rare.json"
+hash = "877e986d08b7825837745ed463f8c2a6df21e1ac5daecf38abcb0152356063bd"
 
 [[files]]
 file = "config/openloader/data/zombieworld_city/pack.mcmeta"
@@ -7356,7 +7380,7 @@ metafile = true
 
 [[files]]
 file = "mods/zombieworld-0.1.0.jar"
-hash = "7f576064460ab06cf104c054d53472cfb2395660198b6f6e7e8bbecb228dc440"
+hash = "c7e80421367ab3b88163c48705b68d3bff2e74972d5487368a5dbbdc71164b3c"
 
 [[files]]
 file = "options.txt"
