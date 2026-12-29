@@ -3425,6 +3425,10 @@ file = "config/zombies_plus.json5"
 hash = "867a450a85932eaca2d4a41d79c36271f2f855cfdca34574638aa23df2b63bf9"
 
 [[files]]
+file = "config/zombieworld-events.json"
+hash = "9f250e07f37aa22148540380f6fe3cb7953424cbf08b93ac12004561784174d8"
+
+[[files]]
 file = "config/zombieworld-loot.json"
 hash = "346e21db50f46ec3d5f5a6d882ce81b753ebdb6a6065db37aa11245880057982"
 
@@ -7402,8 +7406,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.3.0.jar"
-hash = "c1701b704eeeb1a52d985f62cce55e3efdaf2c4b272a2bd955c9561967eb6de2"
+file = "mods/zombieworld-0.4.0.jar"
+hash = "48d57e06aaabb64b20ca91c2b18781b48a461aea617589b2a4284f46052f9dc2"
 
 [[files]]
 file = "options.txt"

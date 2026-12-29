@@ -8,8 +8,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.fml.ModList;
 
-final class ClaimProtection {
-    enum State { UNCLAIMED, CLAIMED, UNAVAILABLE }
+public final class ClaimProtection {
+    public enum State { UNCLAIMED, CLAIMED, UNAVAILABLE }
 
     private record Access(Method serverApi, Method claimsManager, Method claimAt) {}
 
@@ -17,7 +17,7 @@ final class ClaimProtection {
     private final Access access;
     private boolean failureLogged;
 
-    ClaimProtection() {
+    public ClaimProtection() {
         installed = ModList.get().isLoaded("openpartiesandclaims");
         Access resolved = null;
         if (installed) {
@@ -33,7 +33,7 @@ final class ClaimProtection {
         access = resolved;
     }
 
-    State at(ServerLevel level, BlockPos pos) {
+    public State at(ServerLevel level, BlockPos pos) {
         if (!installed) {
             return State.UNCLAIMED;
         }

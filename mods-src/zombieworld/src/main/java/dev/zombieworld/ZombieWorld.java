@@ -1,6 +1,7 @@
 package dev.zombieworld;
 
 import dev.zombieworld.audit.AuditEvents;
+import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.loot.LootEvents;
 import net.minecraftforge.common.MinecraftForge;
@@ -35,5 +36,12 @@ public final class ZombieWorld {
         forgeBus.addListener(loot::opened);
 
         forgeBus.addListener(FactionCommands::register);
+
+        var events = new EventManager();
+        forgeBus.addListener(events::registerCommands);
+        forgeBus.addListener(events::serverStarted);
+        forgeBus.addListener(events::serverStopping);
+        forgeBus.addListener(events::serverTick);
+        forgeBus.addListener(events::interactBlock);
     }
 }

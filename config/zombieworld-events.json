@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "minOnlinePlayers": 2,
+  "cooldownMinMinutes": 60,
+  "cooldownMaxMinutes": 90,
+  "warningSeconds": 180,
+  "airdropUnlockSeconds": 60,
+  "cleanupMinutes": 35,
+  "cityMinX": -4800,
+  "cityMaxX": 2800,
+  "cityMinZ": -6400,
+  "cityMaxZ": 3300,
+  "nearPlayerMinBlocks": 80,
+  "nearPlayerMaxBlocks": 220
+}
