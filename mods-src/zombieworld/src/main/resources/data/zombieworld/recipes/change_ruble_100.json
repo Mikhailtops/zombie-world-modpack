@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "zombieworld:ruble_100"
+    }
+  ],
+  "result": {
+    "item": "zombieworld:ruble_50",
+    "count": 2
+  }
+}

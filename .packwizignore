@@ -6,6 +6,8 @@
 .packwizignore
 /*.zip
 /*.mrpack
+/mods-src/
+/config/zombieworld-audit.json
 
 # Ignore server & world state
 world/**

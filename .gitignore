@@ -7,6 +7,12 @@ packwiz-installer-bootstrap.jar
 packwiz-installer.jar
 .packwiz-cache/
 
+# Zombie World mod development and server audit credentials
+/mods-src/zombieworld/.gradle/
+/mods-src/zombieworld/build/
+/mods-src/zombieworld/run/
+/config/zombieworld-audit.json
+
 # Minecraft server & world state
 world/
 world_nether/

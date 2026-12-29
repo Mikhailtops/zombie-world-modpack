@@ -7355,6 +7355,10 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
+file = "mods/zombieworld-0.1.0.jar"
+hash = "7f576064460ab06cf104c054d53472cfb2395660198b6f6e7e8bbecb228dc440"
+
+[[files]]
 file = "options.txt"
 hash = "60b78d48270f73b2c1fd77e9a1a315df7e520e826d13bffc8246d7c899b207e7"
 
