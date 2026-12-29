@@ -6561,12 +6561,12 @@ metafile = true
 
 [[files]]
 file = "mods/easy-npc-config-ui.pw.toml"
-hash = "ab9f2563cb0453d88db207eb34c231dc99e40631afe55cd35b13136aa595a1a3"
+hash = "91dd1930d6f8f0054e16f699ad651a92d2f618455c6029bb5f74a3db35bd46de"
 metafile = true
 
 [[files]]
 file = "mods/easy-npc-core.pw.toml"
-hash = "bdab9572538ff489a99204b2dabe61e5f7d7e7b2e2412f56e362b6ee79639a93"
+hash = "a8608bc324cd28cbf2a6d0332f806987f7b770ff0aac3e24750d4b37ad01ca71"
 metafile = true
 
 [[files]]

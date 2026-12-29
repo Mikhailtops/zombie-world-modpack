@@ -7,7 +7,7 @@
 2. Создай отдельную пустую папку под сервер (например, `C:\mc-server\zombie-world`).
 3. Скопируй туда файл **`setup-server.bat`** из этого репозитория и запусти его.
    - Скрипт работает **идемпотентно** (не трогает `world/`, `ops.json`, `whitelist.json`, `banned-*.json`, а перед первой правкой существующих `server.properties` / `eula.txt` / `user_jvm_args.txt` создаёт `.bak`).
-   - Автоматически проверяет Java 17, скачивает `packwiz-installer-bootstrap.jar` (`v0.0.3`), ставит Forge `1.20.1-47.4.0`, синхронизирует серверные моды (`-s server`), выставляет:
+   - Автоматически проверяет Java 17, скачивает `packwiz-installer-bootstrap.jar` (`v0.0.3`), ставит Forge `1.20.1-47.4.10`, синхронизирует серверные моды (`-s server`), выставляет:
      - `user_jvm_args.txt`: `-Xms8G -Xmx10G` + флаги G1GC
      - `eula.txt`: `eula=true`
      - `server.properties`: `online-mode=false`, `server-port=25565`, `enable-command-block=false`, и (если ещё не заданы) `view-distance=8`, `simulation-distance=6`
@@ -39,7 +39,7 @@
 
 ### Ручная настройка в ElyPrismLauncher / FreesmLauncher
 
-1. Создай новый инстанс: **Minecraft `1.20.1` + Forge `47.4.0`**.
+1. Создай новый инстанс: **Minecraft `1.20.1` + Forge `47.4.10`**.
 2. В настройках инстанса → **Java**: на **8 ГБ ОЗУ** клиенте максимум **4.5–5 ГБ** (`4608`–`5120 МБ`).
 3. Положи `packwiz-installer-bootstrap.jar` в папку `.minecraft` инстанса (взять с [GitHub Releases](https://github.com/packwiz/packwiz-installer-bootstrap/releases/download/v0.0.3/packwiz-installer-bootstrap.jar)).
 4. В настройках инстанса → **Custom commands** → **Pre-launch command** вставь:

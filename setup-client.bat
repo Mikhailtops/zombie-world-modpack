@@ -14,7 +14,7 @@ $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $MC_VERSION      = "1.20.1"
-$FORGE_VERSION   = "47.4.0"
+$FORGE_VERSION   = "47.4.10"
 $INSTANCE_NAME   = "Zombie World"
 $PACK_URL        = "https://raw.githubusercontent.com/Mikhailtops/zombie-world-modpack/main/pack.toml"
 $PRE_LAUNCH_CMD  = "`"`$INST_JAVA`" -jar packwiz-installer-bootstrap.jar $PACK_URL"

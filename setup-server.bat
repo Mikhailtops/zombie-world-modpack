@@ -18,7 +18,7 @@ $WORK_DIR        = $env:ZW_DIR.TrimEnd('\')
 Set-Location -LiteralPath $WORK_DIR
 
 $MC_VERSION      = "1.20.1"
-$FORGE_VERSION   = "47.4.0"
+$FORGE_VERSION   = "47.4.10"
 $PACK_URL        = "https://raw.githubusercontent.com/Mikhailtops/zombie-world-modpack/main/pack.toml"
 $BOOTSTRAP_JAR   = "packwiz-installer-bootstrap.jar"
 $BOOTSTRAP_URL   = "https://github.com/packwiz/packwiz-installer-bootstrap/releases/download/v0.0.3/packwiz-installer-bootstrap.jar"
@@ -104,7 +104,7 @@ if (-not (Test-Path -LiteralPath $BOOTSTRAP_JAR)) {
 }
 
 # ------------------------------------------------------------------
-# 3. Серверный Forge 1.20.1-47.4.0
+# 3. Серверный Forge 1.20.1-47.4.10
 # ------------------------------------------------------------------
 $forgeLibDir = Join-Path $WORK_DIR "libraries\net\minecraftforge\forge\$MC_VERSION-$FORGE_VERSION"
 if (-not (Test-Path -LiteralPath $forgeLibDir)) {
