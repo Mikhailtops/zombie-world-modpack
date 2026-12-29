@@ -6201,6 +6201,10 @@ file = "kubejs/config/common.properties"
 hash = "74c894fc10232f4be0812bdc2c9acae9fcb584afd4a9d6b5208f8b4369f5869d"
 
 [[files]]
+file = "kubejs/server_scripts/city_spawn.js"
+hash = "7a8c6e3f8d421a8a45a29ec20fa1745dca305bd335c343ce3cb11b997cb8af33"
+
+[[files]]
 file = "kubejs/server_scripts/concussion_death.js"
 hash = "10cc031bbf60b9a191d0d6336bc30fac531c9a24295ca8a3c71ed3199d314957"
 
@@ -6918,11 +6922,6 @@ hash = "c542e5e9661a7fb46bc58fe71559352500cce3605b904697cd71f97b5e924c33"
 metafile = true
 
 [[files]]
-file = "mods/money-lopro9879.pw.toml"
-hash = "e2b23a1f1a166778800ecde69d90983be0104a0f78f59002b3420993abfc64fb"
-metafile = true
-
-[[files]]
 file = "mods/mouse-tweaks.pw.toml"
 hash = "c17b9de2050b52f12368cea16836e8c6ac43be9683b2fc4755a9b3d4a60fa67b"
 metafile = true
@@ -7145,11 +7144,6 @@ metafile = true
 [[files]]
 file = "mods/shoulder-surfing-reloaded.pw.toml"
 hash = "4082543482d438de677226bdeac9a711b1a6db3c173938aaf01e6a70beb694e2"
-metafile = true
-
-[[files]]
-file = "mods/simple-shops.pw.toml"
-hash = "eb50118ab1d53243ffec8d8ec8ffac84e046232e09feb2c5a4597542fc9f4671"
 metafile = true
 
 [[files]]
