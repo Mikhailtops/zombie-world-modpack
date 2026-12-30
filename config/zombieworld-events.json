@@ -1,8 +1,8 @@
 {
   "enabled": true,
   "minOnlinePlayers": 2,
-  "cooldownMinMinutes": 60,
-  "cooldownMaxMinutes": 90,
+  "cooldownMinMinutes": 30,
+  "cooldownMaxMinutes": 45,
   "warningSeconds": 180,
   "cleanupMinutes": 12,
   "cityMinX": -4800,

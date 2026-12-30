@@ -1,35 +1,85 @@
 {
-  "_comment": "Zombie World 0.12.0 faction shop catalogs. Trust tiers: NEUTRAL=0, TRUSTED=1 (rep>=30), ALLY=2 (rep>=70). Discounts: DISTRUST +25%, NEUTRAL 0%, TRUSTED -10%, ALLY -20%.",
+  "_comment": "Zombie World 0.15.0 role-specialized shop catalogs. Trust tiers: NEUTRAL=0, TRUSTED=1 (rep>=30), ALLY=2 (rep>=70). Buy discounts: DISTRUST +25%, NEUTRAL 0%, TRUSTED -10%, ALLY -20%. Sell prices are fixed basePrice.",
   "shops": {
     "oplot": {
       "title": "СНАБЖЕНИЕ «ОПЛОТ»",
-      "subtitle": "Еда, медицина и базовое снаряжение",
+      "subtitle": "Базовый склад базы",
       "theme": "oplot",
       "accent": "#4BB56D",
       "buy": [
-        { "id": "bread",       "item": "minecraft:bread",                 "count": 4,  "price": 12,  "minTrust": 0, "label": "Хлеб ×4" },
-        { "id": "bandaid",     "item": "marbledsfirstaid:bandaid",        "count": 4,  "price": 15,  "minTrust": 0, "label": "Пластыри ×4" },
-        { "id": "bandages",    "item": "marbledsfirstaid:bandages",       "count": 2,  "price": 25,  "minTrust": 0, "label": "Бинты ×2" },
-        { "id": "pain_pills",  "item": "marbledsfirstaid:pain_pills",     "count": 2,  "price": 30,  "minTrust": 0, "label": "Обезболивающее ×2" },
-        { "id": "first_aid",   "item": "marbledsfirstaid:first_aid_kit",  "count": 1,  "price": 50,  "minTrust": 0, "label": "Аптечка" },
-        { "id": "antidote",    "item": "marbledsfirstaid:antidote",       "count": 1,  "price": 65,  "minTrust": 0, "label": "Антидот" },
-        { "id": "medkit",      "item": "marbledsfirstaid:medkit",         "count": 1,  "price": 80,  "minTrust": 0, "label": "Медкит" },
-        { "id": "wallet",      "item": "zombieworld:wallet",              "count": 1,  "price": 45,  "minTrust": 0, "label": "Кошелёк" },
-        { "id": "morphine",    "item": "marbledsfirstaid:morphine_syringe","count": 1, "price": 95,  "minTrust": 1, "label": "Морфин" },
-        { "id": "curative",    "item": "marbledsfirstaid:curative_pills", "count": 1,  "price": 110, "minTrust": 1, "label": "Лечебные таблетки" },
-        { "id": "vaccine",     "item": "cure:vaccine",                    "count": 1,  "price": 280, "minTrust": 1, "label": "Вакцина" },
-        { "id": "keycard_g",   "item": "zombieworld:keycard_green",       "count": 1,  "price": 220, "minTrust": 2, "label": "Зелёная ключ-карта" }
+        { "id": "bread",       "item": "minecraft:bread",                  "count": 4,  "price": 12,  "minTrust": 0, "label": "Хлеб ×4" },
+        { "id": "bandaid",     "item": "marbledsfirstaid:bandaid",         "count": 4,  "price": 15,  "minTrust": 0, "label": "Пластыри ×4" },
+        { "id": "bandages",    "item": "marbledsfirstaid:bandages",        "count": 2,  "price": 25,  "minTrust": 0, "label": "Бинты ×2" },
+        { "id": "first_aid",   "item": "marbledsfirstaid:first_aid_kit",   "count": 1,  "price": 50,  "minTrust": 0, "label": "Аптечка" },
+        { "id": "wallet",      "item": "zombieworld:wallet",               "count": 1,  "price": 45,  "minTrust": 0, "label": "Кошелёк" }
       ],
       "sell": [
-        { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",          "count": 4,  "price": 10,  "label": "Ткань ×4" },
-        { "id": "s_bandages",  "item": "marbledsfirstaid:bandages",       "count": 2,  "price": 12,  "label": "Бинты ×2" },
-        { "id": "s_first_aid", "item": "marbledsfirstaid:first_aid_kit",  "count": 1,  "price": 20,  "label": "Аптечка" },
-        { "id": "s_medkit",    "item": "marbledsfirstaid:medkit",         "count": 1,  "price": 30,  "label": "Медкит" },
-        { "id": "s_antidote",  "item": "marbledsfirstaid:antidote",       "count": 1,  "price": 25,  "label": "Антидот" },
-        { "id": "s_rice",      "item": "farmersdelight:rice",             "count": 8,  "price": 10,  "label": "Рис ×8" },
-        { "id": "s_pasta",     "item": "farmersdelight:raw_pasta",        "count": 8,  "price": 12,  "label": "Макароны ×8" },
-        { "id": "s_shot_a",    "item": "kubejs:adrenaline_shot",          "count": 1,  "price": 35,  "label": "Шприц адреналина" },
-        { "id": "s_shot_m",    "item": "kubejs:morphine_shot",            "count": 1,  "price": 35,  "label": "Шприц морфина" }
+        { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",           "count": 4,  "price": 10,  "label": "Ткань ×4" },
+        { "id": "s_rice",      "item": "farmersdelight:rice",              "count": 8,  "price": 10,  "label": "Рис ×8" },
+        { "id": "s_pasta",     "item": "farmersdelight:raw_pasta",         "count": 8,  "price": 12,  "label": "Макароны ×8" }
+      ]
+    },
+    "oplot_karp": {
+      "title": "СКЛАД «КАРП»",
+      "subtitle": "Продовольствие, хозтовары и скупка",
+      "theme": "oplot",
+      "accent": "#4BB56D",
+      "buy": [
+        { "id": "bread",       "item": "minecraft:bread",                  "count": 4,  "price": 12,  "minTrust": 0, "label": "Хлеб ×4" },
+        { "id": "rice",        "item": "farmersdelight:rice",              "count": 6,  "price": 18,  "minTrust": 0, "label": "Рис ×6" },
+        { "id": "wallet",      "item": "zombieworld:wallet",               "count": 1,  "price": 45,  "minTrust": 0, "label": "Кошелёк" },
+        { "id": "torch",       "item": "minecraft:torch",                  "count": 16, "price": 14,  "minTrust": 0, "label": "Факелы ×16" },
+        { "id": "coal",        "item": "minecraft:coal",                   "count": 8,  "price": 16,  "minTrust": 0, "label": "Уголь ×8" },
+        { "id": "iron_nugget", "item": "minecraft:iron_nugget",            "count": 18, "price": 24,  "minTrust": 0, "label": "Железные самородки ×18" },
+        { "id": "cardboard",   "item": "create:cardboard",                 "count": 6,  "price": 18,  "minTrust": 0, "label": "Картон ×6" }
+      ],
+      "sell": [
+        { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",           "count": 4,  "price": 10,  "label": "Ткань ×4" },
+        { "id": "s_rice",      "item": "farmersdelight:rice",              "count": 8,  "price": 10,  "label": "Рис ×8" },
+        { "id": "s_pasta",     "item": "farmersdelight:raw_pasta",         "count": 8,  "price": 12,  "label": "Макароны ×8" },
+        { "id": "s_paper",     "item": "minecraft:paper",                  "count": 12, "price": 8,   "label": "Бумага ×12" },
+        { "id": "s_string",    "item": "minecraft:string",                 "count": 8,  "price": 9,   "label": "Нить ×8" }
+      ]
+    },
+    "oplot_sokolov": {
+      "title": "ЛАЗАРЕТ «СОКОЛОВ»",
+      "subtitle": "Полевая медицина и перевязка",
+      "theme": "oplot",
+      "accent": "#6CE07F",
+      "buy": [
+        { "id": "bandaid",     "item": "marbledsfirstaid:bandaid",         "count": 4,  "price": 15,  "minTrust": 0, "label": "Пластыри ×4" },
+        { "id": "bandages",    "item": "marbledsfirstaid:bandages",        "count": 2,  "price": 25,  "minTrust": 0, "label": "Бинты ×2" },
+        { "id": "pain_pills",  "item": "marbledsfirstaid:pain_pills",      "count": 2,  "price": 30,  "minTrust": 0, "label": "Обезболивающее ×2" },
+        { "id": "first_aid",   "item": "marbledsfirstaid:first_aid_kit",   "count": 1,  "price": 50,  "minTrust": 0, "label": "Аптечка" },
+        { "id": "antidote",    "item": "marbledsfirstaid:antidote",        "count": 1,  "price": 65,  "minTrust": 0, "label": "Антидот" },
+        { "id": "medkit",      "item": "marbledsfirstaid:medkit",          "count": 1,  "price": 80,  "minTrust": 0, "label": "Медкит" },
+        { "id": "morphine",    "item": "marbledsfirstaid:morphine_syringe","count": 1,  "price": 95,  "minTrust": 1, "label": "Морфин" }
+      ],
+      "sell": [
+        { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",           "count": 4,  "price": 10,  "label": "Ткань ×4" },
+        { "id": "s_bandages",  "item": "marbledsfirstaid:bandages",        "count": 2,  "price": 12,  "label": "Бинты ×2" },
+        { "id": "s_first_aid", "item": "marbledsfirstaid:first_aid_kit",   "count": 1,  "price": 20,  "label": "Аптечка" },
+        { "id": "s_medkit",    "item": "marbledsfirstaid:medkit",          "count": 1,  "price": 30,  "label": "Медкит" }
+      ]
+    },
+    "oplot_lavrov": {
+      "title": "ЛАБОРАТОРИЯ «ЛАВРОВ»",
+      "subtitle": "Биохимия, стимуляторы и допуск",
+      "theme": "oplot",
+      "accent": "#4EC9A0",
+      "buy": [
+        { "id": "antidote",    "item": "marbledsfirstaid:antidote",        "count": 1,  "price": 62,  "minTrust": 0, "label": "Антидот" },
+        { "id": "curative",    "item": "marbledsfirstaid:curative_pills",  "count": 1,  "price": 105, "minTrust": 0, "label": "Лечебные таблетки" },
+        { "id": "shot_adr",    "item": "kubejs:adrenaline_shot",           "count": 1,  "price": 85,  "minTrust": 0, "label": "Шприц адреналина" },
+        { "id": "shot_mor",    "item": "kubejs:morphine_shot",             "count": 1,  "price": 85,  "minTrust": 1, "label": "Шприц морфина" },
+        { "id": "vaccine",     "item": "cure:vaccine",                     "count": 1,  "price": 280, "minTrust": 1, "label": "Вакцина" },
+        { "id": "keycard_g",   "item": "zombieworld:keycard_green",        "count": 1,  "price": 220, "minTrust": 2, "label": "Зелёная ключ-карта" }
+      ],
+      "sell": [
+        { "id": "s_antidote",  "item": "marbledsfirstaid:antidote",        "count": 1,  "price": 25,  "label": "Антидот" },
+        { "id": "s_shot_a",    "item": "kubejs:adrenaline_shot",           "count": 1,  "price": 35,  "label": "Шприц адреналина" },
+        { "id": "s_shot_m",    "item": "kubejs:morphine_shot",             "count": 1,  "price": 35,  "label": "Шприц морфина" },
+        { "id": "s_bottle",    "item": "minecraft:glass_bottle",           "count": 6,  "price": 10,  "label": "Стеклянные бутылки ×6" }
       ]
     },
     "kordon": {
@@ -42,26 +92,55 @@
         { "id": "ammo_45",     "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:45acp\"}",   "count": 20, "price": 32,  "minTrust": 0, "label": "Патроны .45 ×20" },
         { "id": "ammo_12g",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:12g\"}",     "count": 12, "price": 34,  "minTrust": 0, "label": "Патроны 12g ×12" },
         { "id": "ammo_556",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:556x45\"}",  "count": 24, "price": 60,  "minTrust": 0, "label": "Патроны 5.56 ×24" },
+        { "id": "ammo_762",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:762x39\"}",  "count": 24, "price": 62,  "minTrust": 0, "label": "Патроны 7.62 ×24" }
+      ],
+      "sell": [
+        { "id": "s_scrap",     "item": "mcore:steel_scrap",                             "count": 4,  "price": 14,  "label": "Стальной лом ×4" },
+        { "id": "s_steel",     "item": "mcore:steel_ingot",                             "count": 2,  "price": 24,  "label": "Сталь ×2" }
+      ]
+    },
+    "kordon_klimov": {
+      "title": "ОРУЖЕЙНАЯ «КЛИМОВ»",
+      "subtitle": "Боеприпасы, стрелковое оружие и сигналки",
+      "theme": "kordon",
+      "accent": "#54A0E8",
+      "buy": [
+        { "id": "ammo_9mm",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:9mm\"}",     "count": 24, "price": 28,  "minTrust": 0, "label": "Патроны 9mm ×24" },
+        { "id": "ammo_45",     "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:45acp\"}",   "count": 20, "price": 32,  "minTrust": 0, "label": "Патроны .45 ×20" },
+        { "id": "ammo_12g",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:12g\"}",     "count": 12, "price": 34,  "minTrust": 0, "label": "Патроны 12g ×12" },
+        { "id": "ammo_556",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:556x45\"}",  "count": 24, "price": 60,  "minTrust": 0, "label": "Патроны 5.56 ×24" },
         { "id": "ammo_762",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:762x39\"}",  "count": 24, "price": 62,  "minTrust": 0, "label": "Патроны 7.62 ×24" },
         { "id": "ammo_308",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:308\"}",     "count": 16, "price": 75,  "minTrust": 1, "label": "Патроны .308 ×16" },
         { "id": "flare_red",   "item": "zombieworld:flare_red",                         "count": 1,  "price": 75,  "minTrust": 0, "label": "Красная шашка" },
         { "id": "glock_17",    "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:glock_17\",GunFireMode:\"SEMI\"}", "count": 1, "price": 140, "minTrust": 0, "label": "Glock 17" },
-        { "id": "db_short",    "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:db_short\",GunFireMode:\"SEMI\"}", "count": 1, "price": 240, "minTrust": 0, "label": "Обрез DB Short" },
-        { "id": "mp5a5",       "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:hk_mp5a5\",GunFireMode:\"SEMI\"}","count": 1, "price": 340, "minTrust": 1, "label": "HK MP5A5" },
-        { "id": "swat_helm",   "item": "marbledsarsenal:swat_armor_helmet",             "count": 1,  "price": 160, "minTrust": 0, "label": "Шлем SWAT" },
-        { "id": "swat_chest",  "item": "marbledsarsenal:swat_armor_chestplate",         "count": 1,  "price": 240, "minTrust": 0, "label": "Бронежилет SWAT" },
-        { "id": "swat_legs",   "item": "marbledsarsenal:swat_armor_leggings",           "count": 1,  "price": 190, "minTrust": 0, "label": "Штаны SWAT" },
-        { "id": "swat_boots",  "item": "marbledsarsenal:swat_armor_boots",              "count": 1,  "price": 140, "minTrust": 0, "label": "Ботинки SWAT" },
-        { "id": "keycard_b",   "item": "zombieworld:keycard_blue",                      "count": 1,  "price": 420, "minTrust": 2, "label": "Синяя ключ-карта" }
+        { "id": "db_short",    "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:db_short\",GunFireMode:\"BURST\"}","count": 1, "price": 240, "minTrust": 0, "label": "Обрез DB Short" },
+        { "id": "mp5a5",       "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:hk_mp5a5\",GunFireMode:\"BURST\"}","count": 1, "price": 340, "minTrust": 1, "label": "HK MP5A5" }
       ],
       "sell": [
         { "id": "s_scrap",     "item": "mcore:steel_scrap",                             "count": 4,  "price": 14,  "label": "Стальной лом ×4" },
         { "id": "s_steel",     "item": "mcore:steel_ingot",                             "count": 2,  "price": 24,  "label": "Сталь ×2" },
         { "id": "s_brass",     "item": "create:brass_ingot",                            "count": 2,  "price": 20,  "label": "Латунь ×2" },
         { "id": "s_gp",        "item": "minecraft:gunpowder",                           "count": 8,  "price": 16,  "label": "Порох ×8" },
-        { "id": "s_copper",    "item": "minecraft:copper_ingot",                        "count": 4,  "price": 12,  "label": "Медь ×4" },
+        { "id": "s_copper",    "item": "minecraft:copper_ingot",                        "count": 4,  "price": 12,  "label": "Медь ×4" }
+      ]
+    },
+    "kordon_shram": {
+      "title": "ИНТЕНДАНТ «ШРАМ»",
+      "subtitle": "Экипировка SWAT, броня и армейский допуск",
+      "theme": "kordon",
+      "accent": "#4389D4",
+      "buy": [
+        { "id": "swat_helm",   "item": "marbledsarsenal:swat_armor_helmet",             "count": 1,  "price": 160, "minTrust": 0, "label": "Шлем SWAT" },
+        { "id": "swat_chest",  "item": "marbledsarsenal:swat_armor_chestplate",         "count": 1,  "price": 240, "minTrust": 0, "label": "Бронежилет SWAT" },
+        { "id": "swat_legs",   "item": "marbledsarsenal:swat_armor_leggings",           "count": 1,  "price": 190, "minTrust": 0, "label": "Штаны SWAT" },
+        { "id": "swat_boots",  "item": "marbledsarsenal:swat_armor_boots",              "count": 1,  "price": 140, "minTrust": 0, "label": "Ботинки SWAT" },
+        { "id": "olive_helm",  "item": "marbledsarsenal:olive_combat_helmet",           "count": 1,  "price": 250, "minTrust": 1, "label": "Боевой шлем" },
+        { "id": "keycard_b",   "item": "zombieworld:keycard_blue",                      "count": 1,  "price": 420, "minTrust": 2, "label": "Синяя ключ-карта" }
+      ],
+      "sell": [
         { "id": "s_swat_h",    "item": "marbledsarsenal:swat_armor_helmet",             "count": 1,  "price": 55,  "label": "Шлем SWAT" },
-        { "id": "s_swat_c",    "item": "marbledsarsenal:swat_armor_chestplate",         "count": 1,  "price": 85,  "label": "Бронежилет SWAT" }
+        { "id": "s_swat_c",    "item": "marbledsarsenal:swat_armor_chestplate",         "count": 1,  "price": 85,  "label": "Бронежилет SWAT" },
+        { "id": "s_steel",     "item": "mcore:steel_ingot",                             "count": 2,  "price": 24,  "label": "Сталь ×2" }
       ]
     },
     "stervyatniki": {
@@ -75,9 +154,9 @@
         { "id": "grip",        "item": "tacz:attachment", "nbt": "{AttachmentId:\"tacz:grip_vertical_ranger\"}",       "count": 1, "price": 120, "minTrust": 0, "label": "Рукоять Ranger" },
         { "id": "stock",       "item": "tacz:attachment", "nbt": "{AttachmentId:\"tacz:stock_militech_b5\"}",          "count": 1, "price": 135, "minTrust": 0, "label": "Приклад Militech B5" },
         { "id": "flare_green", "item": "zombieworld:flare_green",                                                        "count": 1, "price": 430, "minTrust": 0, "label": "Зелёная шашка" },
-        { "id": "g36k",        "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:g36k\",GunFireMode:\"SEMI\"}",   "count": 1, "price": 680, "minTrust": 0, "label": "G36K" },
-        { "id": "m16a1",       "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:m16a1\",GunFireMode:\"SEMI\"}",  "count": 1, "price": 720, "minTrust": 0, "label": "M16A1" },
-        { "id": "aug",         "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:aug\",GunFireMode:\"SEMI\"}",    "count": 1, "price": 880, "minTrust": 1, "label": "Steyr AUG" },
+        { "id": "g36k",        "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:g36k\",GunFireMode:\"AUTO\"}",   "count": 1, "price": 680, "minTrust": 0, "label": "G36K" },
+        { "id": "m16a1",       "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:m16a1\",GunFireMode:\"AUTO\"}",  "count": 1, "price": 720, "minTrust": 0, "label": "M16A1" },
+        { "id": "aug",         "item": "tacz:modern_kinetic_gun", "nbt": "{GunId:\"tacz:aug\",GunFireMode:\"AUTO\"}",    "count": 1, "price": 880, "minTrust": 1, "label": "Steyr AUG" },
         { "id": "heavy_vest",  "item": "marbledsarsenal:black_plate_carrier_heavy",                                      "count": 1, "price": 410, "minTrust": 0, "label": "Тяжёлый жилет" },
         { "id": "olive_helm",  "item": "marbledsarsenal:olive_combat_helmet",                                            "count": 1, "price": 260, "minTrust": 0, "label": "Боевой шлем" },
         { "id": "shot_adr_e",  "item": "kubejs:adrenaline_shot_enhanced",                                                "count": 1, "price": 140, "minTrust": 0, "label": "Адреналин +" },

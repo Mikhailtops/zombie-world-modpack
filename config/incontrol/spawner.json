@@ -10,7 +10,10 @@
                        "maximum":  2
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "mindist":  30,
                            "maxdist":  80,
                            "maxthis":  5,
@@ -26,19 +29,22 @@
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
                 ],
-        "persecond":  0.3,
-        "attempts":  300,
+        "persecond":  0.22,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  15,
+                           "maxthis":  12,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -54,19 +60,22 @@
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
                 ],
-        "persecond":  0.5,
-        "attempts":  300,
+        "persecond":  0.22,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  40,
+                           "maxthis":  12,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -82,19 +91,22 @@
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
                 ],
-        "persecond":  0.5,
-        "attempts":  300,
+        "persecond":  0.22,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  20,
+                           "maxthis":  12,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -110,19 +122,22 @@
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
                 ],
-        "persecond":  0.5,
-        "attempts":  300,
+        "persecond":  0.22,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  40,
+                           "maxthis":  12,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -138,19 +153,22 @@
                     "zombies_plus:weak_zombie",
                     "zombies_plus:slow_zombie"
                 ],
-        "persecond":  0.25,
-        "attempts":  300,
+        "persecond":  0.22,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  40,
+                           "maxthis":  12,
                            "and":  {
                                        "minlight":  0,
                                        "maxlight":  4,
@@ -163,19 +181,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.46,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  70,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -190,19 +211,22 @@
         "mob":  [
                     "zombies_plus:crawler_zombie"
                 ],
-        "persecond":  0.1,
-        "attempts":  300,
+        "persecond":  0.08,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  15,
+                           "maxthis":  6,
                            "and":  {
                                        "minlight":  0,
                                        "maxlight":  4,
@@ -215,19 +239,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.51,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  70,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -244,18 +271,21 @@
                     "zombies_plus:sword_zombie"
                 ],
         "persecond":  0.1,
-        "attempts":  300,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  15,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -271,19 +301,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.2,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  30,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -298,19 +331,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.56,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  70,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -326,19 +362,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.15,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  15,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -354,19 +393,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.25,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  30,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -383,18 +425,21 @@
                     "zombies_plus:runner_zombie"
                 ],
         "persecond":  0.05,
-        "attempts":  300,
+        "attempts":  100,
         "amount":  {
                        "minimum":  2,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  10,
+                           "maxthis":  6,
                            "and":  {
                                        "minlight":  0,
                                        "maxlight":  4
@@ -406,19 +451,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.56,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  80,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -434,19 +482,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.25,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  15,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -462,19 +513,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.3,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  40,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -489,19 +543,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.61,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  80,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -517,19 +574,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.25,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  25,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -545,19 +605,22 @@
                     "zombies_plus:axe_zombie",
                     "zombies_plus:sword_zombie"
                 ],
-        "persecond":  0.32,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  40,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -572,19 +635,22 @@
         "mob":  [
                     "zombies_plus:crawler_zombie"
                 ],
-        "persecond":  0.15,
-        "attempts":  300,
+        "persecond":  0.08,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  15,
+                           "maxthis":  6,
                            "and":  {
                                        "minlight":  0,
                                        "maxlight":  4,
@@ -598,14 +664,17 @@
                     "zombies_plus:leaper_zombie",
                     "zombies_plus:runner_zombie"
                 ],
-        "persecond":  0.1,
-        "attempts":  300,
+        "persecond":  0.08,
+        "attempts":  100,
         "amount":  {
                        "minimum":  2,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -624,13 +693,16 @@
                     "zombies_plus:crossbow_zombie"
                 ],
         "persecond":  0.02,
-        "attempts":  300,
+        "attempts":  100,
         "amount":  {
                        "minimum":  3,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -647,19 +719,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.66,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  80,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -676,19 +751,22 @@
                     "zombies_plus:sword_zombie",
                     "zombies_plus:brute_zombie"
                 ],
-        "persecond":  0.35,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  25,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -705,19 +783,22 @@
                     "zombies_plus:sword_zombie",
                     "zombies_plus:brute_zombie"
                 ],
-        "persecond":  0.4,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  50,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -733,19 +814,22 @@
                     "zombies_plus:leaper_zombie",
                     "zombies_plus:runner_zombie"
                 ],
-        "persecond":  0.15,
-        "attempts":  300,
+        "persecond":  0.08,
+        "attempts":  100,
         "amount":  {
                        "minimum":  2,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  10,
+                           "maxthis":  6,
                            "and":  {
                                        "minlight":  0,
                                        "maxlight":  4
@@ -757,19 +841,22 @@
         "mob":  [
                     "minecraft:zombie"
                 ],
-        "persecond":  0.66,
-        "attempts":  300,
+        "persecond":  0.28,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  80,
+                           "maxthis":  24,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -786,19 +873,22 @@
                     "zombies_plus:sword_zombie",
                     "zombies_plus:brute_zombie"
                 ],
-        "persecond":  0.3,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  25,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  0,
                                        "maxtime":  13500,
@@ -815,19 +905,22 @@
                     "zombies_plus:sword_zombie",
                     "zombies_plus:brute_zombie"
                 ],
-        "persecond":  0.4,
-        "attempts":  300,
+        "persecond":  0.14,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  3
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  50,
+                           "maxthis":  10,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -842,14 +935,17 @@
         "mob":  [
                     "mutantmonsters:mutant_zombie"
                 ],
-        "persecond":  0.05,
-        "attempts":  300,
+        "persecond":  0.015,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  1
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
@@ -869,19 +965,22 @@
         "mob":  [
                     "mutantmonsters:mutant_zombie"
                 ],
-        "persecond":  0.1,
-        "attempts":  300,
+        "persecond":  0.015,
+        "attempts":  100,
         "amount":  {
                        "minimum":  1,
                        "maximum":  1
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  2,
+                           "maxthis":  1,
                            "and":  {
                                        "mintime":  13500,
                                        "maxtime":  24000,
@@ -897,19 +996,22 @@
                     "zombies_plus:bow_zombie",
                     "zombies_plus:crossbow_zombie"
                 ],
-        "persecond":  0.05,
-        "attempts":  300,
+        "persecond":  0.03,
+        "attempts":  100,
         "amount":  {
                        "minimum":  3,
                        "maximum":  5
                    },
         "conditions":  {
-                           "dimension":  ["minecraft:overworld", "zombieworld:city"],
+                           "dimension":  [
+                                             "minecraft:overworld",
+                                             "zombieworld:city"
+                                         ],
                            "minverticaldist":  0,
                            "maxverticaldist":  40,
                            "mindist":  60,
                            "maxdist":  110,
-                           "maxthis":  5,
+                           "maxthis":  3,
                            "and":  {
                                        "minlight":  0,
                                        "maxlight":  4

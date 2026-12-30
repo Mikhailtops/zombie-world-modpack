@@ -1,0 +1,13 @@
+name = "Spawn Chunk Config"
+filename = "spawnchunksconfig-1.0.0.jar"
+side = "server"
+
+[download]
+hash-format = "sha1"
+hash = "41ff51ad514e6a5097f2d81932bc742be863bdd8"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8308925
+project-id = 1585795
