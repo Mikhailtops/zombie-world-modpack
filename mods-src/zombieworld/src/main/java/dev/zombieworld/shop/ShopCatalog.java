@@ -30,7 +30,10 @@ final class ShopCatalog {
                     && (!item.hasTag() || NbtUtils.compareNbt(item.getTag(), stack.getTag(), true));
         }
 
-        int price(TrustTier trust) {
+        int price(TrustTier trust, boolean selling) {
+            if (selling) {
+                return Math.max(1, basePrice);
+            }
             int percent = switch (trust) {
                 case DISTRUST -> 125;
                 case TRUSTED -> 90;

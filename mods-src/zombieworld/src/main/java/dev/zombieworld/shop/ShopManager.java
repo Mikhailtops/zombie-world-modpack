@@ -202,7 +202,7 @@ public final class ShopManager {
             return;
         }
         int count = offer.count() * lots;
-        long price = (long) offer.price(trust) * lots;
+        long price = (long) offer.price(trust, selling) * lots;
         if (selling) {
             if (!takeItems(player, offer, count)) {
                 respond(player, session, "В инвентаре недостаточно подходящих предметов.", false);
@@ -274,13 +274,14 @@ public final class ShopManager {
         TrustTier trust = TrustTier.fromScore(session.reputation);
         var shop = catalog.get(session.faction);
         return new SyncShopStatePacket(session.id, revision, shop.title(), shop.subtitle(), shop.theme(), shop.accent(),
-                session.balance, session.reputation, trust, closed ? List.of() : offers(shop.buy(), trust),
-                closed ? List.of() : offers(shop.sell(), trust), message, success, closed);
+                session.balance, session.reputation, trust, closed ? List.of() : offers(shop.buy(), trust, false),
+                closed ? List.of() : offers(shop.sell(), trust, true), message, success, closed);
     }
 
-    private static List<SyncShopStatePacket.Offer> offers(Map<String, ShopCatalog.Offer> offers, TrustTier trust) {
+    private static List<SyncShopStatePacket.Offer> offers(Map<String, ShopCatalog.Offer> offers, TrustTier trust,
+                                                          boolean selling) {
         return offers.values().stream().map(offer -> new SyncShopStatePacket.Offer(offer.id(), offer.item().copy(),
-                offer.label(), offer.count(), offer.basePrice(), offer.price(trust), offer.minTrust(),
+                offer.label(), offer.count(), offer.basePrice(), offer.price(trust, selling), offer.minTrust(),
                 offer.allowed(trust))).toList();
     }
 
