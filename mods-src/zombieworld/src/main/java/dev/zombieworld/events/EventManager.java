@@ -6,12 +6,16 @@ import dev.zombieworld.blocks.AirdropCrateBlockEntity;
 import dev.zombieworld.blocks.EventCrateBlockEntity;
 import dev.zombieworld.blocks.ModBlocks;
 import dev.zombieworld.blocks.SirenBoxBlock;
+import dev.zombieworld.factions.Faction;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.ClaimProtection;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncEventZonesPacket;
 import dev.zombieworld.pda.PdaManager;
+import dev.zombieworld.patrols.EasyNpcSpawner;
+import dev.zombieworld.patrols.PatrolManager;
 import dev.zombieworld.zones.ZoneManager;
+import dev.zombieworld.zones.ZoneTier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -257,6 +261,10 @@ public final class EventManager {
         return config;
     }
 
+    public boolean insideCity(int x, int z) {
+        return x >= config.cityMinX() && x <= config.cityMaxX() && z >= config.cityMinZ() && z <= config.cityMaxZ();
+    }
+
     public void onEventsStopped(MinecraftServer server, List<EventData.ActiveEvent> stopped) {
         ServerLevel city = server.getLevel(CITY_KEY);
         EventData data = EventData.get(server);
@@ -392,7 +400,10 @@ public final class EventManager {
         for (EventData.ActiveEvent ev : List.copyOf(data.active())) {
             if (ev.phase == EventData.Phase.WARNING) {
                 if (now >= ev.triggerGameTime) {
-                    activateEvent(city, ev, now);
+                    if (!activateEvent(city, ev, now)) {
+                        toRemove.add(ev);
+                        radio(server, ev, " — подходящего места для стычки нет.");
+                    }
                     data.markDirty();
                     zonesChanged = true;
                 }
@@ -407,11 +418,15 @@ public final class EventManager {
 
             if (city.hasChunkAt(ev.pos)) {
                 tickActiveVisuals(city, ev, now);
-                if (now % 40L == 0L) {
+                if (now % 40L == 0L || ev.blackDawnAirdrop) {
                     manageGuards(city, ev);
+                }
+                if (ev.skirmish != null) {
+                    ev.skirmish.target(city);
                 }
                 // Shorten remaining lifetime to 15s once crate has been opened & fully looted!
                 if (ev.type != EventType.WAVE && ev.unlockAnnounced
+                        && (ev.skirmish == null || ev.skirmish.resolved())
                         && isCrateEmpty(city, ev.pos)
                         && ev.expireGameTime - now > EMPTY_EVENT_GRACE_TICKS) {
                     ev.expireGameTime = now + EMPTY_EVENT_GRACE_TICKS;
@@ -459,7 +474,7 @@ public final class EventManager {
                 if (server.getPlayerCount() >= config.minOnlinePlayers() && !cityPlayers.isEmpty()) {
                     ServerPlayer anchor = cityPlayers.get(random.nextInt(cityPlayers.size()));
                     EventType[] pool = EventType.values();
-                    EventType chosen = pool[random.nextInt(pool.length)];
+                    EventType chosen = pool[random.nextInt(pool.length - (skirmishesAvailable() ? 0 : 1))];
                     startEvent(server, chosen, anchor, false, false, null);
                 }
                 data.setNextAutoGameTime(now + randomCooldownTicks());
@@ -531,7 +546,8 @@ public final class EventManager {
         double maxDistSq = GUARD_LEASH_BLOCKS * GUARD_LEASH_BLOCKS;
         for (Mob guard : guards) {
             // Make convoy SWAT guards actively hostile to nearby survival/adventure players!
-            if (guard.getPersistentData().getBoolean(CONVOY_HOSTILE_TAG)
+            if ((guard.getPersistentData().getBoolean(CONVOY_HOSTILE_TAG)
+                    || ev.blackDawnAirdrop && guard.getTags().contains(EasyNpcSpawner.GUARD_ID))
                     && (guard.getTarget() == null || !guard.getTarget().isAlive())) {
                 ServerPlayer nearest = findNearestTargetablePlayer(city, guard, CONVOY_AGGRO_RANGE);
                 if (nearest != null) {
@@ -563,6 +579,14 @@ public final class EventManager {
     }
 
     private void discardEventGuards(ServerLevel city, EventData.ActiveEvent ev) {
+        var presetGuards = new ArrayList<Entity>();
+        for (Entity entity : city.getAllEntities()) {
+            if (entity.getTags().contains(EasyNpcSpawner.GUARD_ID)
+                    && entity.getPersistentData().getInt(EasyNpcSpawner.GUARD_ID) == ev.id) {
+                presetGuards.add(entity);
+            }
+        }
+        presetGuards.forEach(Entity::discard);
         if (!city.hasChunkAt(ev.pos)) {
             return;
         }
@@ -822,6 +846,9 @@ public final class EventManager {
                             3, 0.2, 0.2, 0.2, 0.01);
                 }
             }
+            case SKIRMISH -> city.sendParticles(AMBER_SPARK,
+                    ev.pos.getX() + 0.5, ev.pos.getY() + 1.2, ev.pos.getZ() + 0.5,
+                    3, 0.2, 0.35, 0.2, 0.01);
         }
     }
 
@@ -863,9 +890,10 @@ public final class EventManager {
             case AIRDROP -> ev.eventClass == EventClass.C2 ? MILITARY_LOOT : RARE_LOOT;
             case CONVOY -> MILITARY_LOOT;
             case SOS -> MEDICAL_LOOT;
-            case WAVE -> COMMON_LOOT;
+            case WAVE, SKIRMISH -> COMMON_LOOT;
         };
-        EventRewards.fill(city, ev.pos, crate, pool, EventRewards.roll(ev).stacks(), ev.guardSeed);
+        var extras = ev.type == EventType.SKIRMISH ? List.<ItemStack>of() : EventRewards.roll(ev).stacks();
+        EventRewards.fill(city, ev.pos, crate, pool, extras, ev.guardSeed);
     }
 
     private void clearAndRemoveBlock(ServerLevel city, BlockPos pos) {
@@ -910,7 +938,7 @@ public final class EventManager {
             boolean primary = ev.pos.equals(pos) && switch (ev.type) {
                 case AIRDROP -> state.is(ModBlocks.AIRDROP_CRATE.get());
                 case CONVOY -> state.is(ModBlocks.CONVOY_CRATE.get());
-                case SOS -> state.is(ModBlocks.MEDICAL_CRATE.get());
+                case SOS, SKIRMISH -> state.is(ModBlocks.MEDICAL_CRATE.get());
                 case WAVE -> state.is(ModBlocks.SIREN_BOX.get());
             };
             if (!primary && !(ev.type == EventType.CONVOY && ev.debris.contains(pos)
@@ -967,7 +995,8 @@ public final class EventManager {
                                             ServerPlayer anchor, boolean immediate, boolean exactHere,
                                             EventClass requestedClass) {
         ServerLevel city = server.getLevel(CITY_KEY);
-        if (city == null || exactHere && (anchor == null || anchor.serverLevel() != city)) {
+        if (city == null || exactHere && (anchor == null || anchor.serverLevel() != city)
+                || type == EventType.SKIRMISH && !skirmishesAvailable()) {
             return null;
         }
         BlockPos target = exactHere ? anchor.blockPosition() : findSafeSpot(city, anchor);
@@ -993,7 +1022,10 @@ public final class EventManager {
         data.add(ev);
 
         if (immediate) {
-            activateEvent(city, ev, now);
+            if (!activateEvent(city, ev, now)) {
+                data.remove(ev);
+                return null;
+            }
             data.markDirty();
         } else {
             String msg = switch (type) {
@@ -1001,6 +1033,7 @@ public final class EventManager {
                 case CONVOY -> "стрельба и радиоперехват";
                 case SOS -> "сигнал медлагеря";
                 case WAVE -> "зафиксирован сигнал сирены";
+                case SKIRMISH -> "две фракции сходятся для боя";
             };
             radio(server, ev, " — " + msg + " у X≈" + approxX + ", Z≈" + approxZ
                     + ". Через " + config.warningSeconds() + " сек.");
@@ -1013,7 +1046,94 @@ public final class EventManager {
         return EventClass.choose(ZoneManager.tierAt(city.getServer(), pos.getX(), pos.getZ()), random);
     }
 
-    private void activateEvent(ServerLevel city, EventData.ActiveEvent ev, long now) {
+    private static boolean skirmishesAvailable() {
+        var patrols = PatrolManager.instance();
+        return patrols != null && patrols.spawner() != null && patrols.spawner().available()
+                && !patrols.config().tiers().isEmpty();
+    }
+
+    private boolean beginSkirmish(ServerLevel city, EventData.ActiveEvent ev) {
+        var patrols = PatrolManager.instance();
+        var origin = patrols.surface(city, ev.pos.getX(), ev.pos.getZ());
+        if (origin == null || !origin.equals(ev.pos)) {
+            return false;
+        }
+        ZoneTier zone = ZoneManager.tierAt(city.getServer(), origin.getX(), origin.getZ());
+        var tier = patrols.config().tiers().get(zone);
+        if (tier == null) {
+            return false;
+        }
+        var composition = new Random(ev.guardSeed);
+        int roll = composition.nextInt(100);
+        Faction first = roll < (zone == ZoneTier.T1 ? 68 : 24) ? Faction.OPLOT : Faction.KORDON;
+        Faction second = roll >= 92 ? Faction.STERVYATNIKI : Faction.BLACK_DAWN;
+        int size = switch (ev.eventClass) {
+            case C1 -> 2;
+            case C2 -> 3;
+            case C3, C4 -> 4;
+        };
+        var firstPresets = tier.members(first, size, composition);
+        var secondPresets = tier.members(second, size, composition);
+        for (int i = 0; i < 20; i++) {
+            double angle = composition.nextDouble() * 2 * Math.PI;
+            int halfDistance = composition.nextInt(9, 13);
+            int dx = (int) Math.round(Math.cos(angle) * halfDistance);
+            int dz = (int) Math.round(Math.sin(angle) * halfDistance);
+            double separation = 2 * Math.hypot(dx, dz);
+            if (separation < 18 || separation > 24) {
+                continue;
+            }
+            BlockPos left = patrols.surface(city, origin.getX() + dx, origin.getZ() + dz);
+            BlockPos right = patrols.surface(city, origin.getX() - dx, origin.getZ() - dz);
+            if (left == null || right == null || Math.abs(left.getY() - origin.getY()) > 4
+                    || Math.abs(right.getY() - origin.getY()) > 4) {
+                continue;
+            }
+            var firstPositions = patrols.formation(city, left, size, 3);
+            var secondPositions = patrols.formation(city, right, size, 3);
+            if (firstPositions.size() != size || secondPositions.size() != size) {
+                continue;
+            }
+            var a = patrols.spawnGroup(city, firstPresets, firstPositions, first, null, ev.id, true);
+            if (a.isEmpty()) {
+                return false;
+            }
+            var b = patrols.spawnGroup(city, secondPresets, secondPositions, second, null, ev.id, true);
+            if (b.isEmpty()) {
+                a.forEach(Entity::discard);
+                return false;
+            }
+            ev.skirmish = new Skirmish(first, a, second, b);
+            ev.wavesSpawned = 1;
+            ev.lastWaveTick = city.getGameTime();
+            placeEventCrate(city, origin, ModBlocks.MEDICAL_CRATE.get().defaultBlockState(), ev.label());
+            ev.skirmish.target(city);
+            radio(city.getServer(), ev, " — «" + first.displayName() + "» против «" + second.displayName()
+                    + "» у " + origin.toShortString() + ".");
+            return true;
+        }
+        return false;
+    }
+
+    public void onSkirmishDeath(LivingDeathEvent event) {
+        var casualty = event.getEntity();
+        if (!(casualty.level() instanceof ServerLevel city) || !casualty.getTags().contains(EasyNpcSpawner.SKIRMISH)) {
+            return;
+        }
+        int id = casualty.getPersistentData().getInt(EasyNpcSpawner.GUARD_ID);
+        EventData data = EventData.get(city.getServer());
+        for (var current : data.active()) {
+            if (current.id == id && current.skirmish != null) {
+                var killer = event.getSource().getEntity() instanceof ServerPlayer player ? player : null;
+                if (current.skirmish.died(city, current, casualty.getUUID(), killer)) {
+                    data.markDirty();
+                }
+                return;
+            }
+        }
+    }
+
+    private boolean activateEvent(ServerLevel city, EventData.ActiveEvent ev, long now) {
         ev.phase = EventData.Phase.ACTIVE;
         ev.unlockGameTime = now + ev.unlockDelayTicks;
         ev.expireGameTime = now + config.cleanupMinutes() * 1200L;
@@ -1077,7 +1197,11 @@ public final class EventManager {
                 radio(city.getServer(), ev, " — сирена у X≈" + ev.approxX + ", Z≈" + ev.approxZ
                         + ". Отключите её, когда рубильник станет доступен.");
             }
+            case SKIRMISH -> {
+                return beginSkirmish(city, ev);
+            }
         }
+        return true;
     }
 
     private void landAirdrop(ServerLevel city, EventData.ActiveEvent ev, long now) {
@@ -1085,6 +1209,9 @@ public final class EventManager {
         ev.landed = true;
         ev.unlockGameTime = now + ev.unlockDelayTicks;
         placeAirdropCrate(city, ev.pos, ev.label());
+        var patrols = PatrolManager.instance();
+        ev.blackDawnAirdrop = ev.eventClass == EventClass.C4 && patrols.spawner() != null
+                && patrols.spawner().available() && !patrols.config().c4BlackDawnWaves().isEmpty();
         spawnNextGroup(city, ev, now);
         city.playSound(null, ev.pos, SoundEvents.GENERIC_EXPLODE, SoundSource.WEATHER, 2.0f, 0.65f);
         city.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
@@ -1211,6 +1338,29 @@ public final class EventManager {
         EventClass kind = ev.eventClass;
         int wave = ev.wavesSpawned++;
         ev.lastWaveTick = now;
+        if (ev.blackDawnAirdrop) {
+            var patrols = PatrolManager.instance();
+            var waves = patrols.config().c4BlackDawnWaves();
+            if (wave < waves.size()) {
+                List<String> presets = waves.get(wave);
+                var positions = patrols.formation(city, ev.pos, presets.size(), 12);
+                if (positions.size() != presets.size()) {
+                    positions = patrols.formation(city, ev.pos, presets.size(), 16, 20);
+                }
+                var guards = patrols.spawnGroup(city, presets, positions, Faction.BLACK_DAWN, null, ev.id, false);
+                if (!guards.isEmpty()) {
+                    for (Mob guard : guards) {
+                        guard.getPersistentData().putLong(GUARD_POS_TAG, ev.pos.asLong());
+                    }
+                    radio(city.getServer(), ev, " — Чёрный Рассвет у груза, волна " + (wave + 1) + ".");
+                    return;
+                }
+            }
+            if (wave != 0) {
+                return;
+            }
+            ev.blackDawnAirdrop = false;
+        }
         var composition = new Random(ev.guardSeed);
         if (ev.type == EventType.CONVOY) {
             EntityType<?> soldier = BuiltInRegistries.ENTITY_TYPE.getOptional(
@@ -1436,7 +1586,7 @@ public final class EventManager {
         }
     }
 
-    private static void radio(MinecraftServer server, EventData.ActiveEvent ev, String text) {
+    static void radio(MinecraftServer server, EventData.ActiveEvent ev, String text) {
         broadcast(server, Component.literal("§6[104.2 FM] " + ev.eventClass.chatColor() + ev.label() + "§f" + text));
     }
 

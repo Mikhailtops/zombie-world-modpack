@@ -60,6 +60,7 @@ final class ClientEventWaypoints {
                     case "wave" -> "!";
                     case "sos" -> "+";
                     case "convoy" -> "K";
+                    case "skirmish" -> "S";
                     case "market" -> "$";
                     default -> "A";
                 };

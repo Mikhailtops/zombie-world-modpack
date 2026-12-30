@@ -2,6 +2,8 @@ package dev.zombieworld.factions;
 
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.items.WalletItem;
+import dev.zombieworld.patrols.EasyNpcSpawner;
+import dev.zombieworld.patrols.PatrolManager;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Locale;
@@ -23,6 +25,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -41,6 +45,8 @@ public final class FactionNpcs {
     private final Map<UUID, Integer> warnings = new HashMap<>();
     private final Map<UUID, Integer> strafeDir = new HashMap<>();
     private final Map<UUID, Integer> strafeNextSwitch = new HashMap<>();
+    private final Map<Mob, Retaliation> retaliation = new WeakHashMap<>();
+    private record Retaliation(UUID player, int expires) {}
 
     private static final class EasyNpcApi {
         private static final Method FACTION = find();
@@ -72,7 +78,7 @@ public final class FactionNpcs {
                 && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("easy_npc");
     }
 
-    private static Faction faction(Entity npc) {
+    public static Faction faction(Entity npc) {
         String raw = npc.getPersistentData().getString("FactionName");
         if (raw.isBlank()) {
             Method method = EasyNpcApi.FACTION;
@@ -141,7 +147,8 @@ public final class FactionNpcs {
     }
 
     public void onHurt(LivingHurtEvent event) {
-        if (!(event.getEntity() instanceof Mob victim) || !isEasyNpc(victim) || !armed(victim)) {
+        if (!(event.getEntity() instanceof Mob victim) || !(victim.level() instanceof ServerLevel level)
+                || !isEasyNpc(victim) || !armed(victim) && !roaming(victim)) {
             return;
         }
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || !attacker.isAlive() || attacker == victim) {
@@ -149,6 +156,9 @@ public final class FactionNpcs {
         }
         if (attacker instanceof ServerPlayer player && !playable(player)) {
             return;
+        }
+        if (roaming(victim) && attacker instanceof ServerPlayer player) {
+            retaliation.put(victim, new Retaliation(player.getUUID(), level.getServer().getTickCount() + 400));
         }
         Faction faction = faction(victim);
         if (faction == null) {
@@ -161,6 +171,9 @@ public final class FactionNpcs {
         victim.setTarget(attacker);
         var allies = victim.level().getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(SQUAD_CALLOUT_RANGE),
                 mob -> mob != victim && mob.isAlive() && isEasyNpc(mob) && armed(mob)
+                        && roaming(mob) == roaming(victim)
+                        && mob.getPersistentData().getInt(EasyNpcSpawner.GUARD_ID)
+                        == victim.getPersistentData().getInt(EasyNpcSpawner.GUARD_ID)
                         && mob.distanceToSqr(victim) <= SQUAD_CALLOUT_RANGE * SQUAD_CALLOUT_RANGE
                         && faction(mob) == faction);
         for (Mob ally : allies) {
@@ -184,6 +197,7 @@ public final class FactionNpcs {
             return;
         }
         FactionData reputation = FactionData.get(event.getServer());
+        tickRoamingBandits(event.getServer(), reputation, now);
         Map<Mob, ServerPlayer> nearest = new HashMap<>();
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (!playable(player)) {
@@ -196,7 +210,7 @@ public final class FactionNpcs {
                 continue;
             }
             for (Mob npc : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RANGE),
-                    mob -> mob.isAlive() && isEasyNpc(mob) && armed(mob)
+                    mob -> mob.isAlive() && isEasyNpc(mob) && armed(mob) && !roaming(mob)
                             && mob.distanceToSqr(player) <= RANGE * RANGE)) {
                 Faction faction = faction(npc);
                 if ((faction == Faction.OPLOT && oplot) || (faction == Faction.KORDON && kordon)
@@ -235,6 +249,64 @@ public final class FactionNpcs {
                 }
             }
         });
+    }
+
+    private static boolean roaming(Entity npc) {
+        return npc.getTags().contains(EasyNpcSpawner.ROAMING_BANDIT);
+    }
+
+    public void protectFriendlyBanditTarget(LivingChangeTargetEvent event) {
+        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)
+                || !roaming(mob) || !isEasyNpc(mob) || !(event.getNewTarget() instanceof ServerPlayer player)) {
+            return;
+        }
+        int threshold = PatrolManager.instance().config().roamingBanditFriendlyRep();
+        if (!playable(player) || FactionData.get(level.getServer()).getPlayerScore(player, Faction.STERVYATNIKI) >= threshold
+                && !retaliating(mob, player, level.getServer().getTickCount())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private boolean retaliating(Mob mob, ServerPlayer player, int now) {
+        var attack = retaliation.get(mob);
+        return attack != null && attack.expires() > now && attack.player().equals(player.getUUID());
+    }
+
+    private void tickRoamingBandits(MinecraftServer server, FactionData reputation, int now) {
+        int friendly = PatrolManager.instance().config().roamingBanditFriendlyRep();
+        retaliation.entrySet().removeIf(entry -> entry.getKey().isRemoved() || now >= entry.getValue().expires());
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (!(entity instanceof Mob mob) || !roaming(mob) || !mob.isAlive() || !isEasyNpc(mob)) {
+                    continue;
+                }
+                LivingEntity nearest = null;
+                double rangeSq = 24 * 24;
+                for (ServerPlayer player : level.players()) {
+                    double distance = mob.distanceToSqr(player);
+                    if (distance <= rangeSq && playable(player)
+                            && (reputation.getPlayerScore(player, Faction.STERVYATNIKI) < friendly
+                            || retaliating(mob, player, now))) {
+                        nearest = player;
+                        rangeSq = distance;
+                    }
+                }
+                for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(24),
+                        target -> target != mob && target.isAlive() && isEasyNpc(target))) {
+                    double distance = mob.distanceToSqr(other);
+                    if (distance <= rangeSq) {
+                        Faction faction = faction(other);
+                        if (faction == Faction.OPLOT || faction == Faction.KORDON || faction == Faction.BLACK_DAWN) {
+                            nearest = other;
+                            rangeSq = distance;
+                        }
+                    }
+                }
+                if (mob.getTarget() != nearest) {
+                    mob.setTarget(nearest);
+                }
+            }
+        }
     }
 
     public void serverStarted(ServerStartedEvent event) {
@@ -364,11 +436,30 @@ public final class FactionNpcs {
         targets.clear();
         strafeDir.clear();
         strafeNextSwitch.clear();
+        retaliation.clear();
+    }
+
+    public static void roamingDeath(LivingDeathEvent event) {
+        if (roaming(event.getEntity()) && isEasyNpc(event.getEntity())
+                && event.getSource().getEntity() instanceof ServerPlayer player) {
+            int penalty = PatrolManager.instance().config().banditKillsRepPenalty();
+            if (penalty > 0) {
+                int score = FactionData.get(player.server).addScore(player.getStringUUID(), Faction.STERVYATNIKI, -penalty);
+                player.sendSystemMessage(Component.literal("[Стервятники] Репутация −" + penalty + " (" + score + ")."));
+            }
+        }
     }
 
     public static void drops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof Mob npc) || !(npc.level() instanceof ServerLevel level)
                 || !isEasyNpc(npc)) {
+            return;
+        }
+        if (roaming(npc)) {
+            event.getDrops().clear();
+            if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                banditDrops(event, npc);
+            }
             return;
         }
         Faction faction = faction(npc);
@@ -452,6 +543,23 @@ public final class FactionNpcs {
         };
         if (redChance > 0f && random.nextFloat() < redChance) {
             addDrop(event, npc, new ItemStack(ModItems.KEYCARD_RED.get()));
+        }
+    }
+
+    private static void banditDrops(LivingDropsEvent event, Mob npc) {
+        var random = npc.getRandom();
+        WalletItem.issueBills(10 + random.nextInt(26), stack -> addDrop(event, npc, stack));
+        BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("tacz:ammo")).ifPresent(item -> {
+            var stack = new ItemStack(item, 6 + random.nextInt(7));
+            stack.getOrCreateTag().putString("AmmoId", random.nextBoolean() ? "tacz:9mm" : "tacz:12g");
+            addDrop(event, npc, stack);
+        });
+        if (random.nextFloat() < 0.25f) {
+            BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("marbledsfirstaid:bandages"))
+                    .ifPresent(item -> addDrop(event, npc, new ItemStack(item)));
+        }
+        if (random.nextFloat() < 0.10f) {
+            addDrop(event, npc, new ItemStack(ModItems.KEYCARD_GREEN.get()));
         }
     }
 

@@ -32,6 +32,8 @@ public final class EventData extends SavedData {
         public boolean sirenDisabled;
         public int wavesSpawned;
         public long lastWaveTick;
+        public boolean blackDawnAirdrop;
+        Skirmish skirmish;
         public final List<BlockPos> debris = new ArrayList<>();
 
         public ActiveEvent(int id, EventType type, EventClass eventClass, int unlockDelayTicks, long guardSeed,
@@ -61,7 +63,7 @@ public final class EventData extends SavedData {
         }
 
         public int totalWaves() {
-            return eventClass.waves;
+            return type == EventType.SKIRMISH ? 1 : blackDawnAirdrop ? 2 : eventClass.waves;
         }
     }
 
@@ -156,6 +158,10 @@ public final class EventData extends SavedData {
             t.putBoolean("sirenDisabled", e.sirenDisabled);
             t.putInt("wavesSpawned", e.wavesSpawned);
             t.putLong("lastWaveTick", e.lastWaveTick);
+            t.putBoolean("blackDawnAirdrop", e.blackDawnAirdrop);
+            if (e.skirmish != null) {
+                t.put("skirmish", e.skirmish.save());
+            }
             if (!e.debris.isEmpty()) {
                 long[] raw = new long[e.debris.size()];
                 for (int i = 0; i < e.debris.size(); i++) {
@@ -218,6 +224,10 @@ public final class EventData extends SavedData {
             ev.wavesSpawned = eventClass == null && ev.phase == Phase.ACTIVE && ev.landed
                     ? ev.totalWaves() : t.getInt("wavesSpawned");
             ev.lastWaveTick = t.getLong("lastWaveTick");
+            ev.blackDawnAirdrop = t.getBoolean("blackDawnAirdrop");
+            if (t.contains("skirmish", Tag.TAG_COMPOUND)) {
+                ev.skirmish = Skirmish.load(t.getCompound("skirmish"));
+            }
             if (t.contains("debris", Tag.TAG_LONG_ARRAY)) {
                 for (long raw : t.getLongArray("debris")) {
                     ev.debris.add(BlockPos.of(raw));

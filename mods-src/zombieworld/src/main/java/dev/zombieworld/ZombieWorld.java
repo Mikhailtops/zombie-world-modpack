@@ -10,6 +10,7 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.pda.PdaManager;
+import dev.zombieworld.patrols.PatrolManager;
 import dev.zombieworld.shop.ShopManager;
 import dev.zombieworld.vault.Vaults;
 import dev.zombieworld.zones.ZoneManager;
@@ -72,9 +73,11 @@ public final class ZombieWorld {
         var factionNpcs = new FactionNpcs();
         forgeBus.addListener(factionNpcs::serverStarted);
         forgeBus.addListener(factionNpcs::onHurt);
+        forgeBus.addListener(EventPriority.LOWEST, factionNpcs::protectFriendlyBanditTarget);
         forgeBus.addListener(factionNpcs::tick);
         forgeBus.addListener(factionNpcs::logout);
         forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::drops);
+        forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::roamingDeath);
         forgeBus.addListener(factionNpcs::serverStopping);
 
         var events = new EventManager();
@@ -87,6 +90,7 @@ public final class ZombieWorld {
         forgeBus.addListener(events::serverTick);
         forgeBus.addListener(events::interactBlock);
         forgeBus.addListener(events::onEntityDeath);
+        forgeBus.addListener(EventPriority.LOWEST, events::onSkirmishDeath);
 
         var zones = new ZoneManager();
         ZoneManager.setInstance(zones);
@@ -97,6 +101,14 @@ public final class ZombieWorld {
         forgeBus.addListener(zones::playerLoggedOut);
         forgeBus.addListener(zones::serverTick);
         forgeBus.addListener(zones::onFinalizeSpawn);
+
+        var patrols = new PatrolManager();
+        forgeBus.addListener(patrols::register);
+        forgeBus.addListener(patrols::started);
+        forgeBus.addListener(patrols::stopping);
+        forgeBus.addListener(patrols::tick);
+        forgeBus.addListener(patrols::joined);
+        forgeBus.addListener(EventPriority.LOWEST, patrols::onDeath);
 
         var pda = new PdaManager();
         PdaManager.setInstance(pda);

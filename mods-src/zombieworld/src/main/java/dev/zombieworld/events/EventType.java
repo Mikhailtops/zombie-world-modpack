@@ -6,7 +6,8 @@ public enum EventType {
     AIRDROP("airdrop", "Аирдроп"),
     CONVOY("convoy", "Разбитый конвой"),
     SOS("sos", "Сигнал SOS"),
-    WAVE("wave", "Волна шума");
+    WAVE("wave", "Волна шума"),
+    SKIRMISH("skirmish", "Стычка фракций");
 
     private final String id;
     private final String displayName;
