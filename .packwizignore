@@ -44,6 +44,7 @@ packwiz-installer-bootstrap.jar
 packwiz-installer.jar
 setup-server.bat
 setup-server.txt
+update-server.bat
 setup-client.bat
 setup-client.txt
 SERVER_SETUP.md
