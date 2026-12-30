@@ -5,10 +5,12 @@ import dev.zombieworld.blocks.ModBlocks;
 import dev.zombieworld.client.ClientBootstrap;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
+import dev.zombieworld.factions.FactionNpcs;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.pda.PdaManager;
+import dev.zombieworld.shop.ShopManager;
 import dev.zombieworld.vault.Vaults;
 import dev.zombieworld.zones.ZoneManager;
 import net.minecraftforge.api.distmarker.Dist;
@@ -58,6 +60,20 @@ public final class ZombieWorld {
         forgeBus.addListener(loot::opened);
 
         forgeBus.addListener(FactionCommands::register);
+        var shops = new ShopManager();
+        forgeBus.addListener(shops::register);
+        forgeBus.addListener(shops::serverStarted);
+        forgeBus.addListener(shops::serverStopping);
+        forgeBus.addListener(shops::serverTick);
+        forgeBus.addListener(shops::logout);
+        forgeBus.addListener(EventPriority.HIGH, shops::interact);
+        forgeBus.addListener(EventPriority.HIGH, shops::interactSpecific);
+
+        var factionNpcs = new FactionNpcs();
+        forgeBus.addListener(factionNpcs::tick);
+        forgeBus.addListener(factionNpcs::logout);
+        forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::drops);
+        forgeBus.addListener(factionNpcs::serverStopping);
 
         var events = new EventManager();
         EventManager.setInstance(events);

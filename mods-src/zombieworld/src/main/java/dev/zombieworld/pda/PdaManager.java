@@ -84,11 +84,11 @@ public final class PdaManager {
         }
     }
 
-    public int bestDiscountPct(MinecraftServer server) {
-        FactionData data = FactionData.get(server);
+    public int bestDiscountPct(ServerPlayer player) {
+        FactionData data = FactionData.get(player.server);
         int best = Math.max(
-                data.getScore(Faction.OPLOT),
-                Math.max(data.getScore(Faction.KORDON), data.getScore(Faction.STERVYATNIKI)));
+                data.getPlayerScore(player, Faction.OPLOT),
+                Math.max(data.getPlayerScore(player, Faction.KORDON), data.getPlayerScore(player, Faction.STERVYATNIKI)));
         if (best >= 50) {
             return 20;
         }
@@ -121,7 +121,7 @@ public final class PdaManager {
             online = rz.tier().isSafe();
         }
         long balance = WalletItem.totalPlayerBalance(player);
-        int discount = bestDiscountPct(server);
+        int discount = bestDiscountPct(player);
 
         long now = city == null ? 0L : city.getGameTime();
         List<SyncPdaStatePacket.EventInfo> events = new ArrayList<>();
@@ -161,7 +161,7 @@ public final class PdaManager {
         FactionData fd = FactionData.get(server);
         List<SyncPdaStatePacket.FactionInfo> factions = new ArrayList<>();
         for (Faction f : Faction.values()) {
-            int score = fd.getScore(f);
+            int score = fd.getPlayerScore(player, f);
             factions.add(new SyncPdaStatePacket.FactionInfo(
                     f.id(), f.displayName(), score, TrustTier.fromScore(score).displayName()));
         }
@@ -193,7 +193,7 @@ public final class PdaManager {
         }
         int qty = Math.max(1, Math.min(10, rawQuantity));
         MarketCatalog.Offer offer = MarketCatalog.OFFERS.get(offerIndex);
-        int discount = bestDiscountPct(player.server);
+        int discount = bestDiscountPct(player);
         int unitPrice = offer.discountedPrice(discount);
         int totalPrice = unitPrice * qty;
         if (!WalletItem.chargePlayer(player, totalPrice)) {

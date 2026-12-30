@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -52,6 +52,21 @@ public final class ModNetwork {
                 .encoder(ZoneEnterPacket::encode)
                 .decoder(ZoneEnterPacket::decode)
                 .consumerMainThread(ZoneEnterPacket::handle)
+                .add();
+        channel.messageBuilder(OpenShopPacket.class, 6, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenShopPacket::encode)
+                .decoder(OpenShopPacket::decode)
+                .consumerMainThread(OpenShopPacket::handle)
+                .add();
+        channel.messageBuilder(ShopActionPacket.class, 7, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ShopActionPacket::encode)
+                .decoder(ShopActionPacket::decode)
+                .consumerMainThread(ShopActionPacket::handle)
+                .add();
+        channel.messageBuilder(SyncShopStatePacket.class, 8, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncShopStatePacket::encode)
+                .decoder(SyncShopStatePacket::decode)
+                .consumerMainThread(SyncShopStatePacket::handle)
                 .add();
     }
 
@@ -101,5 +116,17 @@ public final class ModNetwork {
         if (channel != null) {
             channel.sendToServer(new PdaRefreshPacket());
         }
+    }
+
+    public static void openShop(ServerPlayer player, SyncShopStatePacket state) {
+        channel.send(PacketDistributor.PLAYER.with(() -> player), new OpenShopPacket(state));
+    }
+
+    public static void syncShop(ServerPlayer player, SyncShopStatePacket state) {
+        channel.send(PacketDistributor.PLAYER.with(() -> player), state);
+    }
+
+    public static void sendShopAction(ShopActionPacket action) {
+        channel.sendToServer(action);
     }
 }

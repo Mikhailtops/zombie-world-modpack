@@ -1,6 +1,7 @@
 package dev.zombieworld.items;
 
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -93,6 +94,7 @@ public class WalletItem extends Item {
         }
         Inventory inv = player.getInventory();
         long remaining = amount;
+        long walletChange = 0;
         // 1) Drain from wallets first (packs clean change back inside)
         for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
             ItemStack s = inv.getItem(i);
@@ -105,7 +107,7 @@ public class WalletItem extends Item {
             }
             long take = Math.min(wBal, remaining);
             SimpleContainer c = loadContainer(s);
-            packExact(c, wBal - take);
+            walletChange += packExact(c, wBal - take);
             saveContainer(s, c);
             remaining -= take;
         }
@@ -120,21 +122,38 @@ public class WalletItem extends Item {
                     inv.setItem(i, ItemStack.EMPTY);
                 }
             }
-            long change = Math.max(0L, looseTotal - remaining);
-            for (int denom : DENOMS) {
-                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("zombieworld", "ruble_" + denom));
-                while (change >= denom) {
-                    int give = (int) Math.min(item.getMaxStackSize(), change / denom);
-                    ItemStack refund = new ItemStack(item, give);
-                    if (!inv.add(refund)) {
-                        player.drop(refund, false);
-                    }
-                    change -= (long) give * denom;
-                }
-            }
+            walletChange += looseTotal - remaining;
         }
+        issueBills(walletChange, stack -> inv.placeItemBackInInventory(stack, false));
         inv.setChanged();
         return true;
+    }
+
+    public static void creditPlayer(Player player, long amount) {
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize() && amount > 0; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.getItem() instanceof WalletItem) {
+                long oldBalance = totalBalance(stack);
+                SimpleContainer wallet = loadContainer(stack);
+                amount = packExact(wallet, oldBalance + amount);
+                saveContainer(stack, wallet);
+            }
+        }
+        issueBills(amount, stack -> inventory.placeItemBackInInventory(stack, false));
+        inventory.setChanged();
+    }
+
+    public static void issueBills(long amount, Consumer<ItemStack> output) {
+        for (int denomination : DENOMS) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
+                    "zombieworld", "ruble_" + denomination));
+            while (amount >= denomination) {
+                int count = (int) Math.min(item.getMaxStackSize(), amount / denomination);
+                output.accept(new ItemStack(item, count));
+                amount -= (long) count * denomination;
+            }
+        }
     }
 
     private static SimpleContainer loadContainer(ItemStack wallet) {

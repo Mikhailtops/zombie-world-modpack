@@ -3729,6 +3729,10 @@ file = "config/zombieworld-loot.json"
 hash = "346e21db50f46ec3d5f5a6d882ce81b753ebdb6a6065db37aa11245880057982"
 
 [[files]]
+file = "config/zombieworld-shops.json"
+hash = "66b100936cbdb577c855f839cfa2de3c64b848ab984f153478c68beba5493561"
+
+[[files]]
 file = "config/zombieworld-zones.json"
 hash = "28d6e2b6f3a588115e3d30e2326a76dcfffc53096d9b6e1724b43752b36e6bfc"
 
@@ -7706,8 +7710,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.11.0.jar"
-hash = "c1b922dcd45fbd55572a4778955a3c32d345b7cba579aa187f0fcd6fa9e405cd"
+file = "mods/zombieworld-0.12.0.jar"
+hash = "b6ddd300c76e1b10e6805fbc7dbeb2804788426459ed26cd33afac0fd3c0c95d"
 
 [[files]]
 file = "options.txt"

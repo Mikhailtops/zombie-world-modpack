@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class FactionData extends SavedData {
@@ -31,9 +32,13 @@ public final class FactionData extends SavedData {
     public int getScore(String scope, Faction faction) {
         var map = scores.get(scope);
         if (map == null || !map.containsKey(faction)) {
-            return faction.defaultScore();
+            return DEFAULT_SCOPE.equals(scope) ? faction.defaultScore() : getScore(faction);
         }
         return map.get(faction);
+    }
+
+    public int getPlayerScore(ServerPlayer player, Faction faction) {
+        return getScore(player.getStringUUID(), faction);
     }
 
     public int setScore(Faction faction, int value) {
