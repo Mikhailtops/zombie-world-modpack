@@ -2,7 +2,10 @@ package dev.zombieworld;
 
 import dev.zombieworld.audit.AuditEvents;
 import dev.zombieworld.blocks.ModBlocks;
+import dev.zombieworld.blocks.RadioTowerBlock;
+import dev.zombieworld.blocks.RadioTowerData;
 import dev.zombieworld.client.ClientBootstrap;
+import dev.zombieworld.economy.MarketEconomy;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.factions.FactionNpcs;
@@ -42,6 +45,13 @@ public final class ZombieWorld {
 
         var audit = new AuditEvents();
         var forgeBus = MinecraftForge.EVENT_BUS;
+        forgeBus.addListener(MarketEconomy::register);
+        forgeBus.addListener(MarketEconomy::start);
+        forgeBus.addListener(MarketEconomy::tick);
+        forgeBus.addListener(RadioTowerData::register);
+        forgeBus.addListener(RadioTowerData::start);
+        forgeBus.addListener(RadioTowerData::tick);
+        forgeBus.addListener(EventPriority.HIGH, RadioTowerBlock::protectBreak);
         forgeBus.addListener(Vaults::register);
         forgeBus.addListener(Vaults::serverTick);
         forgeBus.addListener(EventPriority.HIGH, Vaults::protectBreak);
@@ -110,6 +120,7 @@ public final class ZombieWorld {
         forgeBus.addListener(EventPriority.LOWEST, zones::onExplosion);
         forgeBus.addListener(EventPriority.LOWEST, true, zones::onFinalizeSpawn);
         forgeBus.addListener(EventPriority.HIGH, zones::onMonsterJoin);
+        forgeBus.addListener(EventPriority.LOWEST, zones::onEliteDeath);
 
         var patrols = new PatrolManager();
         forgeBus.addListener(patrols::register);
@@ -121,6 +132,8 @@ public final class ZombieWorld {
 
         var pda = new PdaManager();
         PdaManager.setInstance(pda);
+        forgeBus.addListener(pda::register);
+        forgeBus.addListener(pda::serverStarted);
         forgeBus.addListener(pda::playerLoggedIn);
 
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> ClientBootstrap::init);

@@ -1,4 +1,7 @@
 {
+  "block.zombieworld.radio_tower": "Radio Tower",
+  "entity.zombieworld.city_elite": "Elite Infected",
+  "entity.zombieworld.city_reinforced": "Reinforced Infected",
   "item.zombieworld.ruble_1": "1 Dollar",
   "item.zombieworld.ruble_5": "5 Dollars",
   "item.zombieworld.ruble_10": "10 Dollars",

@@ -33,6 +33,7 @@ final class ModCreativeTab {
                         out.accept(ModBlocks.MEDICAL_CRATE_ITEM.get());
                         out.accept(ModBlocks.SIREN_BOX_ITEM.get());
                         out.accept(ModBlocks.VAULT_CRATE_ITEM.get());
+                        out.accept(ModBlocks.RADIO_TOWER_ITEM.get());
                     })
                     .build());
 

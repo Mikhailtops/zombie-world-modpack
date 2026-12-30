@@ -39,6 +39,6 @@ public class PdaItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("Радиосеть баз • 104.2 FM").withStyle(ChatFormatting.GREEN));
         tooltip.add(Component.literal("Сводка, фракции и чёрный рынок").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Заказы работают в SAFE-зонах").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("Заказы в зоне сигнала базы или вышки").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

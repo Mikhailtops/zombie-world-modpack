@@ -1,6 +1,7 @@
 package dev.zombieworld.shop;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.zombieworld.economy.MarketEconomy;
 import dev.zombieworld.factions.Faction;
 import dev.zombieworld.factions.FactionData;
 import dev.zombieworld.factions.FactionNpcs;
@@ -43,6 +44,8 @@ public final class ShopManager {
         final UUID npc;
         int lastAction;
         int revision;
+        int economyRevision;
+        int quoteRevision;
         int reputation;
         long balance;
 
@@ -183,7 +186,9 @@ public final class ShopManager {
             return;
         }
         session.lastAction = now;
-        if (action.revision() != revision) {
+        if (action.revision() != session.quoteRevision || session.revision != revision
+                || session.economyRevision != MarketEconomy.revision(player.server)
+                || session.reputation != score(player, session)) {
             respond(player, session, "Каталог обновился. Проверьте цену и повторите.", false);
             return;
         }
@@ -204,7 +209,12 @@ public final class ShopManager {
             return;
         }
         int count = offer.count() * lots;
-        long price = (long) offer.price(trust, selling) * lots;
+        int unitPrice = quote(player, session.faction, offer, trust, selling);
+        if (unitPrice == 0) {
+            respond(player, session, "Цена скупки ниже минимальной суммы сделки.", false);
+            return;
+        }
+        long price = (long) unitPrice * lots;
         if (selling) {
             if (!takeItems(player, offer, count)) {
                 respond(player, session, "В инвентаре недостаточно подходящих предметов.", false);
@@ -218,6 +228,8 @@ public final class ShopManager {
             }
             giveItems(player, offer, count);
         }
+        MarketEconomy.recordTrade(player.server, session.faction,
+                BuiltInRegistries.ITEM.getKey(offer.item().getItem()), selling, count);
         player.containerMenu.broadcastChanges();
         respond(player, session, (selling ? "Продано: +$" : "Куплено: −$") + price, true);
     }
@@ -271,20 +283,46 @@ public final class ShopManager {
     private SyncShopStatePacket snapshot(ServerPlayer player, Session session, String message,
                                          boolean success, boolean closed) {
         session.revision = revision;
+        session.economyRevision = MarketEconomy.revision(player.server);
         session.reputation = score(player, session);
         session.balance = WalletItem.totalPlayerBalance(player);
         TrustTier trust = TrustTier.fromScore(session.reputation);
         var shop = catalog.get(session.faction, session.merchant.catalog());
-        return new SyncShopStatePacket(session.id, revision, shop.title(), shop.subtitle(), shop.theme(), shop.accent(),
-                session.balance, session.reputation, trust, closed ? List.of() : offers(shop.buy(), trust, false),
-                closed ? List.of() : offers(shop.sell(), trust, true), message, success, closed);
+        return new SyncShopStatePacket(session.id, ++session.quoteRevision, shop.title(), shop.subtitle(), shop.theme(), shop.accent(),
+                session.balance, session.reputation, trust, closed ? List.of() : offers(player, session.faction, shop.buy(), trust, false),
+                closed ? List.of() : offers(player, session.faction, shop.sell(), trust, true), message, success, closed);
     }
 
-    private static List<SyncShopStatePacket.Offer> offers(Map<String, ShopCatalog.Offer> offers, TrustTier trust,
-                                                          boolean selling) {
-        return offers.values().stream().map(offer -> new SyncShopStatePacket.Offer(offer.id(), offer.item().copy(),
-                offer.label(), offer.count(), offer.basePrice(), offer.price(trust, selling), offer.minTrust(),
-                offer.allowed(trust))).toList();
+    private int quote(ServerPlayer player, Faction faction, ShopCatalog.Offer offer, TrustTier trust, boolean selling) {
+        var item = BuiltInRegistries.ITEM.getKey(offer.item().getItem());
+        int price = MarketEconomy.price(player.server, faction, item, offer.basePrice(), selling,
+                ShopCatalog.Offer.reputationPercent(trust), 0);
+        if (selling) {
+            // Compare price per physical item across all merchant roles, including the best buyer discount.
+            for (var purchase : catalog.matchingPurchases(faction, offer)) {
+                int buy = MarketEconomy.price(player.server, faction, item, purchase.basePrice(), false,
+                        ShopCatalog.Offer.reputationPercent(TrustTier.ALLY), 0);
+                int cap = (int) Math.floor(buy * MarketEconomy.sellRatio() * offer.count() / purchase.count());
+                price = Math.min(price, cap);
+            }
+        }
+        return price;
+    }
+
+    private List<SyncShopStatePacket.Offer> offers(ServerPlayer player, Faction faction,
+                                                   Map<String, ShopCatalog.Offer> offers, TrustTier trust, boolean selling) {
+        return offers.values().stream().map(offer -> {
+            int price = quote(player, faction, offer, trust, selling);
+            int reference = selling ? offer.basePrice()
+                    : Math.max(1, (offer.basePrice() * ShopCatalog.Offer.reputationPercent(trust) + 50) / 100);
+            String trend = MarketEconomy.trend(price, reference);
+            String label = trend.isEmpty() ? offer.label() : trend + " " + offer.label();
+            if (label.length() > 96) {
+                label = label.substring(0, 96);
+            }
+            return new SyncShopStatePacket.Offer(offer.id(), offer.item().copy(), label, offer.count(),
+                    offer.basePrice(), price, offer.minTrust(), price > 0 && offer.allowed(trust));
+        }).toList();
     }
 
     public void serverTick(TickEvent.ServerTickEvent event) {
@@ -298,7 +336,8 @@ public final class ShopManager {
             }
             if (!valid(player, session)) {
                 close(player, session);
-            } else if (session.revision != revision || session.reputation != score(player, session)
+            } else if (session.revision != revision || session.economyRevision != MarketEconomy.revision(player.server)
+                    || session.reputation != score(player, session)
                     || session.balance != WalletItem.totalPlayerBalance(player)) {
                 respond(player, session, "", false);
             }

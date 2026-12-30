@@ -1,51 +1,76 @@
 package dev.zombieworld.pda;
 
+import com.google.gson.Gson;
+import com.mojang.logging.LogUtils;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 public final class MarketCatalog {
-    public record Offer(String title, String itemId, String nbt, int count, int basePrice, int minRep) {
-        public int discountedPrice(int discountPct) {
-            return Math.max(1, (int) Math.round(basePrice * (100 - discountPct) / 100.0));
-        }
+    public record Offer(String id, String category, String title, ResourceLocation itemId,
+                        ItemStack stack, int basePrice, int minRep) {}
 
-        public ItemStack createStack() {
-            ResourceLocation rl = ResourceLocation.tryParse(itemId);
-            if (rl == null) {
-                return ItemStack.EMPTY;
-            }
-            Item item = BuiltInRegistries.ITEM.getOptional(rl).orElse(Items.AIR);
-            if (item == Items.AIR) {
-                return ItemStack.EMPTY;
-            }
-            ItemStack stack = new ItemStack(item, Math.max(1, count));
-            if (nbt != null && !nbt.isEmpty()) {
-                try {
-                    CompoundTag tag = TagParser.parseTag(nbt);
-                    stack.setTag(tag);
-                } catch (Exception ignored) {
-                }
-            }
-            return stack;
-        }
-    }
-
-    public static final List<Offer> OFFERS = List.of(
-            new Offer("Аптечка", "marbledsfirstaid:first_aid_kit", "", 1, 55, 0),
-            new Offer("Патроны 9mm ×24", "tacz:ammo", "{AmmoId:\"tacz:9mm\"}", 24, 30, 0),
-            new Offer("Патроны 12g ×12", "tacz:ammo", "{AmmoId:\"tacz:12g\"}", 12, 35, 0),
-            new Offer("Патроны 5.56 ×24", "tacz:ammo", "{AmmoId:\"tacz:556x45\"}", 24, 65, 0),
-            new Offer("Патроны 7.62 ×24", "tacz:ammo", "{AmmoId:\"tacz:762x39\"}", 24, 65, 0),
-            new Offer("Красная шашка", "zombieworld:flare_red", "", 1, 75, 0),
-            new Offer("Вакцина", "cure:vaccine", "", 1, 300, 0),
-            new Offer("Зелёная шашка", "zombieworld:flare_green", "", 1, 450, 0)
-    );
+    private record Category(String id, String title) {}
+    private record Row(String id, String category, String title, String item, String nbt, int count, int basePrice, int minRep) {}
+    private record CatalogFile(List<Category> categories, List<Row> offers) {}
 
     private MarketCatalog() {}
+
+    public static List<Offer> load() {
+        var path = FMLPaths.CONFIGDIR.get().resolve("zombieworld-pda-market.json");
+        var logger = LogUtils.getLogger();
+        Map<String, String> categories = new LinkedHashMap<>();
+        List<Offer> offers = new ArrayList<>();
+        var ids = new HashSet<String>();
+        try (var reader = Files.newBufferedReader(path)) {
+            CatalogFile file = new Gson().fromJson(reader, CatalogFile.class);
+            for (Category entry : file.categories()) {
+                if (entry != null && entry.id() != null && entry.title() != null && !entry.title().isBlank()) {
+                    categories.putIfAbsent(entry.id(), trim(entry.title(), 32));
+                }
+            }
+            for (Row row : file.offers()) {
+                if (offers.size() >= 32) {
+                    break;
+                }
+                try {
+                    String category = categories.get(row.category());
+                    var id = ResourceLocation.tryParse(row.item());
+                    var item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+                    if (category == null || row.id() == null || !row.id().matches("[a-z0-9_.-]{1,48}")
+                            || ids.contains(row.id()) || row.title() == null || row.title().isBlank()
+                            || item == Items.AIR || ResourceLocation.parse("zombieworld:wallet").equals(id)
+                            || row.count() < 1 || row.count() > 64 || row.basePrice() < 1 || row.basePrice() > 1_000_000) {
+                        throw new IllegalArgumentException("unknown item/category, duplicate ID or invalid quantity/price");
+                    }
+                    var stack = new ItemStack(item, row.count());
+                    if (row.nbt() != null && !row.nbt().isBlank()) {
+                        stack.setTag(TagParser.parseTag(row.nbt()));
+                    }
+                    ids.add(row.id());
+                    offers.add(new Offer(row.id(), category, trim(row.title(), 64), id, stack, row.basePrice(), row.minRep()));
+                } catch (Exception invalid) {
+                    logger.warn("Skipping PDA offer {}: {}", row == null ? "<empty>" : row.id(), invalid.toString());
+                }
+            }
+        } catch (Exception invalid) {
+            logger.warn("Cannot load zombieworld-pda-market.json: {}", invalid.toString());
+            return List.of();
+        }
+        logger.info("Loaded zombieworld-pda-market.json: {} categories, {} offers.", categories.size(), offers.size());
+        return List.copyOf(offers);
+    }
+
+    private static String trim(String text, int length) {
+        return text.length() <= length ? text : text.substring(0, length);
+    }
 }

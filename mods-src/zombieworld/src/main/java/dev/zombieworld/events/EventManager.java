@@ -119,16 +119,19 @@ public final class EventManager {
 
     private static final class MarketDrop {
         final int fakeZoneId;
+        final ServerLevel level;
         final BlockPos target;
         final List<ItemStack> cargo;
         final String label;
         double y;
         boolean landed;
+        boolean cratePlaced;
         long expireGameTime;
         final List<UUID> visualIds = new ArrayList<>();
 
-        MarketDrop(int fakeZoneId, BlockPos target, List<ItemStack> cargo, String label, double startY) {
+        MarketDrop(int fakeZoneId, ServerLevel level, BlockPos target, List<ItemStack> cargo, String label, double startY) {
             this.fakeZoneId = fakeZoneId;
+            this.level = level;
             this.target = target;
             this.cargo = cargo;
             this.label = label;
@@ -170,10 +173,9 @@ public final class EventManager {
         MinecraftServer server = event.getServer();
         hideLegacyZombieKillsSidebar(server);
         scheduleNextIfUnset(server);
-        ServerLevel city = server.getLevel(CITY_KEY);
-        if (city != null) {
-            sweepOrphanedVisuals(city);
-            flushPendingCleanup(server, city);
+        for (ServerLevel level : server.getAllLevels()) {
+            sweepOrphanedVisuals(level);
+            flushPendingCleanup(level);
         }
         syncZones(server);
     }
@@ -185,19 +187,19 @@ public final class EventManager {
             for (int id : List.copyOf(dropVisuals.keySet())) {
                 discardDropVisuals(city, id);
             }
-            // Safely land any in-flight paid market parcels so nothing is ever lost on restart!
-            EventData data = EventData.get(server);
-            for (MarketDrop md : marketDrops) {
-                for (UUID uuid : md.visualIds) {
-                    Entity e = city.getEntity(uuid);
-                    if (e != null) {
-                        e.discard();
-                    }
+        }
+        for (MarketDrop md : marketDrops) {
+            for (UUID uuid : md.visualIds) {
+                Entity e = md.level.getEntity(uuid);
+                if (e != null) {
+                    e.discard();
                 }
-                if (!md.landed) {
-                    placeMarketCrate(city, md);
-                }
-                data.queueCleanup(md.target);
+            }
+            if (!md.landed) {
+                placeMarketCrate(md.level, md);
+            }
+            if (md.cratePlaced) {
+                EventData.marketCleanup(md.level).queueCleanup(md.target);
             }
         }
         droppingY.clear();
@@ -360,6 +362,16 @@ public final class EventManager {
         tickCounter = 0;
 
         tickFlares(server);
+        boolean zonesChanged = expireMarketDrops();
+
+        // Pending cleanups and parcel visuals are local to their dimensions.
+        sweepCounter++;
+        if (sweepCounter % 5 == 0) {
+            server.getAllLevels().forEach(this::flushPendingCleanup);
+        }
+        if (sweepCounter % 60 == 0) {
+            server.getAllLevels().forEach(this::sweepOrphanedVisuals);
+        }
 
         ServerLevel city = server.getLevel(CITY_KEY);
         if (city == null) {
@@ -368,36 +380,6 @@ public final class EventManager {
         enforceCityBorder(city);
         long now = city.getGameTime();
         EventData data = EventData.get(server);
-        boolean zonesChanged = false;
-
-        // Every 5s drain pendingCleanup queue (handles previously unloaded chunks!)
-        // Every 60s sweep orphaned parachute display entities left after any hard crash.
-        sweepCounter++;
-        if (sweepCounter % 5 == 0) {
-            flushPendingCleanup(server, city);
-        }
-        if (sweepCounter % 60 == 0) {
-            sweepOrphanedVisuals(city);
-        }
-
-        // Auto-expire landed market parcel crates cleanly (or 5s after emptied!)
-        List<MarketDrop> expiredDrops = new ArrayList<>();
-        for (MarketDrop md : marketDrops) {
-            if (!md.landed) {
-                continue;
-            }
-            if (city.hasChunkAt(md.target) && isCrateEmpty(city, md.target)
-                    && md.expireGameTime - now > EMPTY_MARKET_GRACE_TICKS) {
-                md.expireGameTime = now + EMPTY_MARKET_GRACE_TICKS;
-            }
-            if (now >= md.expireGameTime) {
-                removeOrQueue(city, data, md.target);
-                expiredDrops.add(md);
-                zonesChanged = true;
-            }
-        }
-        marketDrops.removeAll(expiredDrops);
-
         List<EventData.ActiveEvent> toRemove = new ArrayList<>();
         for (EventData.ActiveEvent ev : List.copyOf(data.active())) {
             if (ev.phase == EventData.Phase.WARNING) {
@@ -502,8 +484,8 @@ public final class EventManager {
         }
     }
 
-    private void flushPendingCleanup(MinecraftServer server, ServerLevel city) {
-        EventData data = EventData.get(server);
+    private void flushPendingCleanup(ServerLevel city) {
+        EventData data = EventData.marketCleanup(city);
         if (data.pendingCleanup().isEmpty()) {
             return;
         }
@@ -1375,6 +1357,9 @@ public final class EventManager {
                     statusText, progress, showPos.getX(), showPos.getY(), showPos.getZ()));
         }
         for (MarketDrop md : marketDrops) {
+            if (!md.level.dimension().equals(CITY_KEY)) {
+                continue;
+            }
             list.add(new SyncEventZonesPacket.Zone(
                     md.fakeZoneId, "market", "Заказ: " + md.label, null,
                     md.target.getX() >> 4, md.target.getZ() >> 4, 0,
@@ -1576,9 +1561,9 @@ public final class EventManager {
         return found;
     }
 
-    public void spawnMarketDrop(ServerLevel city, ServerPlayer player, List<ItemStack> cargo, String label) {
+    public boolean spawnMarketDrop(ServerLevel city, ServerPlayer player, List<ItemStack> cargo, String label) {
         BlockPos base = player.blockPosition();
-        BlockPos spot = base;
+        BlockPos spot = validMarketSpot(city, base) ? base : null;
         for (int attempt = 0; attempt < 16; attempt++) {
             double ang = random.nextDouble() * Math.PI * 2.0;
             int dist = 10 + random.nextInt(11);
@@ -1589,13 +1574,16 @@ public final class EventManager {
             }
             int y = city.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos cand = new BlockPos(x, y, z);
-            if (city.getBlockState(cand).isAir() && city.getBlockState(cand.below()).isSolid()) {
+            if (validMarketSpot(city, cand)) {
                 spot = cand;
                 break;
             }
         }
+        if (spot == null || cargo.size() > AirdropCrateBlockEntity.SLOTS) {
+            return false;
+        }
         double startY = spot.getY() + 30.0;
-        MarketDrop md = new MarketDrop(nextMarketZoneId++, spot, cargo, label, startY);
+        MarketDrop md = new MarketDrop(nextMarketZoneId++, city, spot, cargo, label, startY);
         double cx = spot.getX() + 0.5;
         double cz = spot.getZ() + 0.5;
         addDisplayPart(city, md.visualIds, cx, startY, cz,
@@ -1606,34 +1594,39 @@ public final class EventManager {
                 -0.95f, 1.85f, -0.95f, 1.9f, 0.25f, 1.9f, 0.0f);
         marketDrops.add(md);
         syncZones(city.getServer());
+        return true;
+    }
+
+    private boolean validMarketSpot(ServerLevel level, BlockPos pos) {
+        return level.isInWorldBounds(pos) && level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isSolid()
+                && marketDrops.stream().noneMatch(drop -> drop.level == level && drop.target.equals(pos));
     }
 
     private void placeMarketCrate(ServerLevel city, MarketDrop md) {
-        city.setBlock(md.target, ModBlocks.AIRDROP_CRATE.get().defaultBlockState()
-                .setValue(AirdropCrateBlock.LOCKED, false), 3);
-        if (city.getBlockEntity(md.target) instanceof AirdropCrateBlockEntity crate) {
+        if (city.isEmptyBlock(md.target) && city.setBlock(md.target, ModBlocks.AIRDROP_CRATE.get().defaultBlockState()
+                .setValue(AirdropCrateBlock.LOCKED, false), 3)
+                && city.getBlockEntity(md.target) instanceof AirdropCrateBlockEntity crate) {
             crate.setCustomName(Component.literal("§aЗаказ: " + md.label));
             for (int i = 0; i < Math.min(crate.getContainerSize(), md.cargo.size()); i++) {
                 crate.setItem(i, md.cargo.get(i).copy());
             }
             crate.setChanged();
+            md.cratePlaced = true;
+        } else {
+            for (ItemStack stack : md.cargo) {
+                net.minecraft.world.Containers.dropItemStack(city, md.target.getX() + 0.5, md.target.getY() + 1,
+                        md.target.getZ() + 0.5, stack.copy());
+            }
         }
     }
 
     private void tickMarketDrops(MinecraftServer server) {
-        if (marketDrops.isEmpty()) {
-            return;
-        }
-        ServerLevel city = server.getLevel(CITY_KEY);
-        if (city == null) {
-            marketDrops.clear();
-            return;
-        }
-        long now = city.getGameTime();
         for (MarketDrop md : marketDrops) {
             if (md.landed) {
                 continue;
             }
+            ServerLevel city = md.level;
+            long now = city.getGameTime();
             md.y -= 0.5;
             double cx = md.target.getX() + 0.5;
             double cz = md.target.getZ() + 0.5;
@@ -1665,6 +1658,27 @@ public final class EventManager {
                 }
             }
         }
+    }
+
+    private boolean expireMarketDrops() {
+        return marketDrops.removeIf(md -> {
+            if (!md.landed) {
+                return false;
+            }
+            ServerLevel level = md.level;
+            long now = level.getGameTime();
+            if (md.cratePlaced && md.expireGameTime - now > EMPTY_MARKET_GRACE_TICKS && level.hasChunkAt(md.target)
+                    && isCrateEmpty(level, md.target)) {
+                md.expireGameTime = now + EMPTY_MARKET_GRACE_TICKS;
+            }
+            if (now < md.expireGameTime) {
+                return false;
+            }
+            if (md.cratePlaced) {
+                removeOrQueue(level, EventData.marketCleanup(level), md.target);
+            }
+            return true;
+        });
     }
 
     static void radio(MinecraftServer server, EventData.ActiveEvent ev, String text) {

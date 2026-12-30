@@ -89,6 +89,13 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("vault_crate",
                     () -> BlockEntityType.Builder.of(VaultCrateBlockEntity::new, VAULT_CRATE.get()).build(null));
 
+    public static final RegistryObject<Block> RADIO_TOWER = BLOCKS.register("radio_tower",
+            () -> new RadioTowerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
+                    .sound(SoundType.METAL).strength(5.0f, 3600000.0f).pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(RadioTowerBlock.ACTIVE) ? 10 : 0)));
+    public static final RegistryObject<Item> RADIO_TOWER_ITEM = ITEMS.register("radio_tower",
+            () -> new BlockItem(RADIO_TOWER.get(), new Item.Properties()));
+
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(AIRDROP_CRATE_ITEM.get());

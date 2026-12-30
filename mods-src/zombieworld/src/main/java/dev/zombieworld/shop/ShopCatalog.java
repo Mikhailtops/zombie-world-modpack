@@ -35,17 +35,13 @@ final class ShopCatalog {
                     && (!item.hasTag() || NbtUtils.compareNbt(item.getTag(), stack.getTag(), true));
         }
 
-        int price(TrustTier trust, boolean selling) {
-            if (selling) {
-                return Math.max(1, basePrice);
-            }
-            int percent = switch (trust) {
+        static int reputationPercent(TrustTier trust) {
+            return switch (trust) {
                 case DISTRUST -> 125;
                 case TRUSTED -> 90;
                 case ALLY -> 80;
                 default -> 100;
             };
-            return Math.max(1, (basePrice * percent + 50) / 100);
         }
 
         boolean allowed(TrustTier trust) {
@@ -70,6 +66,12 @@ final class ShopCatalog {
     Shop get(Faction faction, String key) {
         Shop selected = shops.get(key);
         return selected != null ? selected : shops.getOrDefault(faction.id(), empty(faction));
+    }
+
+    List<Offer> matchingPurchases(Faction faction, Offer sale) {
+        return shops.entrySet().stream().filter(entry -> CATALOGS.get(entry.getKey()) == faction)
+                .flatMap(entry -> entry.getValue().buy().values().stream())
+                .filter(purchase -> sale.matches(purchase.item())).toList();
     }
 
     private static Shop empty(Faction faction) {

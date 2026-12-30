@@ -3,6 +3,8 @@ package dev.zombieworld.zones;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncCityZonesPacket;
 import dev.zombieworld.net.ZoneEnterPacket;
+import dev.zombieworld.items.ModItems;
+import dev.zombieworld.items.WalletItem;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,6 +13,8 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -18,14 +22,21 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -34,6 +45,7 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 
 public final class ZoneManager {
+    private static final String ELITE = "zw_zone_elite";
     public static final ResourceLocation CITY_ID = ResourceLocation.fromNamespaceAndPath("zombieworld", "city");
     private static final ResourceKey<Level> CITY_KEY = ResourceKey.create(Registries.DIMENSION, CITY_ID);
 
@@ -161,11 +173,21 @@ public final class ZoneManager {
     }
 
     public void onMonsterJoin(EntityJoinLevelEvent event) {
-        if (!event.loadedFromDisk() && event.getEntity() instanceof Monster monster
-                && event.getLevel() instanceof ServerLevel level && level.dimension().equals(CITY_KEY)
-                && protectedAt(ZoneData.get(level.getServer()).all(), monster.blockPosition(), 4)) {
+        if (event.loadedFromDisk() || !(event.getEntity() instanceof Monster monster)
+                || !(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(CITY_KEY)) {
+            return;
+        }
+        if (protectedAt(ZoneData.get(level.getServer()).all(), monster.blockPosition(), 4)) {
             // Some mod and command entry points insert an entity without calling Forge finalize-spawn.
             event.setCanceled(true);
+            return;
+        }
+        if (monster instanceof Zombie zombie) {
+            int elite = zombie.getPersistentData().getInt(ELITE);
+            if (elite > 0) {
+                equipElite(zombie, elite == 3);
+                zombie.setHealth(zombie.getMaxHealth());
+            }
         }
     }
 
@@ -234,6 +256,62 @@ public final class ZoneManager {
             addBaseBonus(monster.getAttribute(Attributes.MAX_HEALTH), config.t3HealthBonus());
             addBaseBonus(monster.getAttribute(Attributes.MOVEMENT_SPEED), config.t3SpeedBonus());
             monster.setHealth(monster.getMaxHealth());
+        }
+        if (!event.isSpawnCancelled() && !event.isCanceled() && type != MobSpawnType.EVENT && monster instanceof Zombie zombie
+                && !zombie.getPersistentData().contains(ELITE)) {
+            int elite = tier == ZoneTier.T3 ? 3 : tier == ZoneTier.T2 ? 2 : 0;
+            if (elite != 0 && zombie.getRandom().nextFloat() < (elite == 3 ? 0.18f : 0.10f)) {
+                zombie.getPersistentData().putInt(ELITE, elite);
+                addBaseBonus(zombie.getAttribute(Attributes.MAX_HEALTH), elite == 3 ? 26 : 12);
+                zombie.setCustomName(Component.translatable(elite == 3
+                        ? "entity.zombieworld.city_elite" : "entity.zombieworld.city_reinforced"));
+                zombie.setCustomNameVisible(true);
+                zombie.setHealth(zombie.getMaxHealth());
+            }
+        }
+    }
+
+    private static void equipElite(Zombie zombie, boolean heavy) {
+        Item helmet = Items.LEATHER_HELMET;
+        Item chest = Items.CHAINMAIL_CHESTPLATE;
+        if (heavy) {
+            int loadout = zombie.getRandom().nextInt(2);
+            helmet = loadout == 0 ? Items.IRON_HELMET
+                    : BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("marbledsarsenal:swat_armor_helmet")).orElse(Items.IRON_HELMET);
+            chest = loadout == 0 ? Items.IRON_CHESTPLATE
+                    : BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("marbledsarsenal:swat_armor_chestplate")).orElse(Items.IRON_CHESTPLATE);
+        }
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(chest));
+        zombie.setDropChance(EquipmentSlot.HEAD, 0);
+        zombie.setDropChance(EquipmentSlot.CHEST, 0);
+    }
+
+    public void onEliteDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Zombie zombie) || !(zombie.level() instanceof ServerLevel level)
+                || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            return;
+        }
+        int tier = zombie.getPersistentData().getInt(ELITE);
+        if (tier != 2 && tier != 3) {
+            return;
+        }
+        zombie.getPersistentData().remove(ELITE);
+        var random = zombie.getRandom();
+        boolean heavy = tier == 3;
+        WalletItem.issueBills(heavy ? 25 + random.nextInt(41) : 10 + random.nextInt(21), zombie::spawnAtLocation);
+        BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("tacz:ammo")).ifPresent(item -> {
+            var ammo = new ItemStack(item, heavy ? 12 + random.nextInt(9) : 6 + random.nextInt(7));
+            String caliber = random.nextBoolean() ? "tacz:9mm" : heavy ? "tacz:556x45" : "tacz:12g";
+            ammo.getOrCreateTag().putString("AmmoId", caliber);
+            zombie.spawnAtLocation(ammo);
+        });
+        if (random.nextFloat() < (heavy ? 0.40f : 0.30f)) {
+            var id = ResourceLocation.fromNamespaceAndPath("marbledsfirstaid", heavy ? "first_aid_kit" : "bandages");
+            BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> zombie.spawnAtLocation(new ItemStack(item)));
+        }
+        if (heavy && random.nextFloat() < 0.10f) {
+            zombie.spawnAtLocation(new ItemStack(ModItems.KEYCARD_BLUE.get()));
         }
     }
 

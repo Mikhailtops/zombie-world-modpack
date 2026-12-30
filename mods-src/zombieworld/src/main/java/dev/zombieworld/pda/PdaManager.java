@@ -1,5 +1,7 @@
 package dev.zombieworld.pda;
 
+import dev.zombieworld.blocks.RadioTowerData;
+import dev.zombieworld.economy.MarketEconomy;
 import dev.zombieworld.events.EventData;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.events.EventType;
@@ -10,6 +12,7 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.items.WalletItem;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncPdaStatePacket;
+import dev.zombieworld.net.SyncPdaStatePacket.Signal;
 import dev.zombieworld.net.SyncEventZonesPacket;
 import dev.zombieworld.zones.ZoneManager;
 import java.time.LocalTime;
@@ -18,7 +21,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
-import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -28,6 +31,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 
 public final class PdaManager {
     private static final String STARTER_PDA_TAG = "zw_received_pda";
@@ -36,6 +41,13 @@ public final class PdaManager {
 
     private static PdaManager instance;
     private final Deque<String> radioLog = new ArrayDeque<>();
+    private List<MarketCatalog.Offer> market = List.of();
+
+    private record Affinity(Faction faction, int reputation) {
+        int discount() {
+            return reputation >= 50 ? 20 : reputation >= 20 ? 10 : 0;
+        }
+    }
 
     public static void setInstance(PdaManager manager) {
         instance = manager;
@@ -80,48 +92,81 @@ public final class PdaManager {
             if (!player.getInventory().add(pda)) {
                 player.drop(pda, false);
             }
-            player.sendSystemMessage(Component.literal("§a[104.2 FM] §fВам выдан §aПолевой КПК§f. Рынок доступен в SAFE-зонах."));
+            player.sendSystemMessage(Component.literal("§a[104.2 FM] §fВам выдан §aПолевой КПК§f. Для заказа нужна база или радиовышка."));
         }
     }
 
-    public int bestDiscountPct(ServerPlayer player) {
+    public void serverStarted(ServerStartedEvent event) {
+        market = MarketCatalog.load();
+        radioLog.clear();
+    }
+
+    public void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("zwpda").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("reload").executes(ctx -> {
+                    var loaded = MarketCatalog.load();
+                    if (loaded.isEmpty()) {
+                        ctx.getSource().sendFailure(Component.literal("Каталог КПК не загружен."));
+                        return 0;
+                    }
+                    market = loaded;
+                    ctx.getSource().sendSuccess(() -> Component.literal("Каталог КПК обновлён. Товаров — " + market.size()), false);
+                    return market.size();
+                })));
+    }
+
+    private Affinity affinity(ServerPlayer player) {
         FactionData data = FactionData.get(player.server);
-        int best = Math.max(
-                data.getPlayerScore(player, Faction.OPLOT),
-                Math.max(data.getPlayerScore(player, Faction.KORDON), data.getPlayerScore(player, Faction.STERVYATNIKI)));
-        if (best >= 50) {
-            return 20;
+        Faction best = Faction.OPLOT;
+        int score = data.getPlayerScore(player, best);
+        for (Faction faction : List.of(Faction.KORDON, Faction.STERVYATNIKI)) {
+            int candidate = data.getPlayerScore(player, faction);
+            if (candidate > score) {
+                best = faction;
+                score = candidate;
+            }
         }
-        if (best >= 20) {
-            return 10;
-        }
-        return 0;
+        return new Affinity(best, score);
     }
 
-    public boolean isOnline(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        if (!level.dimension().location().equals(ZoneManager.CITY_ID)) {
-            return false;
+    public Signal signal(ServerLevel level, BlockPos pos) {
+        if (ZoneManager.isSafe(level, pos)) {
+            return Signal.BASE;
         }
-        return ZoneManager.tierAt(player.server, player.getBlockX(), player.getBlockZ()).isSafe();
+        return RadioTowerData.covers(level, pos) ? Signal.TOWER : Signal.NONE;
+    }
+
+    private int quote(MinecraftServer server, MarketCatalog.Offer offer, Affinity affinity, Signal signal) {
+        if (signal == Signal.NONE) {
+            return 0;
+        }
+        return MarketEconomy.price(server, affinity.faction(), offer.itemId(), offer.basePrice(),
+                false, 100 - affinity.discount(), MarketEconomy.deliveryMarkup(signal == Signal.TOWER));
+    }
+
+    private static boolean hasPda(ServerPlayer player) {
+        return player.getInventory().contains(new ItemStack(ModItems.PDA.get()));
     }
 
     public void sendState(ServerPlayer player, boolean openScreen) {
+        if (!openScreen && !hasPda(player)) {
+            return;
+        }
         MinecraftServer server = player.server;
         ServerLevel city = server.getLevel(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.DIMENSION, ZoneManager.CITY_ID));
         boolean inCity = player.serverLevel().dimension().location().equals(ZoneManager.CITY_ID);
         String zoneName = "Вне города";
         String zoneTierId = "none";
-        boolean online = false;
+        Signal signal = signal(player.serverLevel(), player.blockPosition());
         if (inCity && ZoneManager.instance() != null) {
             var rz = ZoneManager.instance().resolve(server, player.getBlockX(), player.getBlockZ());
             zoneName = rz.name();
             zoneTierId = rz.tier().id();
-            online = rz.tier().isSafe();
         }
         long balance = WalletItem.totalPlayerBalance(player);
-        int discount = bestDiscountPct(player);
+        Affinity affinity = affinity(player);
+        int markup = signal == Signal.NONE ? 0 : MarketEconomy.deliveryMarkup(signal == Signal.TOWER);
 
         long now = city == null ? 0L : city.getGameTime();
         List<SyncPdaStatePacket.EventInfo> events = new ArrayList<>();
@@ -171,9 +216,12 @@ public final class PdaManager {
         }
 
         List<SyncPdaStatePacket.OfferInfo> offers = new ArrayList<>();
-        for (int i = 0; i < MarketCatalog.OFFERS.size(); i++) {
-            MarketCatalog.Offer o = MarketCatalog.OFFERS.get(i);
-            offers.add(new SyncPdaStatePacket.OfferInfo(i, o.title(), o.discountedPrice(discount)));
+        for (var offer : market) {
+            int price = quote(server, offer, affinity, signal);
+            int reference = MarketEconomy.priceAt(server, offer.itemId(), offer.basePrice(),
+                    false, 100 - affinity.discount(), markup, 0);
+            offers.add(new SyncPdaStatePacket.OfferInfo(offer.id(), offer.title(), offer.category(), price,
+                    signal == Signal.NONE ? "" : MarketEconomy.trend(price, reference), affinity.reputation() >= offer.minRep()));
         }
 
         List<String> logs;
@@ -182,38 +230,48 @@ public final class PdaManager {
         }
 
         ModNetwork.sendPdaState(player, new SyncPdaStatePacket(
-                openScreen, online, zoneName, zoneTierId, balance, discount,
+                openScreen, signal, zoneName, zoneTierId, balance, affinity.discount(),
                 events, factions, offers, logs));
     }
 
-    public void handleOrder(ServerPlayer player, int offerIndex, int rawQuantity) {
-        if (!isOnline(player)) {
-            player.displayClientMessage(Component.literal("§c[КПК] Нет радиосигнала — вернитесь в SAFE-зону."), true);
+    public void handleOrder(ServerPlayer player, String offerId, int qty, int shownPrice) {
+        if (!player.isAlive() || player.isSpectator() || !hasPda(player)) {
+            return;
+        }
+        Signal signal = signal(player.serverLevel(), player.blockPosition());
+        if (signal == Signal.NONE) {
+            player.displayClientMessage(Component.literal("§c[КПК] Нет сигнала — найдите базу или радиовышку"), true);
             sendState(player, false);
             return;
         }
-        if (offerIndex < 0 || offerIndex >= MarketCatalog.OFFERS.size()) {
+        MarketCatalog.Offer offer = market.stream().filter(row -> row.id().equals(offerId)).findFirst().orElse(null);
+        if (offer == null || qty < 1 || qty > 10) {
+            sendState(player, false);
             return;
         }
-        int qty = Math.max(1, Math.min(10, rawQuantity));
-        MarketCatalog.Offer offer = MarketCatalog.OFFERS.get(offerIndex);
-        int discount = bestDiscountPct(player);
-        int unitPrice = offer.discountedPrice(discount);
-        int totalPrice = unitPrice * qty;
+        Affinity affinity = affinity(player);
+        if (affinity.reputation() < offer.minRep()) {
+            player.displayClientMessage(Component.literal("§c[КПК] Недостаточно репутации для заказа."), true);
+            sendState(player, false);
+            return;
+        }
+        int unitPrice = quote(player.server, offer, affinity, signal);
+        if (shownPrice != unitPrice) {
+            player.displayClientMessage(Component.literal("§e[КПК] Цена изменилась. Проверьте предложение."), true);
+            sendState(player, false);
+            return;
+        }
+        long totalPrice = (long) unitPrice * qty;
         if (!WalletItem.chargePlayer(player, totalPrice)) {
             player.displayClientMessage(Component.literal("§c[КПК] Недостаточно средств! Нужно $" + totalPrice + "."), true);
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.get(), SoundSource.PLAYERS, 0.8f, 0.6f);
             sendState(player, false);
             return;
         }
-        ItemStack unit = offer.createStack();
-        if (unit.isEmpty()) {
-            player.sendSystemMessage(Component.literal("§c[КПК] Ошибка товара: " + offer.itemId()));
-            sendState(player, false);
-            return;
-        }
+        ItemStack unit = offer.stack();
         List<ItemStack> cargo = new ArrayList<>();
         int totalItems = unit.getCount() * qty;
+        MarketEconomy.recordTrade(player.server, affinity.faction(), offer.itemId(), false, totalItems);
         int maxStack = Math.max(1, unit.getMaxStackSize());
         while (totalItems > 0) {
             int take = Math.min(maxStack, totalItems);
@@ -224,9 +282,8 @@ public final class PdaManager {
         }
         String label = qty > 1 ? (offer.title() + " ×" + qty) : offer.title();
         EventManager evm = EventManager.instance();
-        if (evm != null) {
-            evm.spawnMarketDrop(player.serverLevel(), player, cargo, label);
-        } else {
+        boolean deliveredByDrop = evm != null && evm.spawnMarketDrop(player.serverLevel(), player, cargo, label);
+        if (!deliveredByDrop) {
             for (ItemStack part : cargo) {
                 if (!player.getInventory().add(part)) {
                     player.drop(part, false);
@@ -235,7 +292,7 @@ public final class PdaManager {
         }
         player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 1.25f);
         player.sendSystemMessage(Component.literal("§a[104.2 FM] §fЗаказ «" + label + "» оплачен ($"
-                + totalPrice + "). Мини-аирдроп уже сбрасывается рядом!"));
+                + totalPrice + (deliveredByDrop ? "). Мини-аирдроп сбрасывается рядом!" : "). Предметы выданы на месте.")));
         recordRadio("Заказ " + player.getGameProfile().getName() + ": " + label + " ($" + totalPrice + ")");
         sendState(player, false);
     }

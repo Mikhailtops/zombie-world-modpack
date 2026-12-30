@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -106,9 +106,9 @@ public final class ModNetwork {
         }
     }
 
-    public static void sendPdaOrder(int offerIndex, int quantity) {
+    public static void sendPdaOrder(String offerId, int quantity, int shownPrice) {
         if (channel != null) {
-            channel.sendToServer(new PdaOrderPacket(offerIndex, quantity));
+            channel.sendToServer(new PdaOrderPacket(offerId, quantity, shownPrice));
         }
     }
 

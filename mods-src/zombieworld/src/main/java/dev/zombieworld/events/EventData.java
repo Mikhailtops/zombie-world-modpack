@@ -11,6 +11,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class EventData extends SavedData {
@@ -90,6 +91,13 @@ public final class EventData extends SavedData {
     public static EventData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
                 EventData::load, EventData::new, DATA_NAME);
+    }
+
+    static EventData marketCleanup(ServerLevel level) {
+        if (level.dimension().location().equals(dev.zombieworld.zones.ZoneManager.CITY_ID)) {
+            return get(level.getServer());
+        }
+        return level.getDataStorage().computeIfAbsent(EventData::load, EventData::new, "zombieworld_market_cleanup");
     }
 
     public List<ActiveEvent> active() {

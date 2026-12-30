@@ -11,13 +11,15 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 public final class SyncPdaStatePacket {
+    public enum Signal { NONE, BASE, TOWER }
     public record EventInfo(int id, String typeId, String label, EventClass eventClass, int state,
                             String status, int secondsLeft, int x, int y, int z) {}
     public record FactionInfo(String id, String name, int score, String tier) {}
-    public record OfferInfo(int index, String title, int price) {}
+    public record OfferInfo(String id, String title, String category, int price, String trend, boolean allowed) {}
 
     public final boolean openScreen;
     public final boolean online;
+    public final Signal signal;
     public final String zoneName;
     public final String zoneTierId;
     public final long balance;
@@ -27,12 +29,13 @@ public final class SyncPdaStatePacket {
     public final List<OfferInfo> offers;
     public final List<String> radioLog;
 
-    public SyncPdaStatePacket(boolean openScreen, boolean online, String zoneName, String zoneTierId,
+    public SyncPdaStatePacket(boolean openScreen, Signal signal, String zoneName, String zoneTierId,
                               long balance, int discountPct,
                               List<EventInfo> events, List<FactionInfo> factions,
                               List<OfferInfo> offers, List<String> radioLog) {
         this.openScreen = openScreen;
-        this.online = online;
+        this.signal = signal;
+        this.online = signal != Signal.NONE;
         this.zoneName = zoneName;
         this.zoneTierId = zoneTierId;
         this.balance = balance;
@@ -45,7 +48,7 @@ public final class SyncPdaStatePacket {
 
     public static void encode(SyncPdaStatePacket p, FriendlyByteBuf buf) {
         buf.writeBoolean(p.openScreen);
-        buf.writeBoolean(p.online);
+        buf.writeEnum(p.signal);
         buf.writeUtf(p.zoneName, 64);
         buf.writeUtf(p.zoneTierId, 16);
         buf.writeVarLong(p.balance);
@@ -76,9 +79,12 @@ public final class SyncPdaStatePacket {
 
         buf.writeVarInt(p.offers.size());
         for (OfferInfo o : p.offers) {
-            buf.writeVarInt(o.index());
+            buf.writeUtf(o.id(), 48);
             buf.writeUtf(o.title(), 64);
+            buf.writeUtf(o.category(), 32);
             buf.writeVarInt(o.price());
+            buf.writeUtf(o.trend(), 16);
+            buf.writeBoolean(o.allowed());
         }
 
         buf.writeVarInt(p.radioLog.size());
@@ -89,7 +95,7 @@ public final class SyncPdaStatePacket {
 
     public static SyncPdaStatePacket decode(FriendlyByteBuf buf) {
         boolean open = buf.readBoolean();
-        boolean online = buf.readBoolean();
+        Signal signal = buf.readEnum(Signal.class);
         String zName = buf.readUtf(64);
         String zTier = buf.readUtf(16);
         long bal = buf.readVarLong();
@@ -112,7 +118,8 @@ public final class SyncPdaStatePacket {
         int oc = Math.min(32, buf.readVarInt());
         List<OfferInfo> offers = new ArrayList<>(oc);
         for (int i = 0; i < oc; i++) {
-            offers.add(new OfferInfo(buf.readVarInt(), buf.readUtf(64), buf.readVarInt()));
+            offers.add(new OfferInfo(buf.readUtf(48), buf.readUtf(64), buf.readUtf(32),
+                    buf.readVarInt(), buf.readUtf(16), buf.readBoolean()));
         }
 
         int lc = Math.min(20, buf.readVarInt());
@@ -121,7 +128,7 @@ public final class SyncPdaStatePacket {
             logs.add(buf.readUtf(128));
         }
 
-        return new SyncPdaStatePacket(open, online, zName, zTier, bal, disc, events, factions, offers, logs);
+        return new SyncPdaStatePacket(open, signal, zName, zTier, bal, disc, events, factions, offers, logs);
     }
 
     public static void handle(SyncPdaStatePacket pkt, Supplier<NetworkEvent.Context> ctx) {

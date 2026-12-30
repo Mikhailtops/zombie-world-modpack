@@ -1,4 +1,7 @@
 {
+  "block.zombieworld.radio_tower": "Радиовышка",
+  "entity.zombieworld.city_elite": "Элитный заражённый",
+  "entity.zombieworld.city_reinforced": "Усиленный заражённый",
   "item.zombieworld.ruble_1": "1 доллар",
   "item.zombieworld.ruble_5": "5 долларов",
   "item.zombieworld.ruble_10": "10 долларов",

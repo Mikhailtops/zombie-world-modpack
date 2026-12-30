@@ -1,8 +1,6 @@
 package dev.zombieworld.client;
 
 import dev.zombieworld.net.ModNetwork;
-import dev.zombieworld.net.PdaOrderPacket;
-import dev.zombieworld.net.PdaRefreshPacket;
 import dev.zombieworld.net.SyncPdaStatePacket;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +48,9 @@ public final class PdaScreen extends Screen {
     private int marketQty = 1;
     private static final int[] QTY_STEPS = {1, 2, 3, 5, 10};
     private int qtyStepIdx = 0;
+    private int marketScroll;
+    private int marketRows;
+    private int refreshTicks;
     private final List<HitRect> hits = new ArrayList<>();
     private int frameLeft;
     private int frameTop;
@@ -66,6 +67,14 @@ public final class PdaScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public void tick() {
+        if (++refreshTicks >= 40) {
+            refreshTicks = 0;
+            ModNetwork.sendPdaRefresh();
+        }
     }
 
     private void clickSound(float pitch) {
@@ -129,7 +138,11 @@ public final class PdaScreen extends Screen {
         g.fill(SX, SY, SX + SW, SY + hdrH, C_HEADER);
         g.fill(SX, SY + hdrH, SX + SW, SY + hdrH + 1, C_BORDER);
 
-        String sigText = state.online ? ("● " + trim(state.zoneName, 16)) : "○ НЕТ СИГНАЛА";
+        String sigText = switch (state.signal) {
+            case BASE -> "● База";
+            case TOWER -> "● Вышка";
+            case NONE -> "○ Нет сигнала";
+        };
         int sigCol = state.online ? C_ACCENT : C_BAD;
         g.drawString(font, sigText, SX + 6, SY + 7, sigCol, false);
         g.drawString(font, "104.2 FM", SX + 148, SY + 7, C_MUTED, false);
@@ -299,8 +312,8 @@ public final class PdaScreen extends Screen {
                 g.fill(cx + 4, sy, cx + cw - 4, sy + 2, 0x226CE07F);
             }
             String t1 = "○ НЕТ РАДИОСИГНАЛА";
-            String t2 = "Чёрный рынок работает только";
-            String t3 = "в безопасных (SAFE) зонах.";
+            String t2 = "Найдите базу";
+            String t3 = "или радиовышку.";
             g.drawString(font, t1, cx + (cw - font.width(t1)) / 2, cy + ch / 2 - 18, C_BAD, false);
             g.drawString(font, t2, cx + (cw - font.width(t2)) / 2, cy + ch / 2, C_MUTED, false);
             g.drawString(font, t3, cx + (cw - font.width(t3)) / 2, cy + ch / 2 + 12, C_MUTED, false);
@@ -334,34 +347,50 @@ public final class PdaScreen extends Screen {
         }));
 
         int y = cy + 13;
-        for (var o : state.offers) {
+        marketRows = Math.max(0, (ch - 12) / 20);
+        marketScroll = Math.min(marketScroll, Math.max(0, state.offers.size() - marketRows));
+        for (int i = marketScroll; i < state.offers.size(); i++) {
+            var o = state.offers.get(i);
             if (y + 19 > cy + ch) {
                 break;
             }
-            int totalPrice = o.price() * marketQty;
-            boolean canAfford = state.balance >= totalPrice;
+            long totalPrice = (long) o.price() * marketQty;
+            boolean canAfford = o.allowed() && state.balance >= totalPrice;
+            String price = "$" + totalPrice;
+            int bx = cx + cw - 46;
+            int priceX = bx - 6 - font.width(price);
+            int textWidth = Math.max(0, priceX - cx - 10);
             g.fill(cx, y, cx + cw, y + 18, C_CARD);
             drawBorder(g, cx, y, cw, 18, C_BORDER);
-            g.drawString(font, trim(o.title(), 20), cx + 5, y + 5, canAfford ? C_TEXT : C_MUTED, false);
+            g.drawString(font, font.plainSubstrByWidth(o.title(), textWidth), cx + 5, y + 1,
+                    canAfford ? C_TEXT : C_MUTED, false);
+            String detail = o.category() + (o.trend().isEmpty() ? "" : " " + o.trend());
+            g.drawString(font, font.plainSubstrByWidth(detail, textWidth), cx + 5, y + 9, C_MUTED, false);
+            g.drawString(font, price, priceX, y + 5, canAfford ? C_ACCENT : C_BAD, false);
 
-            String pStr = "$" + totalPrice;
-            g.drawString(font, pStr, cx + cw - 82, y + 5, canAfford ? C_ACCENT : C_BAD, false);
-
-            int bx = cx + cw - 46;
             boolean hov = canAfford && mx >= bx && mx <= bx + 42 && my >= y + 2 && my <= y + 16;
             g.fill(bx, y + 2, bx + 42, y + 16, canAfford ? (hov ? C_TAB_ON : C_ACCENT_SOFT) : C_HEADER);
             drawBorder(g, bx, y + 2, 42, 14, canAfford ? C_ACCENT : C_BORDER);
-            g.drawString(font, "КУПИТЬ", bx + 4, y + 5, canAfford ? C_ACCENT : C_MUTED, false);
+            g.drawString(font, o.allowed() ? "КУПИТЬ" : "ЗАКРЫТ", bx + 4, y + 5, canAfford ? C_ACCENT : C_MUTED, false);
             if (canAfford) {
-                int offerIdx = o.index();
                 int qty = marketQty;
                 hits.add(new HitRect(bx, y + 2, 42, 14, () -> {
-                    ModNetwork.sendPdaOrder(offerIdx, qty);
+                    ModNetwork.sendPdaOrder(o.id(), qty, o.price());
                     clickSound(1.25f);
                 }));
             }
             y += 20;
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (activeTab == 2 && state.online && delta != 0) {
+            int limit = Math.max(0, state.offers.size() - marketRows);
+            marketScroll = Math.min(limit, Math.max(0, marketScroll + (delta > 0 ? -1 : 1)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     @Override
