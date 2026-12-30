@@ -694,139 +694,139 @@ hash = "d114fbd97132f5c899d3aff453c4683b02e4c2cf5e5fb23cf877745c001608aa"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/bd_assault_trooper.npc.nbt"
-hash = "4f673b44b46f43d6c59e31a8d77b8ac0d4a645d86bc2042fa6c51fab51bdc1b8"
+hash = "ddb44ac81598ecb64a773bf441a898df90103b380fae9700644fb5eb81e1997d"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/bd_ghost_elite.npc.nbt"
-hash = "0244fe0cec6e54a56abc121cfc3f2232454d40a782ac410362c98dd3a66e91db"
+hash = "15cda7d35019d34d07f6380a6f9b13dce9b290fa770d8638e62438ede4863dba"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/bd_ghost_scout.npc.nbt"
-hash = "d289e5b4482a4f970cc3697d99ceaddee87285eee09cd21ebadf368d804b9334"
+hash = "fa08f48401ceb8f5e4749b20d4cd5ce9bcd8fef435383d9c0a1326ff28a2e28e"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/bd_heavy_juggernaut.npc.nbt"
-hash = "c6cdedcfe677b63a575f077df95f6efc5231998fae087a505fb1d6a9c495e7b4"
+hash = "d3567c9badd77dda85e27a522ea6d696338d1c128a8734ae47cf7ce619fa708d"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/bd_reaper_raider.npc.nbt"
-hash = "2bbd955acf57e8166457eb1704b32bfeeab1f045c71e79eefe88dd8c5c4cf174"
+hash = "376667a87a5ee91c60e7300975738a668016b8ad91670ec72fb9a68e1f05c340"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_commander_gromov.npc.nbt"
-hash = "2a5bdffee063298aef326ff5f948fb23ab5de730278515fc8e24d67b0fc6cb50"
+hash = "8625742b0adb214e516378b28f00e360a1d78964d24ebd09fb0c2179f06deda0"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_elite_guard.npc.nbt"
-hash = "cb767ec361fe5880c776e1160716fa22032fbf2fe1d17715c49ca60d8db25390"
+hash = "e5d0086835ad01d9a007aa1dfb2fd12c36777ad36ed1d615400f3c3696868845"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_guard_desert.npc.nbt"
-hash = "701794661f2080a907e84c1f6f31d2c67ee4f56a8eb26093cca57da637103c7c"
+hash = "0b5ba7b87b43a6815b8cac3da8895eeefcd07aa8460bbcd5c53e1222c5195bf1"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_soldier_olive.npc.nbt"
-hash = "48e3eefb876ea428faa37eb8bc3424ee39b0a8c44af800748e17888a105fae07"
+hash = "2966fcc8b5f09b3f24bc44588000df1bd9dcc5cc12c9ecb908bc91b3696e456b"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_soldier_patrol.npc.nbt"
-hash = "3034eb9b5389163a3d919b1b738996df1ccb01c7c9688e0a1f275c7c43bcaa91"
+hash = "944719e50940ad4e6725937754b187eed952b95654cf83bf16f441e8699eeb62"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_soldier_sergeant.npc.nbt"
-hash = "419f2eb2d293d4e5be1ef01b14892c1eee98019fd92ab6040bee3bbad67431e6"
+hash = "3874b0214f7363df57a578afc5fbc678ebf79af76164d4cc087c832ceb1d3a3b"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_swat_guard.npc.nbt"
-hash = "077ec46ff1fff1f05c2415e3799ef4405ccd644931958185fd3c25fdd646f5ae"
+hash = "b49b4deef443ec6d564181c8eed5b10cd1e8ff1dd6b7caa1f82907ce7ffd2943"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_tactical_pmc.npc.nbt"
-hash = "d8cfe2a01a119b7e2289089d1c1c96b25a223579ae0e22ac7ace8a57734ad83c"
+hash = "fbba7d43957ab614c6e8ffa53d2b6358db4249817ec83118b573d1d7d2696319"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_trader_arms.npc.nbt"
-hash = "5c2b0d5bb09303c7377c0910f7c9c5529d2e1ec39566a6526bb70b34c9e8511d"
+hash = "c1bb8b7a515161498bc774d96da69a08fa473c2853c3099a2d9fa2756950812c"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_trader_dark.npc.nbt"
-hash = "344c8036d8318edb7dea70b48398faaad98dd5aeb67a4744f7cfb13757fd71cd"
+hash = "94e53be5c2e9d89ed72c3a60fa0689c14229b14b1c0caa75f58c0548d6986bdf"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_civ_jacket.npc.nbt"
-hash = "d902661c49dcf118d148de74766ab42640112bc8203a78ff032093e184c999f8"
+hash = "a3a36ca1136f9c46842294538ce0ceff66c290c03bf7ddcb3da6e1c9e60da1f0"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_civ_mechanic.npc.nbt"
-hash = "75be442a373c3fa25b5ad86aa256588fc31cbef4ccbf96dff8094e6890303112"
+hash = "0d86246af6f729c416eb35bcab89a7e1653cebb93d175fe3593f8cfd0e42c932"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_civ_scout.npc.nbt"
-hash = "dab8bcda555e3e097b14ce068f17ef6f0ee536a2262de7a2526715d070de7412"
+hash = "a2bd158cd810ca72b9c5c1baa9c3c352d483f14adf15dfd6cb04498aff04d988"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_civ_worker.npc.nbt"
-hash = "e9ffa0b73b0c0f4e20181334ff1e0ca753a7d9a1d54eff08d38e8ed6dd912f3c"
+hash = "acaf23104a44c5460acb4918734e0b8f8af620933744367efbe5b3378e61dd83"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_guard_rifle.npc.nbt"
-hash = "fb348941f5a33306a06cab7b7226c30dbc9921e200097bf16a0879e21c26b7fc"
+hash = "9e9987cb877d2c2c626ad519d1aa06fcac43d9d03eb9a307a8e2a6ea402186bb"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_leader_volkov.npc.nbt"
-hash = "d117451113b1aebf8edb55ae3fbc6b8410cc600e717775fc8e1fdc771fc5000f"
+hash = "678d3831347aa2fb26f47e6616046a2091b0f92cd67c600fb6970a1a78716c0e"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_medic_lab.npc.nbt"
-hash = "a4117e425e77d8abb7a849ccbebc46fc9e419be1691f5751a9338ac6f267d291"
+hash = "ed9e6cd2463b1ed805b72727f0459e3f69c304266702bb6ee5f23a817594ecbe"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_medic_merc.npc.nbt"
-hash = "f9e1c4602bb51c1079165cd4ec866f3a49f8b3f8dcdef1ee52a4285b8c6b18ad"
+hash = "05f632f4f2da0c7595a2676b9a426e8edf0149bb68cb8c120207869cd49aaf9d"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_medic_sokolov.npc.nbt"
-hash = "5d425a6a41c24ef068c71cf4b921efe694ae906651218b8bb3265c6c396c4b41"
+hash = "08baf88af838609c042e0aeee46dcb0b90e702662bd49537b19fd2b693a833bd"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_trader_karp.npc.nbt"
-hash = "e56d7649f079710ff50a3a0f9d5089fa733e5a20d78e8b75f0477b082543991b"
+hash = "45e0288ca93dc59b5e7bff707588b6dc5b7a0a23b81349063f71b5a016603da1"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_veteran_eger.npc.nbt"
-hash = "f33431b794591a303600d8525c6da60ba72e3bbb31712671a1360d2487e7ade5"
+hash = "be139394f4b323062fdb939b89137b7e4f17779f10659df7f48a9829dbbec0c6"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_bandit_blue.npc.nbt"
-hash = "f156fff37b6c6a9adcf24f536c1779c3bf629fea26b804215b5a32d64736bc58"
+hash = "1a6bb30e3863508eabd5f394b393bb2e8b43703ffe6c765fc93465ce22ccb2ed"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_bandit_rust.npc.nbt"
-hash = "0af2bfe8ea5a9a9c675cf7dde20992d1d6b95400f63678b3309358aa8c79b0b7"
+hash = "e9e6efe3eba270aec489745ac4398ec5f3a3fb39c04d77e6c5afdfe70eba9248"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_boss_voron.npc.nbt"
-hash = "ad8e87270650ad5d6c4a469226f7f8548d9763c0f5861eea18aeb272040db0d8"
+hash = "b528975abdb1498a349450e4fcb3654cdf54fb10d0166932a3a286685a600865"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_fighter_sand.npc.nbt"
-hash = "3e13ada69422929003c11a6efb6bee7c6787739e5acc394e7de8f5120beac68e"
+hash = "0d75e7ab7a07553f4a75d0e8996f3845f6594fc0fb5f821c4cde437939833999"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_informant_coat.npc.nbt"
-hash = "a60485f8e3c064e90b58be6159c64c1b699c3d4b8c1465d1c6f19d465fbffee1"
+hash = "cd407480bf945e0af196170121af29d4205cf4e68e0d3591daa9c679660e0ea4"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_ranger_amber.npc.nbt"
-hash = "b977f6ad2746ba3917fc18b642a5b92a97eb97a206fc45340c7c443b56eacbf1"
+hash = "028d87198f849f33996532181b724fb21a4837cc2300be98fbdaddf339cef213"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_trader_loner.npc.nbt"
-hash = "c8f138e8dfff3e157d776e52d880484f733c7eb990d61eb30386f51cd6d4af6e"
+hash = "58bdad1c6fa19f6c7b711ede11b95c74a74936f075235646d07dd47401ddc5fa"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_trader_scav.npc.nbt"
-hash = "6e7ab1ee650edbf888770876e77e0de4e87a21750db9ca555ed6cb1f091e9b9c"
+hash = "a41d6cbab53896d9d0b8d59dcb71692e73fe6f549de0c5cc98e3776503b3726e"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/bd_ghost_red.png"
@@ -3175,6 +3175,10 @@ hash = "aed1af48318a160f049fe8ac52d8445848de89eebc530c45dd5c0c5dc7af95bb"
 [[files]]
 file = "config/openloader/resources/Tactical_PDA_Ftbquests_v1.3.zip"
 hash = "b3b4904ea1982a9e42036eeb3340af6b38428fbcfc6c00008314ee33b250f131"
+
+[[files]]
+file = "config/openloader/resources/ZombieWorldRadio.zip"
+hash = "2e108ac411a604ed126129a60c079edbd4264628a0b9a43a5cad685ffe9b4c71"
 
 [[files]]
 file = "config/openloader/resources/wasteland-armor-1.20.1.zip"
