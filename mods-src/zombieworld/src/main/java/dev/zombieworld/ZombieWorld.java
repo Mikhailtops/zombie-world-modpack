@@ -70,6 +70,7 @@ public final class ZombieWorld {
         forgeBus.addListener(EventPriority.HIGH, shops::interactSpecific);
 
         var factionNpcs = new FactionNpcs();
+        forgeBus.addListener(factionNpcs::serverStarted);
         forgeBus.addListener(factionNpcs::tick);
         forgeBus.addListener(factionNpcs::logout);
         forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::drops);

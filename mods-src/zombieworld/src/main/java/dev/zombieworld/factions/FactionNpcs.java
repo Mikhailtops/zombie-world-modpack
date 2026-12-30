@@ -8,10 +8,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -22,10 +24,14 @@ import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.fml.ModList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class FactionNpcs {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final ResourceLocation GUN = ResourceLocation.parse("tacz:modern_kinetic_gun");
     private static final double RANGE = 22;
     private final Map<Mob, UUID> targets = new WeakHashMap<>();
@@ -188,6 +194,54 @@ public final class FactionNpcs {
         });
     }
 
+    public void serverStarted(ServerStartedEvent event) {
+        ensureEasyNpcFactions(event.getServer());
+    }
+
+    /**
+     * Registers all Zombie World factions in Easy NPC's FactionData registry.
+     * Without this, Easy NPC's FactionDataCapable#applyFactionToScoreboard wipes
+     * FactionName back to "" on every spawned NPC.
+     */
+    private static void ensureEasyNpcFactions(MinecraftServer server) {
+        if (!ModList.get().isLoaded("easy_npc")) {
+            return;
+        }
+        try {
+            Class<?> cls = Class.forName("de.markusbordihn.easynpc.data.saveddata.FactionData");
+            Method init = cls.getMethod("init", MinecraftServer.class);
+            init.invoke(null, server);
+            Object data = cls.getMethod("get", MinecraftServer.class).invoke(null, server);
+            Method hasFaction = cls.getMethod("hasFaction", String.class);
+            Method createFaction = cls.getMethod("createFaction", String.class);
+            Method setColor = cls.getMethod("setFactionColor", String.class, ChatFormatting.class);
+            Method addHostile = cls.getMethod("addHostileFaction", String.class, String.class);
+
+            Map<String, ChatFormatting> colors = Map.of(
+                    Faction.OPLOT.id(), ChatFormatting.GREEN,
+                    Faction.KORDON.id(), ChatFormatting.BLUE,
+                    Faction.STERVYATNIKI.id(), ChatFormatting.GOLD,
+                    Faction.BLACK_DAWN.id(), ChatFormatting.RED
+            );
+            int created = 0;
+            for (var entry : colors.entrySet()) {
+                if (!(boolean) hasFaction.invoke(data, entry.getKey())) {
+                    createFaction.invoke(data, entry.getKey());
+                    setColor.invoke(data, entry.getKey(), entry.getValue());
+                    created++;
+                }
+            }
+            String bd = Faction.BLACK_DAWN.id();
+            for (Faction friendly : new Faction[]{Faction.OPLOT, Faction.KORDON, Faction.STERVYATNIKI}) {
+                addHostile.invoke(data, bd, friendly.id());
+                addHostile.invoke(data, friendly.id(), bd);
+            }
+            LOGGER.info("Easy NPC factions ready (created {} new; total 4 Zombie World factions registered).", created);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            LOGGER.warn("Could not register factions in Easy NPC FactionData: {}", ex.toString());
+        }
+    }
+
     public void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         warnings.remove(event.getEntity().getUUID());
     }
@@ -214,25 +268,74 @@ public final class FactionNpcs {
         if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
             return;
         }
-        boolean elite = npc.getMaxHealth() >= 80 || name(npc).contains("элитный боец чр");
+        String lowerName = name(npc);
+        double maxHp = npc.getMaxHealth();
+        int tier;
+        if (maxHp >= 80 || lowerName.contains("элитный боец чр")) {
+            tier = 4; // Juggernaut / Heavy Elite (90 HP)
+        } else if (maxHp >= 54 || lowerName.contains("призрак чр") || lowerName.contains("чистильщик чр")) {
+            tier = 3; // Ghost / Reaper (55-56 HP)
+        } else if (maxHp >= 49 || lowerName.contains("штурмовик чр")) {
+            tier = 2; // Assault Trooper (50 HP)
+        } else {
+            tier = 1; // Scout / Rifleman (46 HP)
+        }
         var random = npc.getRandom();
-        int cash = elite ? 100 + random.nextInt(101) : 20 + random.nextInt(61);
+        int cash = switch (tier) {
+            case 4 -> 100 + random.nextInt(101); // $100-$200
+            case 3 -> 45 + random.nextInt(46);   // $45-$90
+            case 2 -> 25 + random.nextInt(36);   // $25-$60
+            default -> 15 + random.nextInt(26);  // $15-$40
+        };
         WalletItem.issueBills(cash, stack -> addDrop(event, npc, stack));
         var ammo = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("tacz:ammo"));
         ammo.ifPresent(item -> {
-            var stack = new ItemStack(item, elite ? 16 + random.nextInt(17) : 8 + random.nextInt(13));
-            stack.getOrCreateTag().putString("AmmoId", elite || random.nextBoolean() ? "tacz:556x45" : "tacz:9mm");
+            int count = switch (tier) {
+                case 4 -> 16 + random.nextInt(17); // 16-32
+                case 3 -> 12 + random.nextInt(11); // 12-22
+                case 2 -> 10 + random.nextInt(9);  // 10-18
+                default -> 6 + random.nextInt(7);  // 6-12
+            };
+            String ammoId = switch (tier) {
+                case 4 -> "tacz:556x45";
+                case 3 -> random.nextFloat() < 0.70f ? "tacz:556x45" : "tacz:9mm";
+                case 2 -> random.nextBoolean() ? "tacz:556x45" : "tacz:9mm";
+                default -> random.nextFloat() < 0.35f ? "tacz:556x45" : "tacz:9mm";
+            };
+            var stack = new ItemStack(item, count);
+            stack.getOrCreateTag().putString("AmmoId", ammoId);
             addDrop(event, npc, stack);
         });
-        if (!elite && random.nextFloat() < 0.30f) {
-            String path = random.nextBoolean() ? "bandages" : "first_aid_kit";
+        float medChance = switch (tier) {
+            case 4 -> 0.50f;
+            case 3 -> 0.35f;
+            case 2 -> 0.30f;
+            default -> 0.25f;
+        };
+        if (random.nextFloat() < medChance) {
+            String path = switch (tier) {
+                case 4, 3 -> "first_aid_kit";
+                case 2 -> random.nextBoolean() ? "bandages" : "first_aid_kit";
+                default -> "bandages";
+            };
             BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("marbledsfirstaid", path))
                     .ifPresent(item -> addDrop(event, npc, new ItemStack(item)));
         }
-        if (random.nextFloat() < (elite ? 0.45f : 0.15f)) {
+        float blueChance = switch (tier) {
+            case 4 -> 0.45f;
+            case 3 -> 0.25f;
+            case 2 -> 0.15f;
+            default -> 0.10f;
+        };
+        if (random.nextFloat() < blueChance) {
             addDrop(event, npc, new ItemStack(ModItems.KEYCARD_BLUE.get()));
         }
-        if (elite && random.nextFloat() < 0.25f) {
+        float redChance = switch (tier) {
+            case 4 -> 0.25f;
+            case 3 -> 0.08f;
+            default -> 0f;
+        };
+        if (redChance > 0f && random.nextFloat() < redChance) {
             addDrop(event, npc, new ItemStack(ModItems.KEYCARD_RED.get()));
         }
     }
