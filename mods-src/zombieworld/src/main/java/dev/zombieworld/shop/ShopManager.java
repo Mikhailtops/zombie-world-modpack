@@ -34,19 +34,21 @@ public final class ShopManager {
     private static final int CONTACT_TICKS = 6000;
     private static ShopManager instance;
 
-    private record Contact(UUID npc, Faction faction, int tick) {}
+    private record Contact(UUID npc, FactionNpcs.Merchant merchant, int tick) {}
 
     private static final class Session {
         final UUID id = UUID.randomUUID();
         final Faction faction;
+        final FactionNpcs.Merchant merchant;
         final UUID npc;
         int lastAction;
         int revision;
         int reputation;
         long balance;
 
-        Session(Faction faction, UUID npc, int now) {
-            this.faction = faction;
+        Session(FactionNpcs.Merchant merchant, UUID npc, int now) {
+            this.faction = merchant.faction();
+            this.merchant = merchant;
             this.npc = npc;
             lastAction = now - 4;
         }
@@ -98,14 +100,14 @@ public final class ShopManager {
             return 0;
         }
         Contact contact = contacts.get(player.getUUID());
-        if (contact != null && contact.faction == faction
+        if (contact != null && contact.merchant.faction() == faction
                 && player.server.getTickCount() - contact.tick <= CONTACT_TICKS
-                && validMerchant(player, contact.npc, faction)) {
-            open(player, faction, contact.npc);
+                && validMerchant(player, contact.npc, contact.merchant)) {
+            open(player, contact.merchant, contact.npc);
             return 1;
         }
         if (player.hasPermissions(2)) {
-            open(player, faction, null);
+            open(player, new FactionNpcs.Merchant(faction, faction.id()), null);
             return 1;
         }
         source.sendFailure(Component.literal("Подойдите к торговцу этой фракции и взаимодействуйте с ним."));
@@ -125,12 +127,12 @@ public final class ShopManager {
                 || !player.isAlive() || player.isSpectator() || player.distanceToSqr(npc) > REACH_SQUARED) {
             return;
         }
-        Faction faction = FactionNpcs.merchant(npc);
-        if (faction == null) {
+        FactionNpcs.Merchant merchant = FactionNpcs.merchant(npc);
+        if (merchant == null) {
             contacts.remove(player.getUUID());
             return;
         }
-        contacts.put(player.getUUID(), new Contact(npc.getUUID(), faction, player.server.getTickCount()));
+        contacts.put(player.getUUID(), new Contact(npc.getUUID(), merchant, player.server.getTickCount()));
         // Regular right-click opens the NPC dialog (with the "Торговать" button).
         // Shift + right-click is a fast shortcut directly into the shop (unless holding an Easy NPC tool).
         boolean holdingEasyNpcTool = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem())
@@ -138,26 +140,26 @@ public final class ShopManager {
         if (!player.isShiftKeyDown() || holdingEasyNpcTool || FactionNpcs.keepDefaultDialogue(npc)) {
             return;
         }
-        open(player, faction, npc.getUUID());
+        open(player, merchant, npc.getUUID());
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
     }
 
-    private static boolean validMerchant(ServerPlayer player, UUID npc, Faction faction) {
+    private static boolean validMerchant(ServerPlayer player, UUID npc, FactionNpcs.Merchant merchant) {
         Entity entity = player.serverLevel().getEntity(npc);
-        return entity != null && entity.distanceToSqr(player) <= REACH_SQUARED && FactionNpcs.merchant(entity) == faction;
+        return entity != null && entity.distanceToSqr(player) <= REACH_SQUARED && merchant.equals(FactionNpcs.merchant(entity));
     }
 
     private static boolean valid(ServerPlayer player, Session session) {
         return player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu
-                && (session.npc == null ? player.hasPermissions(2) : validMerchant(player, session.npc, session.faction));
+                && (session.npc == null ? player.hasPermissions(2) : validMerchant(player, session.npc, session.merchant));
     }
 
-    private void open(ServerPlayer player, Faction faction, UUID npc) {
+    private void open(ServerPlayer player, FactionNpcs.Merchant merchant, UUID npc) {
         if (player.containerMenu != player.inventoryMenu) {
             player.closeContainer();
         }
-        var session = new Session(faction, npc, player.server.getTickCount());
+        var session = new Session(merchant, npc, player.server.getTickCount());
         sessions.put(player.getUUID(), session);
         ModNetwork.openShop(player, snapshot(player, session, "", false, false));
     }
@@ -191,7 +193,7 @@ public final class ShopManager {
             return;
         }
         boolean selling = action.action() == ShopActionPacket.Action.SELL;
-        ShopCatalog.Offer offer = catalog.get(session.faction).offers(selling).get(action.offerId());
+        ShopCatalog.Offer offer = catalog.get(session.faction, session.merchant.catalog()).offers(selling).get(action.offerId());
         int lots = action.quantity();
         if (offer == null || lots != 1 && lots != 5 && lots != 10) {
             respond(player, session, "Товар или количество недоступны.", false);
@@ -272,7 +274,7 @@ public final class ShopManager {
         session.reputation = score(player, session);
         session.balance = WalletItem.totalPlayerBalance(player);
         TrustTier trust = TrustTier.fromScore(session.reputation);
-        var shop = catalog.get(session.faction);
+        var shop = catalog.get(session.faction, session.merchant.catalog());
         return new SyncShopStatePacket(session.id, revision, shop.title(), shop.subtitle(), shop.theme(), shop.accent(),
                 session.balance, session.reputation, trust, closed ? List.of() : offers(shop.buy(), trust, false),
                 closed ? List.of() : offers(shop.sell(), trust, true), message, success, closed);

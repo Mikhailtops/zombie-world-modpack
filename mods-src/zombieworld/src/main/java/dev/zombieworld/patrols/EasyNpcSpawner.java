@@ -2,6 +2,7 @@ package dev.zombieworld.patrols;
 
 import com.mojang.logging.LogUtils;
 import dev.zombieworld.factions.Faction;
+import dev.zombieworld.factions.FactionNpcs;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -122,6 +123,7 @@ public final class EasyNpcSpawner {
             }
             if (faction == Faction.STERVYATNIKI) {
                 mob.addTag(ROAMING_BANDIT);
+                FactionNpcs.trackSpawnedBandit(mob);
             }
             return mob;
         } catch (IOException | ReflectiveOperationException | RuntimeException failure) {

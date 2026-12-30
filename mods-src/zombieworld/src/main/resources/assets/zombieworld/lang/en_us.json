@@ -23,5 +23,5 @@
   "message.zombieworld.vault.locked": "Locked",
   "message.zombieworld.vault.unlocked": "Unlocked",
   "message.zombieworld.vault.info": "%1$s | Key: %2$s | Respawn: %3$s min (0 = off) | Remaining: %4$s sec",
-  "message.zombieworld.vault.changed": "Vault set to %1$s. Respawn: %2$s min (0 = off)."
+  "message.zombieworld.vault.changed": "Vault set to %1$s. Respawn delay: %2$s min."
 }

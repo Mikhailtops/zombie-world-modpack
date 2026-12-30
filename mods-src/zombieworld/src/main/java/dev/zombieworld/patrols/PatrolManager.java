@@ -231,7 +231,7 @@ public final class PatrolManager {
                 member.waypoint += member.direction;
                 waypoint = patrol.route.get(member.waypoint);
             }
-            if (city.hasChunkAt(waypoint)) {
+            if (!mob.getNavigation().isInProgress() && city.hasChunkAt(waypoint)) {
                 mob.getNavigation().moveTo(waypoint.getX() + 0.5, waypoint.getY(), waypoint.getZ() + 0.5, 1.0);
             }
         }
@@ -353,20 +353,11 @@ public final class PatrolManager {
             return null;
         }
         for (var zone : ZoneData.get(city.getServer()).all()) {
-            if (zone.tier().isSafe() && nearZone(zone, x, z, config.safeZoneBufferBlocks())) {
+            if (zone.tier().isSafe() && zone.contains(x, z, config.safeZoneBufferBlocks())) {
                 return null;
             }
         }
         return pos;
-    }
-
-    private static boolean nearZone(ZoneData.ZoneEntry zone, int x, int z, int buffer) {
-        if (zone.shape() == ZoneData.Shape.CIRCLE) {
-            return Math.hypot((double) x - zone.centerX(), (double) z - zone.centerZ()) <= zone.radius() + buffer;
-        }
-        int dx = x - net.minecraft.util.Mth.clamp(x, zone.minX(), zone.maxX());
-        int dz = z - net.minecraft.util.Mth.clamp(z, zone.minZ(), zone.maxZ());
-        return Math.hypot(dx, dz) <= buffer;
     }
 
     private BlockPos offset(BlockPos from, int min, int max) {

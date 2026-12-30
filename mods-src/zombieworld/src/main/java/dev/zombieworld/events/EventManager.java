@@ -64,6 +64,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -295,7 +297,7 @@ public final class EventManager {
         long now = level.getGameTime();
         long trigger = now + 25L * 20L;
         EventClass eventClass = classAt(level, spot);
-        int delay = eventClass.unlockDelayTicks(random);
+        int delay = eventClass.unlockDelayTicks(EventType.AIRDROP, random);
         long unlock = trigger + delay;
         long expire = trigger + config.cleanupMinutes() * 1200L;
         EventData data = EventData.get(level.getServer());
@@ -853,6 +855,9 @@ public final class EventManager {
     }
 
     private boolean unlockEvent(ServerLevel city, EventData.ActiveEvent ev, EventData data) {
+        if (hasPendingGuards(city, ev, data)) {
+            return false;
+        }
         boolean announced = !ev.unlockAnnounced;
         if (announced) {
             var blockEntity = city.getBlockEntity(ev.pos);
@@ -882,6 +887,58 @@ public final class EventManager {
             }
         }
         return announced;
+    }
+
+    private static boolean hasPendingGuards(ServerLevel city, EventData.ActiveEvent ev, EventData data) {
+        if (!ev.guardLocked()) {
+            return false;
+        }
+        if (ev.needsGuardScan) {
+            for (Mob npc : city.getEntitiesOfClass(Mob.class, new AABB(ev.pos).inflate(64, 48, 64),
+                    mob -> mob.isAlive() && mob.getPersistentData().getInt(GUARD_ID_TAG) == ev.id)) {
+                ev.guards.add(npc.getUUID());
+            }
+            ev.needsGuardScan = false;
+            data.markDirty();
+        }
+        return ev.guardsRemaining() > 0 || ev.wavesSpawned < ev.totalWaves();
+    }
+
+    public void onGuardJoin(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getLevel() instanceof ServerLevel city
+                && event.getEntity() instanceof Mob mob && mob.isAlive()) {
+            updateLoadedGuard(city, mob, true);
+        }
+    }
+
+    public void onGuardLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel city && event.getEntity() instanceof Mob mob
+                && mob.getRemovalReason() != null && (mob.getRemovalReason().shouldDestroy()
+                || mob.getRemovalReason() == Entity.RemovalReason.CHANGED_DIMENSION)) {
+            updateLoadedGuard(city, mob, false);
+        }
+    }
+
+    public void onGuardDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel city) {
+            updateLoadedGuard(city, mob, false);
+        }
+    }
+
+    private static void updateLoadedGuard(ServerLevel city, Mob mob, boolean added) {
+        int id = mob.getPersistentData().getInt(GUARD_ID_TAG);
+        if (id <= 0 || !city.dimension().equals(CITY_KEY)) {
+            return;
+        }
+        EventData data = EventData.get(city.getServer());
+        for (var event : data.active()) {
+            if (event.id == id && event.guardLocked()) {
+                if (added ? event.guards.add(mob.getUUID()) : event.guards.remove(mob.getUUID())) {
+                    data.markDirty();
+                }
+                return;
+            }
+        }
     }
 
     private static void fillPrize(ServerLevel city, EventData.ActiveEvent ev,
@@ -945,6 +1002,12 @@ public final class EventManager {
                     && state.is(ModBlocks.MEDICAL_CRATE.get()))) {
                 continue;
             }
+            if (hasPendingGuards(level, ev, data)) {
+                String warning = ev.guardsRemaining() > 0 ? "Осталось охраны: " + ev.guardsRemaining() : "Подходит подкрепление";
+                player.displayClientMessage(Component.literal(warning), true);
+                event.setCanceled(true);
+                return;
+            }
             long leftTicks = ev.unlockGameTime - now;
             if (leftTicks > 0) {
                 player.displayClientMessage(Component.literal("§c" + ev.label()
@@ -1005,7 +1068,7 @@ public final class EventManager {
             return null;
         }
         EventClass eventClass = requestedClass == null ? classAt(city, target) : requestedClass;
-        int delay = eventClass.unlockDelayTicks(random);
+        int delay = eventClass.unlockDelayTicks(type, random);
         long now = city.getGameTime();
         int warnTicks = immediate ? 0 : config.warningSeconds() * 20;
         long trigger = now + warnTicks;
@@ -1218,7 +1281,8 @@ public final class EventManager {
                 ev.pos.getX() + 0.5, ev.pos.getY() + 0.5, ev.pos.getZ() + 0.5,
                 1, 0, 0, 0, 0);
         radio(city.getServer(), ev, " — приземлился у X≈" + ev.approxX + ", Z≈" + ev.approxZ
-                + ". Доступ через " + ev.unlockDelayTicks / 20 + " сек.");
+                + (ev.guardLocked() ? ". Доступ после зачистки и через " : ". Доступ через ")
+                + ev.unlockDelayTicks / 20 + " сек.");
     }
 
     private BlockPos findAirOnlyAdjacent(ServerLevel city, BlockPos origin, int dx, int dz) {
@@ -1287,6 +1351,10 @@ public final class EventManager {
                 state = SyncEventZonesPacket.STATE_LOCKED;
                 statusText = "Снижается на парашюте";
                 progress = 1.0f;
+            } else if (ev.guardLocked() && ev.guardsRemaining() > 0) {
+                state = SyncEventZonesPacket.STATE_LOCKED;
+                statusText = "Осталось охраны: " + ev.guardsRemaining();
+                progress = Math.min(1.0f, (float) Math.max(0, ev.unlockGameTime - now) / ev.unlockDelayTicks);
             } else if (now < ev.unlockGameTime) {
                 state = SyncEventZonesPacket.STATE_LOCKED;
                 long unlockTotal = Math.max(20L, ev.unlockDelayTicks);
@@ -1351,6 +1419,9 @@ public final class EventManager {
                 if (!guards.isEmpty()) {
                     for (Mob guard : guards) {
                         guard.getPersistentData().putLong(GUARD_POS_TAG, ev.pos.asLong());
+                        if (ev.guardLocked()) {
+                            ev.guards.add(guard.getUUID());
+                        }
                     }
                     radio(city.getServer(), ev, " — Чёрный Рассвет у груза, волна " + (wave + 1) + ".");
                     return;
@@ -1377,10 +1448,11 @@ public final class EventManager {
 
         int zombies = EventClass.between(composition, kind.zombiesMin, kind.zombiesMax);
         int runners = kind == EventClass.C4 ? 3 : kind == EventClass.C3 ? 1 : 0;
-        EntityType<?> runner = BuiltInRegistries.ENTITY_TYPE.getOptional(
-                ResourceLocation.fromNamespaceAndPath("zombies_plus", "runner_zombie")).orElse(EntityType.ZOMBIE);
+        EntityType<?> runner = zombieVariant("runner_zombie");
+        List<EntityType<?>> mix = ev.type == EventType.AIRDROP && kind == EventClass.C3
+                ? List.of(zombieVariant("brute_zombie"), zombieVariant("sword_zombie"), runner) : List.of();
         for (int i = 0; i < waveShare(zombies, wave, ev.totalWaves()); i++) {
-            spawnMobNear(city, ev, EntityType.ZOMBIE, 4, 11, false, false);
+            spawnMobNear(city, ev, i < mix.size() ? mix.get(i) : EntityType.ZOMBIE, 4, 11, false, false);
         }
         for (int i = 0; i < waveShare(kind.elites, wave, ev.totalWaves()); i++) {
             spawnMobNear(city, ev, EntityType.ZOMBIE, 4, 11, true, false);
@@ -1388,6 +1460,11 @@ public final class EventManager {
         for (int i = 0; i < waveShare(runners, wave, ev.totalWaves()); i++) {
             spawnMobNear(city, ev, runner, 4, 11, false, false);
         }
+    }
+
+    private static EntityType<?> zombieVariant(String id) {
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath("zombies_plus", id))
+                .orElse(EntityType.ZOMBIE);
     }
 
     private static int waveShare(int total, int wave, int waves) {
@@ -1439,8 +1516,12 @@ public final class EventManager {
                     zmb.setHealth(zmb.getMaxHealth());
                 }
             }
-            city.addFreshEntity(entity);
-            return;
+            if (city.addFreshEntity(entity)) {
+                if (ev.guardLocked()) {
+                    ev.guards.add(entity.getUUID());
+                }
+                return;
+            }
         }
     }
 

@@ -23,5 +23,5 @@
   "message.zombieworld.vault.locked": "Заперт",
   "message.zombieworld.vault.unlocked": "Открыт",
   "message.zombieworld.vault.info": "%1$s | Ключ: %2$s | Респавн: %3$s мин (0 = выкл.) | Осталось: %4$s с",
-  "message.zombieworld.vault.changed": "Ключ ящика: %1$s. Респавн: %2$s мин (0 = выкл.)."
+  "message.zombieworld.vault.changed": "Ключ ящика: %1$s. Задержка респавна: %2$s мин."
 }

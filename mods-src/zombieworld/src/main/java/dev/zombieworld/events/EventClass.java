@@ -41,7 +41,10 @@ public enum EventClass implements StringRepresentable {
         return chatColor;
     }
 
-    int unlockDelayTicks(Random random) {
+    int unlockDelayTicks(EventType type, Random random) {
+        if (type == EventType.AIRDROP && this == C3) {
+            return 90 * 20;
+        }
         return between(random, delayMin, delayMax) * 20;
     }
 

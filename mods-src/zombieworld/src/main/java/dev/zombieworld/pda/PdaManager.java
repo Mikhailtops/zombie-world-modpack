@@ -137,6 +137,10 @@ public final class PdaManager {
                 eventState = SyncEventZonesPacket.STATE_LOCKED;
                 status = "Снижается";
                 secondsLeft = 0;
+            } else if (ev.guardLocked() && ev.guardsRemaining() > 0) {
+                eventState = SyncEventZonesPacket.STATE_LOCKED;
+                status = "Охрана: " + ev.guardsRemaining();
+                secondsLeft = (int) Math.max(0, (ev.unlockGameTime - now) / 20L);
             } else if (now < ev.unlockGameTime) {
                 eventState = SyncEventZonesPacket.STATE_LOCKED;
                 status = "Заблокирован";

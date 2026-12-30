@@ -28,12 +28,19 @@ public final class ZoneData extends SavedData {
             int radius
     ) {
         public boolean contains(int x, int z) {
+            return contains(x, z, 0);
+        }
+
+        public boolean contains(int x, int z, int buffer) {
             if (shape == Shape.CIRCLE) {
                 long dx = (long) x - centerX;
                 long dz = (long) z - centerZ;
-                return dx * dx + dz * dz <= (long) radius * radius;
+                long r = (long) radius + buffer;
+                return dx * dx + dz * dz <= r * r;
             }
-            return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
+            long dx = Math.max(0L, Math.max((long) minX - x, (long) x - maxX));
+            long dz = Math.max(0L, Math.max((long) minZ - z, (long) z - maxZ));
+            return dx * dx + dz * dz <= (long) buffer * buffer;
         }
 
         public long area() {

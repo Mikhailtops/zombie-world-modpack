@@ -21,11 +21,15 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 
@@ -109,6 +113,62 @@ public final class ZoneManager {
         return mgr.resolve(server, x, z).tier();
     }
 
+    public static boolean isSafe(ServerLevel level, BlockPos pos) {
+        return level.dimension().equals(CITY_KEY) && protectedAt(ZoneData.get(level.getServer()).all(), pos, 0);
+    }
+
+    private static boolean protectedAt(List<ZoneData.ZoneEntry> zones, BlockPos pos, int buffer) {
+        for (var zone : zones) {
+            if (zone.tier().isSafe() && zone.contains(pos.getX(), pos.getZ(), buffer)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean bypass(Player player) {
+        return player.isCreative() || player.hasPermissions(2);
+    }
+
+    public void onBreak(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && !bypass(event.getPlayer()) && isSafe(level, event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    public void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player player)
+                || bypass(player)) {
+            return;
+        }
+        boolean protectedBlock = event instanceof BlockEvent.EntityMultiPlaceEvent multi
+                ? multi.getReplacedBlockSnapshots().stream().anyMatch(snapshot -> isSafe(level, snapshot.getPos()))
+                : isSafe(level, event.getPos());
+        if (protectedBlock) {
+            event.setCanceled(true);
+        }
+    }
+
+    public void onExplosion(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(CITY_KEY)) {
+            return;
+        }
+        if (event.getExplosion().getIndirectSourceEntity() instanceof Player player && bypass(player)) {
+            return;
+        }
+        var zones = ZoneData.get(level.getServer()).all();
+        event.getAffectedBlocks().removeIf(pos -> protectedAt(zones, pos, 0));
+    }
+
+    public void onMonsterJoin(EntityJoinLevelEvent event) {
+        if (!event.loadedFromDisk() && event.getEntity() instanceof Monster monster
+                && event.getLevel() instanceof ServerLevel level && level.dimension().equals(CITY_KEY)
+                && protectedAt(ZoneData.get(level.getServer()).all(), monster.blockPosition(), 4)) {
+            // Some mod and command entry points insert an entity without calling Forge finalize-spawn.
+            event.setCanceled(true);
+        }
+    }
+
     public ResolvedZone resolve(MinecraftServer server, int x, int z) {
         ZoneData.ZoneEntry best = ZoneData.get(server).all().stream()
                 .filter(entry -> entry.contains(x, z))
@@ -149,24 +209,23 @@ public final class ZoneManager {
     }
 
     public void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) {
-            return;
-        }
+        ServerLevel level = event.getLevel().getLevel();
         if (!level.dimension().location().equals(CITY_ID)) {
             return;
         }
         if (!(event.getEntity() instanceof Monster monster)) {
             return;
         }
+        BlockPos pos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
+        if (protectedAt(ZoneData.get(level.getServer()).all(), pos, 4)) {
+            event.setSpawnCancelled(true);
+            return;
+        }
         MobSpawnType type = event.getSpawnType();
         if (type == MobSpawnType.COMMAND || type == MobSpawnType.SPAWN_EGG) {
             return;
         }
-        ZoneTier tier = resolve(level.getServer(), (int) event.getX(), (int) event.getZ()).tier();
-        if (tier.isSafe()) {
-            event.setSpawnCancelled(true);
-            return;
-        }
+        ZoneTier tier = resolve(level.getServer(), pos.getX(), pos.getZ()).tier();
         if (tier == ZoneTier.T2) {
             addBaseBonus(monster.getAttribute(Attributes.MAX_HEALTH), config.t2HealthBonus());
             addBaseBonus(monster.getAttribute(Attributes.MOVEMENT_SPEED), config.t2SpeedBonus());

@@ -8,7 +8,7 @@ import dev.zombieworld.factions.Faction;
 import dev.zombieworld.factions.TrustTier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +23,11 @@ import net.minecraftforge.fml.loading.FMLPaths;
 final class ShopCatalog {
     static final int MAX_OFFERS = 128;
     static final List<Faction> FACTIONS = List.of(Faction.OPLOT, Faction.KORDON, Faction.STERVYATNIKI);
+    private static final Map<String, Faction> CATALOGS = Map.of(
+            "oplot", Faction.OPLOT, "oplot_karp", Faction.OPLOT,
+            "oplot_sokolov", Faction.OPLOT, "oplot_lavrov", Faction.OPLOT,
+            "kordon", Faction.KORDON, "kordon_klimov", Faction.KORDON,
+            "kordon_shram", Faction.KORDON, "stervyatniki", Faction.STERVYATNIKI);
 
     record Offer(String id, ItemStack item, int count, int basePrice, int minTrust, String label) {
         boolean matches(ItemStack stack) {
@@ -60,10 +65,11 @@ final class ShopCatalog {
         }
     }
 
-    private final Map<Faction, Shop> shops = new EnumMap<>(Faction.class);
+    private final Map<String, Shop> shops = new HashMap<>();
 
-    Shop get(Faction faction) {
-        return shops.getOrDefault(faction, empty(faction));
+    Shop get(Faction faction, String key) {
+        Shop selected = shops.get(key);
+        return selected != null ? selected : shops.getOrDefault(faction.id(), empty(faction));
     }
 
     private static Shop empty(Faction faction) {
@@ -81,10 +87,12 @@ final class ShopCatalog {
         }
         try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             JsonObject shops = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("shops");
-            for (Faction faction : FACTIONS) {
-                if (shops.has(faction.id())) {
+            for (var catalog : CATALOGS.entrySet()) {
+                String key = catalog.getKey();
+                Faction faction = catalog.getValue();
+                if (shops.has(key)) {
                     try {
-                        var json = shops.getAsJsonObject(faction.id());
+                        var json = shops.getAsJsonObject(key);
                         var fallback = empty(faction);
                         String theme = string(json, "theme", fallback.theme(), 16);
                         if (!List.of("oplot", "kordon", "sterv").contains(theme)) {
@@ -93,13 +101,12 @@ final class ShopCatalog {
                         String color = string(json, "accent", "#89978D", 7);
                         int accent = color.matches("#[0-9a-fA-F]{6}")
                                 ? 0xFF000000 | Integer.parseInt(color.substring(1), 16) : fallback.accent();
-                        result.shops.put(faction, new Shop(string(json, "title", fallback.title(), 96),
+                        result.shops.put(key, new Shop(string(json, "title", fallback.title(), 96),
                                 string(json, "subtitle", "", 120), theme, accent,
-                                readOffers(json.getAsJsonArray("buy"), faction, "buy"),
-                                readOffers(json.getAsJsonArray("sell"), faction, "sell")));
+                                readOffers(json.getAsJsonArray("buy"), key, "buy"),
+                                readOffers(json.getAsJsonArray("sell"), key, "sell")));
                     } catch (RuntimeException invalid) {
-                        logger.warn("Invalid shop '{}' in zombieworld-shops.json; using an empty shop: {}",
-                                faction.id(), invalid.getMessage());
+                        logger.warn("Invalid shop '{}' in zombieworld-shops.json: {}", key, invalid.getMessage());
                     }
                 }
             }
@@ -114,7 +121,7 @@ final class ShopCatalog {
         return result;
     }
 
-    private static Map<String, Offer> readOffers(JsonArray entries, Faction faction, String direction) {
+    private static Map<String, Offer> readOffers(JsonArray entries, String key, String direction) {
         Map<String, Offer> offers = new LinkedHashMap<>();
         if (entries == null) {
             return offers;
@@ -144,7 +151,7 @@ final class ShopCatalog {
                 offers.put(id, new Offer(id, icon, count, price, trust,
                         string(json, "label", icon.getHoverName().getString(), 96)));
             } catch (Exception invalid) {
-                LogUtils.getLogger().warn("Skipping shop {} {} offer #{}: {}", faction.id(), direction, i + 1,
+                LogUtils.getLogger().warn("Skipping shop {} {} offer #{}: {}", key, direction, i + 1,
                         invalid.getMessage());
             }
         }

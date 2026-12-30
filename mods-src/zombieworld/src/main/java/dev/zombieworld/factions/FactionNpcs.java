@@ -4,6 +4,7 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.items.WalletItem;
 import dev.zombieworld.patrols.EasyNpcSpawner;
 import dev.zombieworld.patrols.PatrolManager;
+import dev.zombieworld.zones.ZoneManager;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Locale;
@@ -18,6 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -25,6 +28,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -46,7 +51,82 @@ public final class FactionNpcs {
     private final Map<UUID, Integer> strafeDir = new HashMap<>();
     private final Map<UUID, Integer> strafeNextSwitch = new HashMap<>();
     private final Map<Mob, Retaliation> retaliation = new WeakHashMap<>();
+    private final Map<UUID, Mob> roamingBandits = new HashMap<>();
+    private final Map<GreetingKey, Integer> greetings = new HashMap<>();
+    private static FactionNpcs instance;
     private record Retaliation(UUID player, int expires) {}
+    private record GreetingKey(UUID player, UUID npc) {}
+
+    public FactionNpcs() {
+        instance = this;
+    }
+
+    private enum Greeting {
+        VOLKOV("волков", "[Волков] Добро пожаловать в Оплот.", "voice_oplot_greet"),
+        SOKOLOV("соколов", "[Соколов] Нужна медицинская помощь?", "voice_oplot_medic"),
+        GROMOV("громов", "[Громов] На Кордоне держите оружие опущенным.", "voice_kordon_halt"),
+        VORON("ворон", "[Ворон] Привет. Что ищешь?", "voice_sterv_greet");
+
+        final String surname;
+        final String message;
+        final SoundEvent sound;
+
+        Greeting(String surname, String message, String sound) {
+            this.surname = surname;
+            this.message = message;
+            this.sound = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("zombieworld", sound));
+        }
+
+        static Greeting forNpc(Entity npc) {
+            if (!isHumanoid(npc)) {
+                return null;
+            }
+            String name = FactionNpcs.name(npc);
+            for (Greeting greeting : values()) {
+                if (name.contains(greeting.surname)) {
+                    return greeting;
+                }
+            }
+            return null;
+        }
+    }
+
+    private record GreetingActions(Method has, Method getSet, Method set, Object trigger, Object empty) {
+        private static GreetingActions api;
+        private static boolean resolved;
+
+        static void suppress(Entity npc) {
+            if (!resolved) {
+                resolved = true;
+                try {
+                    Class<?> capability = Class.forName("de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable");
+                    Method getSet = capability.getMethod("getActionEventSet");
+                    for (Method setter : getSet.getReturnType().getMethods()) {
+                        if (setter.getName().equals("setActionEvent") && setter.getParameterCount() == 2) {
+                            Class<?> trigger = setter.getParameterTypes()[0];
+                            api = new GreetingActions(capability.getMethod("hasActionEvent", trigger), getSet, setter,
+                                    trigger.getField("ON_DISTANCE_CLOSE").get(null),
+                                    setter.getParameterTypes()[1].getConstructor().newInstance());
+                            break;
+                        }
+                    }
+                } catch (ReflectiveOperationException | LinkageError failure) {
+                    LOGGER.warn("Could not suppress Easy NPC distance greetings", failure);
+                }
+            }
+            if (api == null || !api.has.getDeclaringClass().isInstance(npc)) {
+                return;
+            }
+            try {
+                if ((boolean) api.has.invoke(npc, api.trigger)) {
+                    api.set.invoke(api.getSet.invoke(npc), api.trigger, api.empty);
+                }
+            } catch (ReflectiveOperationException | LinkageError failure) {
+                LOGGER.warn("Could not disable Easy NPC distance greetings", failure);
+                api = null;
+            }
+        }
+    }
 
     private static final class EasyNpcApi {
         private static final Method FACTION = find();
@@ -95,7 +175,18 @@ public final class FactionNpcs {
         return raw == null || raw.isBlank() ? null : Faction.byId(raw.strip());
     }
 
-    public static Faction merchant(Entity npc) {
+    public record Merchant(Faction faction, String catalog) {}
+
+    private record ShopRole(Faction faction, String catalog, String surname) {}
+
+    private static final java.util.List<ShopRole> SHOP_ROLES = java.util.List.of(
+            new ShopRole(Faction.OPLOT, "oplot_karp", "карп"),
+            new ShopRole(Faction.OPLOT, "oplot_sokolov", "соколов"),
+            new ShopRole(Faction.OPLOT, "oplot_lavrov", "лавров"),
+            new ShopRole(Faction.KORDON, "kordon_klimov", "климов"),
+            new ShopRole(Faction.KORDON, "kordon_shram", "шрам"));
+
+    public static Merchant merchant(Entity npc) {
         if (!isHumanoid(npc) || !npc.isAlive()) {
             return null;
         }
@@ -103,19 +194,17 @@ public final class FactionNpcs {
         if (faction == null || faction == Faction.BLACK_DAWN) {
             return null;
         }
-        if (npc.getTags().contains("zw_shop") || npc.getTags().contains("zw_shop_" + faction.id())) {
-            return faction;
-        }
         String name = name(npc);
-        if (name.contains("охранник")) {
-            return null;
+        for (var role : SHOP_ROLES) {
+            if (role.faction() == faction && (npc.getTags().contains("zw_shop_" + role.catalog())
+                    || !name.contains("охранник") && name.contains(role.surname()))) {
+                return new Merchant(faction, role.catalog());
+            }
         }
-        return switch (faction) {
-            case OPLOT -> hasName(name, "карп", "соколов", "лавров") ? faction : null;
-            case KORDON -> hasName(name, "лавров", "климов", "шрам") ? faction : null;
-            case STERVYATNIKI -> hasName(name, "ворон", "ржавый") ? faction : null;
-            case BLACK_DAWN -> null;
-        };
+        boolean tagged = npc.getTags().contains("zw_shop") || npc.getTags().contains("zw_shop_" + faction.id());
+        boolean named = !name.contains("охранник") && (faction == Faction.STERVYATNIKI && hasName(name, "ворон", "ржавый")
+                || faction == Faction.KORDON && name.contains("лавров"));
+        return tagged || named ? new Merchant(faction, faction.id()) : null;
     }
 
     public static boolean keepDefaultDialogue(Entity npc) {
@@ -178,8 +267,8 @@ public final class FactionNpcs {
                         && faction(mob) == faction);
         for (Mob ally : allies) {
             LivingEntity cur = ally.getTarget();
-            if (cur == null || !cur.isAlive()
-                    || ally.distanceToSqr(attacker) < ally.distanceToSqr(cur) * 0.75) {
+            if (ally.getSensing().hasLineOfSight(attacker) && (cur == null || !cur.isAlive()
+                    || ally.distanceToSqr(attacker) < ally.distanceToSqr(cur) * 0.75)) {
                 ally.setTarget(attacker);
             }
         }
@@ -190,14 +279,15 @@ public final class FactionNpcs {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        if (now % 4 == 0) {
+        if (now % 8 == 0) {
             tickTacticalMovement(event, now);
         }
         if (now % 35 != 0) {
             return;
         }
         FactionData reputation = FactionData.get(event.getServer());
-        tickRoamingBandits(event.getServer(), reputation, now);
+        tickRoamingBandits(reputation, now);
+        tickGreetings(event.getServer(), now);
         Map<Mob, ServerPlayer> nearest = new HashMap<>();
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (!playable(player)) {
@@ -272,39 +362,91 @@ public final class FactionNpcs {
         return attack != null && attack.expires() > now && attack.player().equals(player.getUUID());
     }
 
-    private void tickRoamingBandits(MinecraftServer server, FactionData reputation, int now) {
-        int friendly = PatrolManager.instance().config().roamingBanditFriendlyRep();
-        retaliation.entrySet().removeIf(entry -> entry.getKey().isRemoved() || now >= entry.getValue().expires());
-        for (ServerLevel level : server.getAllLevels()) {
-            for (Entity entity : level.getAllEntities()) {
-                if (!(entity instanceof Mob mob) || !roaming(mob) || !mob.isAlive() || !isEasyNpc(mob)) {
+    public static void trackSpawnedBandit(Mob mob) {
+        if (instance != null && mob.level() instanceof ServerLevel && mob.isAlive() && roaming(mob) && isEasyNpc(mob)) {
+            instance.roamingBandits.put(mob.getUUID(), mob);
+        }
+    }
+
+    public void entityJoined(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof Mob mob) {
+            trackSpawnedBandit(mob);
+            if (Greeting.forNpc(mob) != null) {
+                GreetingActions.suppress(mob);
+            }
+        }
+    }
+
+    public void entityLeft(EntityLeaveLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof Mob mob) {
+            roamingBandits.remove(mob.getUUID(), mob);
+        }
+    }
+
+    public void onRoamingDeath(LivingDeathEvent event) {
+        if (event.getEntity().level() instanceof ServerLevel) {
+            roamingBandits.remove(event.getEntity().getUUID(), event.getEntity());
+            roamingDeath(event);
+        }
+    }
+
+    private void tickGreetings(MinecraftServer server, int now) {
+        greetings.values().removeIf(expiry -> expiry <= now);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+            if (!player.isAlive() || player.isSpectator() || !level.dimension().location().equals(ZoneManager.CITY_ID)) {
+                continue;
+            }
+            for (Mob npc : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(8),
+                    mob -> mob.isAlive() && isHumanoid(mob) && mob.distanceToSqr(player) <= 64)) {
+                Greeting greeting = Greeting.forNpc(npc);
+                if (greeting == null) {
                     continue;
                 }
-                LivingEntity nearest = null;
-                double rangeSq = 24 * 24;
-                for (ServerPlayer player : level.players()) {
-                    double distance = mob.distanceToSqr(player);
-                    if (distance <= rangeSq && playable(player)
-                            && (reputation.getPlayerScore(player, Faction.STERVYATNIKI) < friendly
-                            || retaliating(mob, player, now))) {
-                        nearest = player;
+                GreetingActions.suppress(npc);
+                if (player.hasLineOfSight(npc)
+                        && greetings.putIfAbsent(new GreetingKey(player.getUUID(), npc.getUUID()), now + 3600) == null) {
+                    player.sendSystemMessage(Component.literal(greeting.message));
+                    player.playNotifySound(greeting.sound, SoundSource.VOICE, 0.8f, 1.0f);
+                }
+            }
+        }
+    }
+
+    private void tickRoamingBandits(FactionData reputation, int now) {
+        int friendly = PatrolManager.instance().config().roamingBanditFriendlyRep();
+        retaliation.entrySet().removeIf(entry -> entry.getKey().isRemoved() || now >= entry.getValue().expires());
+        var iterator = roamingBandits.values().iterator();
+        while (iterator.hasNext()) {
+            Mob mob = iterator.next();
+            if (!(mob.level() instanceof ServerLevel level) || !roaming(mob) || !mob.isAlive()) {
+                iterator.remove();
+                continue;
+            }
+            LivingEntity nearest = null;
+            double rangeSq = 24 * 24;
+            for (ServerPlayer player : level.players()) {
+                double distance = mob.distanceToSqr(player);
+                if (distance <= rangeSq && playable(player)
+                        && (reputation.getPlayerScore(player, Faction.STERVYATNIKI) < friendly
+                        || retaliating(mob, player, now))) {
+                    nearest = player;
+                    rangeSq = distance;
+                }
+            }
+            for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(24),
+                    target -> target != mob && target.isAlive() && isEasyNpc(target))) {
+                double distance = mob.distanceToSqr(other);
+                if (distance <= rangeSq) {
+                    Faction faction = faction(other);
+                    if (faction == Faction.OPLOT || faction == Faction.KORDON || faction == Faction.BLACK_DAWN) {
+                        nearest = other;
                         rangeSq = distance;
                     }
                 }
-                for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(24),
-                        target -> target != mob && target.isAlive() && isEasyNpc(target))) {
-                    double distance = mob.distanceToSqr(other);
-                    if (distance <= rangeSq) {
-                        Faction faction = faction(other);
-                        if (faction == Faction.OPLOT || faction == Faction.KORDON || faction == Faction.BLACK_DAWN) {
-                            nearest = other;
-                            rangeSq = distance;
-                        }
-                    }
-                }
-                if (mob.getTarget() != nearest) {
-                    mob.setTarget(nearest);
-                }
+            }
+            if (mob.getTarget() != nearest) {
+                mob.setTarget(nearest);
             }
         }
     }
@@ -363,6 +505,9 @@ public final class FactionNpcs {
         java.util.Set<UUID> seen = new java.util.HashSet<>();
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             var level = player.serverLevel();
+            if (ZoneManager.isSafe(level, player.blockPosition())) {
+                continue;
+            }
             var nearby = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32),
                     mob -> mob.isAlive() && isEasyNpc(mob) && armed(mob) && mob.getTarget() != null);
             for (Mob mob : nearby) {
@@ -370,7 +515,9 @@ public final class FactionNpcs {
                     continue;
                 }
                 LivingEntity target = mob.getTarget();
-                if (target == null || !target.isAlive() || !mob.getSensing().hasLineOfSight(target)) {
+                if (target == null || !target.isAlive()
+                        || target instanceof ServerPlayer && ZoneManager.isSafe(level, target.blockPosition())
+                        || !mob.getSensing().hasLineOfSight(target)) {
                     continue;
                 }
                 double distSq = mob.distanceToSqr(target);
@@ -437,6 +584,8 @@ public final class FactionNpcs {
         strafeDir.clear();
         strafeNextSwitch.clear();
         retaliation.clear();
+        roamingBandits.clear();
+        greetings.clear();
     }
 
     public static void roamingDeath(LivingDeathEvent event) {

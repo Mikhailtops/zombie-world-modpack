@@ -77,7 +77,9 @@ public final class ZombieWorld {
         forgeBus.addListener(factionNpcs::tick);
         forgeBus.addListener(factionNpcs::logout);
         forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::drops);
-        forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::roamingDeath);
+        forgeBus.addListener(EventPriority.LOWEST, factionNpcs::onRoamingDeath);
+        forgeBus.addListener(EventPriority.LOWEST, factionNpcs::entityJoined);
+        forgeBus.addListener(factionNpcs::entityLeft);
         forgeBus.addListener(factionNpcs::serverStopping);
 
         var events = new EventManager();
@@ -90,6 +92,9 @@ public final class ZombieWorld {
         forgeBus.addListener(events::serverTick);
         forgeBus.addListener(events::interactBlock);
         forgeBus.addListener(events::onEntityDeath);
+        forgeBus.addListener(EventPriority.LOWEST, events::onGuardDeath);
+        forgeBus.addListener(EventPriority.LOWEST, events::onGuardJoin);
+        forgeBus.addListener(events::onGuardLeave);
         forgeBus.addListener(EventPriority.LOWEST, events::onSkirmishDeath);
 
         var zones = new ZoneManager();
@@ -100,7 +105,11 @@ public final class ZombieWorld {
         forgeBus.addListener(zones::playerLoggedIn);
         forgeBus.addListener(zones::playerLoggedOut);
         forgeBus.addListener(zones::serverTick);
-        forgeBus.addListener(zones::onFinalizeSpawn);
+        forgeBus.addListener(EventPriority.HIGH, zones::onBreak);
+        forgeBus.addListener(EventPriority.HIGH, zones::onPlace);
+        forgeBus.addListener(EventPriority.LOWEST, zones::onExplosion);
+        forgeBus.addListener(EventPriority.LOWEST, true, zones::onFinalizeSpawn);
+        forgeBus.addListener(EventPriority.HIGH, zones::onMonsterJoin);
 
         var patrols = new PatrolManager();
         forgeBus.addListener(patrols::register);

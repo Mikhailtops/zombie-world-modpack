@@ -1,10 +1,14 @@
 package dev.zombieworld.events;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -33,6 +37,8 @@ public final class EventData extends SavedData {
         public int wavesSpawned;
         public long lastWaveTick;
         public boolean blackDawnAirdrop;
+        final Set<UUID> guards = new HashSet<>();
+        boolean needsGuardScan;
         Skirmish skirmish;
         public final List<BlockPos> debris = new ArrayList<>();
 
@@ -60,6 +66,14 @@ public final class EventData extends SavedData {
 
         public String label() {
             return type.displayName() + " [" + eventClass.name() + "] #" + id;
+        }
+
+        public boolean guardLocked() {
+            return type == EventType.AIRDROP && eventClass.ordinal() >= EventClass.C3.ordinal() && !unlockAnnounced;
+        }
+
+        public int guardsRemaining() {
+            return guards.size();
         }
 
         public int totalWaves() {
@@ -159,6 +173,11 @@ public final class EventData extends SavedData {
             t.putInt("wavesSpawned", e.wavesSpawned);
             t.putLong("lastWaveTick", e.lastWaveTick);
             t.putBoolean("blackDawnAirdrop", e.blackDawnAirdrop);
+            if (!e.needsGuardScan && (e.guardLocked() || !e.guards.isEmpty())) {
+                ListTag guards = new ListTag();
+                e.guards.forEach(uuid -> guards.add(NbtUtils.createUUID(uuid)));
+                t.put("guards", guards);
+            }
             if (e.skirmish != null) {
                 t.put("skirmish", e.skirmish.save());
             }
@@ -201,19 +220,25 @@ public final class EventData extends SavedData {
                 phase = Phase.ACTIVE;
             }
             EventClass eventClass = EventClass.byId(t.getString("eventClass"));
+            int delay = t.contains("unlockDelayTicks") ? t.getInt("unlockDelayTicks")
+                    : type == EventType.AIRDROP ? 1200 : 0;
+            long unlock = t.getLong("unlock");
+            if (type == EventType.AIRDROP && eventClass == EventClass.C3 && delay < 1800) {
+                unlock += 1800 - delay;
+                delay = 1800;
+            }
             ActiveEvent ev = new ActiveEvent(
                     t.getInt("id"),
                     type,
                     eventClass == null ? EventClass.C2 : eventClass,
-                    t.contains("unlockDelayTicks") ? t.getInt("unlockDelayTicks")
-                            : type == EventType.AIRDROP ? 1200 : 0,
+                    delay,
                     t.contains("guardSeed") ? t.getLong("guardSeed") : t.getInt("id"),
                     BlockPos.of(t.getLong("pos")),
                     t.getInt("approxX"),
                     t.getInt("approxZ"),
                     phase,
                     t.getLong("trigger"),
-                    t.getLong("unlock"),
+                    unlock,
                     t.getLong("expire")
             );
             ev.unlockAnnounced = t.getBoolean("unlockAnnounced")
@@ -225,6 +250,14 @@ public final class EventData extends SavedData {
                     ? ev.totalWaves() : t.getInt("wavesSpawned");
             ev.lastWaveTick = t.getLong("lastWaveTick");
             ev.blackDawnAirdrop = t.getBoolean("blackDawnAirdrop");
+            ev.needsGuardScan = ev.guardLocked() && ev.landed && !t.contains("guards", Tag.TAG_LIST);
+            for (Tag guard : t.getList("guards", Tag.TAG_INT_ARRAY)) {
+                try {
+                    ev.guards.add(NbtUtils.loadUUID(guard));
+                } catch (IllegalArgumentException malformed) {
+                    ev.needsGuardScan = true;
+                }
+            }
             if (t.contains("skirmish", Tag.TAG_COMPOUND)) {
                 ev.skirmish = Skirmish.load(t.getCompound("skirmish"));
             }

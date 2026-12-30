@@ -90,6 +90,14 @@ public final class VaultCrateBlock extends BaseEntityBlock {
     }
 
     @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (level instanceof ServerLevel serverLevel && !state.is(oldState.getBlock())) {
+            Vaults.trackPoolPlacement(serverLevel, pos, state.getValue(TIER));
+        }
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
             if (level instanceof ServerLevel serverLevel) {
