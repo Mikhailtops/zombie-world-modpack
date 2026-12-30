@@ -3729,6 +3729,10 @@ file = "config/zombies_plus.json5"
 hash = "867a450a85932eaca2d4a41d79c36271f2f855cfdca34574638aa23df2b63bf9"
 
 [[files]]
+file = "config/zombieworld-economy.json"
+hash = "4d8811ab10518f4160413a020c09228578e4e3be7ec70ae8ebe3d0b43a8a7d5a"
+
+[[files]]
 file = "config/zombieworld-events.json"
 hash = "cf79c73164a62deffaa9f5d7ccd9f4537a36ee1d3c2bba385b83457df18493b3"
 
@@ -3741,8 +3745,16 @@ file = "config/zombieworld-patrols.json"
 hash = "5c30e20d26696c99dbc1d11590a0478bfdc731dcf7d68effdb0b3b153ed73aa0"
 
 [[files]]
+file = "config/zombieworld-pda-market.json"
+hash = "1498b21ce9d0483314f86355bf3d55e9c1bf00c17bcfcb098a3769bb11b98523"
+
+[[files]]
 file = "config/zombieworld-shops.json"
 hash = "31a1d8d089975abc3c52ac255596b34fc9b12769b252b0bbc018522fc6b88a8c"
+
+[[files]]
+file = "config/zombieworld-towers.json"
+hash = "48cb92ecbceb622d8448cf056353bd4b2063540d39feafc2c9d17fe6612fc090"
 
 [[files]]
 file = "config/zombieworld-zones.json"

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "zombieworld:block/radio_tower_top_off",
+    "bottom": "zombieworld:block/radio_tower_bottom",
+    "front": "zombieworld:block/radio_tower_front_off",
+    "side": "zombieworld:block/radio_tower_side_off",
+    "particle": "zombieworld:block/radio_tower_side_off"
+  }
+}

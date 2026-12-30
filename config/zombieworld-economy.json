@@ -1,0 +1,31 @@
+{
+  "_comment": "Zombie World 0.16.0 dynamic supply/demand economy config. Pressure per itemId ranges [-1.0 .. +1.0].",
+  "enabled": true,
+  "maxBuyIncreasePercent": 40,
+  "maxBuyDiscountPercent": 20,
+  "maxSellIncreasePercent": 25,
+  "maxSellDropPercent": 40,
+  "maxSellToBuyRatio": 0.80,
+  "pdaDeliveryMarkupPercent": 45,
+  "pdaTowerExtraMarkupPercent": 15,
+  "defaultBuyPressurePerUnit": 0.035,
+  "defaultSellPressurePerUnit": 0.045,
+  "fastSaturationItems": {
+    "farmersdelight:raw_pasta": 0.025,
+    "farmersdelight:rice": 0.025,
+    "minecraft:bread": 0.030,
+    "minecraft:paper": 0.020,
+    "minecraft:string": 0.025,
+    "marbledsfirstaid:cloth": 0.025
+  },
+  "recoveryIntervalMinutes": 15,
+  "recoveryStep": 0.12,
+  "scope": "per_faction",
+  "radioMarketEvents": {
+    "enabled": true,
+    "intervalMinMinutes": 45,
+    "intervalMaxMinutes": 75,
+    "durationMinutes": 20,
+    "bonusPercent": 25
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "_comment": "Zombie World 0.16.0 Radio Tower relay configuration. Active towers enable PDA market outside SAFE zones with height-based coverage radius.",
+  "radiusByHeight": {
+    "enabled": true,
+    "baseY": 80,
+    "baseRadius": 100,
+    "blocksPerYAbove": 4.0,
+    "penaltyPerYBelow": 4.0,
+    "minRadius": 64,
+    "maxRadius": 320
+  },
+  "defaultRadiusBlocks": 100,
+  "maxFuelMinutes": 1440,
+  "startingFuelMinutes": 0,
+  "requireRepairOnce": true,
+  "repairCost": [
+    { "item": "mcore:steel_ingot", "count": 2 },
+    { "item": "kubejs:circuit_board", "count": 1 },
+    { "item": "minecraft:copper_ingot", "count": 2 }
+  ],
+  "fuelItems": [
+    { "item": "minecraft:coal", "minutes": 30 },
+    { "item": "minecraft:charcoal", "minutes": 30 },
+    { "item": "minecraft:coal_block", "minutes": 270 },
+    { "item": "create:brass_ingot", "minutes": 60 },
+    { "item": "mcore:titanium_ingot", "minutes": 180 }
+  ],
+  "protectNonCreativeBreak": true,
+  "showRadiusOnXaeroMap": true
+}

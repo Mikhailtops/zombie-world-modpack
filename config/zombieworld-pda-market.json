@@ -1,0 +1,35 @@
+{
+  "_comment": "Zombie World 0.16.0 PDA emergency delivery market. Base prices are BEFORE pdaDeliveryMarkupPercent (+45%) and pdaTowerExtraMarkupPercent (+15%). No guns, armor, attachments, keycards, or selling (base exclusive).",
+  "categories": [
+    { "id": "medical",  "title": "Медицина" },
+    { "id": "ammo",     "title": "Патроны" },
+    { "id": "field",    "title": "Полевое" },
+    { "id": "special",  "title": "Спецзаказы" }
+  ],
+  "offers": [
+    { "id": "pda_bandaid",    "category": "medical", "title": "Пластыри ×4",        "item": "marbledsfirstaid:bandaid",       "count": 4,  "basePrice": 15,  "minRep": 0 },
+    { "id": "pda_bandages",   "category": "medical", "title": "Бинты ×2",           "item": "marbledsfirstaid:bandages",      "count": 2,  "basePrice": 25,  "minRep": 0 },
+    { "id": "pda_pain_pills", "category": "medical", "title": "Обезболивающее ×2",  "item": "marbledsfirstaid:pain_pills",    "count": 2,  "basePrice": 30,  "minRep": 0 },
+    { "id": "pda_first_aid",  "category": "medical", "title": "Аптечка",            "item": "marbledsfirstaid:first_aid_kit", "count": 1,  "basePrice": 50,  "minRep": 0 },
+    { "id": "pda_antidote",   "category": "medical", "title": "Антидот",            "item": "marbledsfirstaid:antidote",      "count": 1,  "basePrice": 65,  "minRep": 0 },
+    { "id": "pda_medkit",     "category": "medical", "title": "Медкит",             "item": "marbledsfirstaid:medkit",        "count": 1,  "basePrice": 80,  "minRep": 0 },
+    { "id": "pda_bread",      "category": "medical", "title": "Сухпаёк (хлеб ×4)",  "item": "minecraft:bread",                "count": 4,  "basePrice": 12,  "minRep": 0 },
+
+    { "id": "pda_9mm",        "category": "ammo",    "title": "Патроны 9mm ×24",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:9mm\"}",    "count": 24, "basePrice": 28, "minRep": 0 },
+    { "id": "pda_45acp",      "category": "ammo",    "title": "Патроны .45 ×20",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:45acp\"}",  "count": 20, "basePrice": 32, "minRep": 0 },
+    { "id": "pda_12g",        "category": "ammo",    "title": "Патроны 12g ×12",    "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:12g\"}",    "count": 12, "basePrice": 34, "minRep": 0 },
+    { "id": "pda_556",        "category": "ammo",    "title": "Патроны 5.56 ×24",   "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:556x45\"}", "count": 24, "basePrice": 60, "minRep": 0 },
+    { "id": "pda_762",        "category": "ammo",    "title": "Патроны 7.62 ×24",   "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:762x39\"}", "count": 24, "basePrice": 62, "minRep": 0 },
+    { "id": "pda_308",        "category": "ammo",    "title": "Патроны .308 ×16",   "item": "tacz:ammo", "nbt": "{AmmoId:\"tacz:308\"}",    "count": 16, "basePrice": 75, "minRep": 0 },
+
+    { "id": "pda_flare_red",  "category": "field",   "title": "Красная шашка",      "item": "zombieworld:flare_red",          "count": 1,  "basePrice": 75,  "minRep": 0 },
+    { "id": "pda_torches",    "category": "field",   "title": "Факелы ×16",         "item": "minecraft:torch",                "count": 16, "basePrice": 14,  "minRep": 0 },
+    { "id": "pda_coal",       "category": "field",   "title": "Уголь ×8 (вышка)",   "item": "minecraft:coal",                 "count": 8,  "basePrice": 16,  "minRep": 0 },
+    { "id": "pda_rice",       "category": "field",   "title": "Рис ×6",             "item": "farmersdelight:rice",            "count": 6,  "basePrice": 18,  "minRep": 0 },
+
+    { "id": "pda_adr_shot",   "category": "special", "title": "Шприц адреналина",   "item": "kubejs:adrenaline_shot",         "count": 1,  "basePrice": 85,  "minRep": 0 },
+    { "id": "pda_mor_shot",   "category": "special", "title": "Шприц морфина",      "item": "kubejs:morphine_shot",           "count": 1,  "basePrice": 85,  "minRep": 0 },
+    { "id": "pda_vaccine",    "category": "special", "title": "Вакцина",            "item": "cure:vaccine",                   "count": 1,  "basePrice": 280, "minRep": 0 },
+    { "id": "pda_flare_grn",  "category": "special", "title": "Зелёная шашка",      "item": "zombieworld:flare_green",        "count": 1,  "basePrice": 430, "minRep": 0 }
+  ]
+}
