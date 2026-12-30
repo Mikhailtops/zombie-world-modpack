@@ -3737,6 +3737,10 @@ file = "config/zombieworld-loot.json"
 hash = "346e21db50f46ec3d5f5a6d882ce81b753ebdb6a6065db37aa11245880057982"
 
 [[files]]
+file = "config/zombieworld-patrols.json"
+hash = "f34d212d489e3a96c2af659678051c8e22fb7f976cbbd8836867bb4a2508c984"
+
+[[files]]
 file = "config/zombieworld-shops.json"
 hash = "66b100936cbdb577c855f839cfa2de3c64b848ab984f153478c68beba5493561"
 

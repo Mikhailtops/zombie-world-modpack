@@ -1,0 +1,83 @@
+{
+  "enabled": true,
+  "maxGlobalPatrols": 4,
+  "maxPatrolsNearPlayer": 2,
+  "nearPlayerRadiusBlocks": 180,
+  "spawnIntervalMinSeconds": 180,
+  "spawnIntervalMaxSeconds": 300,
+  "spawnMinDistance": 55,
+  "spawnMaxDistance": 110,
+  "lifetimeMinutes": 8,
+  "combatGraceMinutes": 2,
+  "despawnNoPlayersRadius": 140,
+  "despawnNoPlayersSeconds": 60,
+  "waypointCount": 3,
+  "waypointMinStep": 25,
+  "waypointMaxStep": 45,
+  "safeZoneBufferBlocks": 24,
+  "roamingBanditFriendlyRep": 25,
+  "banditKillsRepPenalty": 3,
+  "c4BlackDawnWaves": {
+    "wave1": [
+      "bd_assault_trooper",
+      "bd_assault_trooper",
+      "bd_ghost_scout",
+      "bd_reaper_raider"
+    ],
+    "wave2": [
+      "bd_heavy_juggernaut",
+      "bd_ghost_elite",
+      "bd_assault_trooper"
+    ]
+  },
+  "tiers": {
+    "T1": {
+      "minSize": 2,
+      "maxSize": 3,
+      "weights": {
+        "oplot": 40,
+        "kordon": 20,
+        "stervyatniki": 25,
+        "black_dawn": 15
+      },
+      "presets": {
+        "oplot": ["oplot_guard_rifle", "oplot_guard_rifle", "oplot_medic_merc"],
+        "kordon": ["kordon_soldier_patrol", "kordon_soldier_olive", "kordon_guard_desert"],
+        "stervyatniki": ["sterv_bandit_rust", "sterv_bandit_blue", "sterv_fighter_sand"],
+        "black_dawn": ["bd_ghost_scout", "bd_assault_trooper"]
+      }
+    },
+    "T2": {
+      "minSize": 3,
+      "maxSize": 3,
+      "weights": {
+        "oplot": 20,
+        "kordon": 35,
+        "stervyatniki": 20,
+        "black_dawn": 25
+      },
+      "presets": {
+        "oplot": ["oplot_veteran_eger", "oplot_medic_merc", "oplot_guard_rifle"],
+        "kordon": ["kordon_swat_guard", "kordon_tactical_pmc", "kordon_soldier_sergeant"],
+        "stervyatniki": ["sterv_bandit_blue", "sterv_fighter_sand", "sterv_bandit_rust"],
+        "black_dawn": ["bd_assault_trooper", "bd_ghost_scout", "bd_reaper_raider"]
+      }
+    },
+    "T3": {
+      "minSize": 3,
+      "maxSize": 4,
+      "weights": {
+        "oplot": 10,
+        "kordon": 25,
+        "stervyatniki": 20,
+        "black_dawn": 45
+      },
+      "presets": {
+        "oplot": ["oplot_veteran_eger", "oplot_medic_merc", "oplot_guard_rifle"],
+        "kordon": ["kordon_elite_guard", "kordon_tactical_pmc", "kordon_swat_guard"],
+        "stervyatniki": ["sterv_ranger_amber", "sterv_bandit_blue", "sterv_bandit_rust"],
+        "black_dawn": ["bd_reaper_raider", "bd_ghost_elite", "bd_assault_trooper", "bd_heavy_juggernaut"]
+      }
+    }
+  }
+}
