@@ -384,9 +384,33 @@ public final class FactionNpcs {
     }
 
     public void onRoamingDeath(LivingDeathEvent event) {
-        if (event.getEntity().level() instanceof ServerLevel) {
-            roamingBandits.remove(event.getEntity().getUUID(), event.getEntity());
-            roamingDeath(event);
+        if (!(event.getEntity().level() instanceof ServerLevel)) {
+            return;
+        }
+        LivingEntity victim = event.getEntity();
+        boolean wasBandit = roaming(victim);
+        roamingBandits.remove(victim.getUUID(), victim);
+        roamingDeath(event);
+
+        // Reward players for fighting Black Dawn and roaming bandits in the city (daily capped).
+        if (isEasyNpc(victim) && event.getSource().getEntity() instanceof ServerPlayer player) {
+            var abilities = dev.zombieworld.abilities.AbilityManager.get(player.server);
+            if (wasBandit) {
+                int k = abilities.grantDailyRep(player.server, player, Faction.KORDON, 2);
+                int o = abilities.grantDailyRep(player.server, player, Faction.OPLOT, 1);
+                if (k > 0 || o > 0) {
+                    player.sendSystemMessage(Component.literal("§7[Репутация] §9Кордон +2 (" + k + ")§7, §aОплот +1 (" + o + ")"));
+                }
+            } else if (faction(victim) == Faction.BLACK_DAWN) {
+                boolean heavy = victim.getMaxHealth() >= 80;
+                int dk = heavy ? 8 : 3;
+                int doplot = heavy ? 5 : 2;
+                int k = abilities.grantDailyRep(player.server, player, Faction.KORDON, dk);
+                int o = abilities.grantDailyRep(player.server, player, Faction.OPLOT, doplot);
+                if (k > 0 || o > 0) {
+                    player.sendSystemMessage(Component.literal("§7[Репутация] §9Кордон +" + dk + " (" + k + ")§7, §aОплот +" + doplot + " (" + o + ")"));
+                }
+            }
         }
     }
 

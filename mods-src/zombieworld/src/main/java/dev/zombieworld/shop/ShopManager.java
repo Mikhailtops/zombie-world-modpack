@@ -159,6 +159,14 @@ public final class ShopManager {
     }
 
     private void open(ServerPlayer player, FactionNpcs.Merchant merchant, UUID npc) {
+        if (merchant.faction() == Faction.KORDON && !player.hasPermissions(2)) {
+            int rep = FactionData.get(player.server).getPlayerScore(player, Faction.KORDON);
+            if (rep < 15) {
+                player.sendSystemMessage(Component.literal("§9[Кордон] §cДопуск закрыт. §fНужно §e15 репутации §f(сейчас §e"
+                        + rep + "§f). Ликвидируйте бойцов ЧР или бандитов в городе, либо выполните контракт Громова."));
+                return;
+            }
+        }
         if (player.containerMenu != player.inventoryMenu) {
             player.closeContainer();
         }

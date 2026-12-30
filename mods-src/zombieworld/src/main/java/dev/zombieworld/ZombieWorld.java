@@ -1,5 +1,7 @@
 package dev.zombieworld;
 
+import dev.zombieworld.abilities.AbilityManager;
+import dev.zombieworld.abilities.AirstrikeManager;
 import dev.zombieworld.audit.AuditEvents;
 import dev.zombieworld.blocks.ModBlocks;
 import dev.zombieworld.blocks.RadioTowerBlock;
@@ -14,6 +16,7 @@ import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.pda.PdaManager;
 import dev.zombieworld.patrols.PatrolManager;
+import dev.zombieworld.quests.ContractManager;
 import dev.zombieworld.shop.ShopManager;
 import dev.zombieworld.vault.Vaults;
 import dev.zombieworld.zones.ZoneManager;
@@ -45,6 +48,12 @@ public final class ZombieWorld {
 
         var audit = new AuditEvents();
         var forgeBus = MinecraftForge.EVENT_BUS;
+        forgeBus.addListener(AirstrikeManager::tick);
+        forgeBus.addListener(AirstrikeManager::stopping);
+        forgeBus.addListener(AbilityManager::register);
+        forgeBus.addListener(ContractManager::register);
+        forgeBus.addListener(ContractManager::serverStarted);
+        forgeBus.addListener(EventPriority.LOWEST, ContractManager::onEntityDeath);
         forgeBus.addListener(MarketEconomy::register);
         forgeBus.addListener(MarketEconomy::start);
         forgeBus.addListener(MarketEconomy::tick);

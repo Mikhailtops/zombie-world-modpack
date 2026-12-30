@@ -223,6 +223,10 @@ public final class PdaManager {
             offers.add(new SyncPdaStatePacket.OfferInfo(offer.id(), offer.title(), offer.category(), price,
                     signal == Signal.NONE ? "" : MarketEconomy.trend(price, reference), affinity.reputation() >= offer.minRep()));
         }
+        // Paid cinematic airstrike service right inside "Спецзаказы" ($1000 from base, $1150 via tower)
+        int strikePrice = signal == Signal.NONE ? 0 : (signal == Signal.TOWER ? 1150 : 1000);
+        offers.add(new SyncPdaStatePacket.OfferInfo("pda_airstrike", "Авиаудар (наводка)", "Спецзаказы",
+                strikePrice, signal == Signal.TOWER ? "Вышка" : "", true));
 
         List<String> logs;
         synchronized (radioLog) {
@@ -241,6 +245,38 @@ public final class PdaManager {
         Signal signal = signal(player.serverLevel(), player.blockPosition());
         if (signal == Signal.NONE) {
             player.displayClientMessage(Component.literal("§c[КПК] Нет сигнала — найдите базу или радиовышку"), true);
+            sendState(player, false);
+            return;
+        }
+        if ("pda_airstrike".equals(offerId)) {
+            int strikePrice = signal == Signal.TOWER ? 1150 : 1000;
+            if (shownPrice != strikePrice) {
+                player.displayClientMessage(Component.literal("§e[КПК] Цена авиаудара обновилась: $" + strikePrice), true);
+                sendState(player, false);
+                return;
+            }
+            var abilities = dev.zombieworld.abilities.AbilityManager.get(player.server);
+            if (!abilities.canCallPdaStrike(player)) {
+                sendState(player, false);
+                return;
+            }
+            if (ZoneManager.isSafe(player.serverLevel(), dev.zombieworld.abilities.AirstrikeManager.findTarget(player))) {
+                player.displayClientMessage(Component.literal("§c[Авиаудар] Запрещён внутри безопасной зоны!"), true);
+                sendState(player, false);
+                return;
+            }
+            if (!WalletItem.chargePlayer(player, strikePrice)) {
+                player.displayClientMessage(Component.literal("§c[КПК] Недостаточно средств! Нужно $" + strikePrice + "."), true);
+                player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.get(), SoundSource.PLAYERS, 0.8f, 0.6f);
+                sendState(player, false);
+                return;
+            }
+            if (!abilities.triggerPdaStrike(player)) {
+                WalletItem.creditPlayer(player, strikePrice);
+                sendState(player, false);
+                return;
+            }
+            player.sendSystemMessage(Component.literal("§6[104.2 FM] §fОплачен §cавиаудар§f (§a$" + strikePrice + "§f)."));
             sendState(player, false);
             return;
         }
