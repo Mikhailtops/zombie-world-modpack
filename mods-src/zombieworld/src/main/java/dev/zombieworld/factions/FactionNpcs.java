@@ -17,12 +17,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -34,8 +36,11 @@ public final class FactionNpcs {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ResourceLocation GUN = ResourceLocation.parse("tacz:modern_kinetic_gun");
     private static final double RANGE = 22;
+    private static final double SQUAD_CALLOUT_RANGE = 22;
     private final Map<Mob, UUID> targets = new WeakHashMap<>();
     private final Map<UUID, Integer> warnings = new HashMap<>();
+    private final Map<UUID, Integer> strafeDir = new HashMap<>();
+    private final Map<UUID, Integer> strafeNextSwitch = new HashMap<>();
 
     private static final class EasyNpcApi {
         private static final Method FACTION = find();
@@ -135,9 +140,47 @@ public final class FactionNpcs {
         return player.isAlive() && !player.isCreative() && !player.isSpectator();
     }
 
+    public void onHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Mob victim) || !isEasyNpc(victim) || !armed(victim)) {
+            return;
+        }
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || !attacker.isAlive() || attacker == victim) {
+            return;
+        }
+        if (attacker instanceof ServerPlayer player && !playable(player)) {
+            return;
+        }
+        Faction faction = faction(victim);
+        if (faction == null) {
+            return;
+        }
+        // Squad callout: nearby armed allies of the same faction respond to the attacker.
+        if (attacker instanceof Mob attackerMob && faction(attackerMob) == faction) {
+            return;
+        }
+        victim.setTarget(attacker);
+        var allies = victim.level().getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(SQUAD_CALLOUT_RANGE),
+                mob -> mob != victim && mob.isAlive() && isEasyNpc(mob) && armed(mob)
+                        && mob.distanceToSqr(victim) <= SQUAD_CALLOUT_RANGE * SQUAD_CALLOUT_RANGE
+                        && faction(mob) == faction);
+        for (Mob ally : allies) {
+            LivingEntity cur = ally.getTarget();
+            if (cur == null || !cur.isAlive()
+                    || ally.distanceToSqr(attacker) < ally.distanceToSqr(cur) * 0.75) {
+                ally.setTarget(attacker);
+            }
+        }
+    }
+
     public void tick(TickEvent.ServerTickEvent event) {
         int now = event.getServer().getTickCount();
-        if (event.phase != TickEvent.Phase.END || now % 35 != 0) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (now % 4 == 0) {
+            tickTacticalMovement(event, now);
+        }
+        if (now % 35 != 0) {
             return;
         }
         FactionData reputation = FactionData.get(event.getServer());
@@ -242,6 +285,76 @@ public final class FactionNpcs {
         }
     }
 
+    private void tickTacticalMovement(TickEvent.ServerTickEvent event, int now) {
+        // Lightweight strafe, spacing, and wounded fallback around players for armed Easy NPCs.
+        // Only updates MoveControl.strafe (never hijacks LookControl or shooting goals).
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            var level = player.serverLevel();
+            var nearby = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32),
+                    mob -> mob.isAlive() && isEasyNpc(mob) && armed(mob) && mob.getTarget() != null);
+            for (Mob mob : nearby) {
+                if (!seen.add(mob.getUUID())) {
+                    continue;
+                }
+                LivingEntity target = mob.getTarget();
+                if (target == null || !target.isAlive() || !mob.getSensing().hasLineOfSight(target)) {
+                    continue;
+                }
+                double distSq = mob.distanceToSqr(target);
+                if (distSq > 36 * 36) {
+                    continue;
+                }
+                double dist = Math.sqrt(distSq);
+                String gunId = "";
+                CompoundTag tag = mob.getMainHandItem().getTag();
+                if (tag != null) {
+                    gunId = tag.getString("GunId");
+                }
+                double minDist;
+                double maxDist;
+                if (gunId.contains("db_short")) {
+                    minDist = 4.0;
+                    maxDist = 9.0;
+                } else if (gunId.contains("mp5") || gunId.contains("uzi") || gunId.contains("m1911")) {
+                    minDist = 7.5;
+                    maxDist = 15.5;
+                } else {
+                    minDist = 11.5;
+                    maxDist = 23.0;
+                }
+                boolean heavy = mob.getMaxHealth() >= 80;
+                boolean wounded = !heavy && mob.getHealth() / mob.getMaxHealth() < 0.35f;
+
+                UUID id = mob.getUUID();
+                int nextSwitch = strafeNextSwitch.getOrDefault(id, 0);
+                int dir = strafeDir.getOrDefault(id, (id.hashCode() & 1) == 0 ? 1 : -1);
+                if (now >= nextSwitch) {
+                    dir = mob.getRandom().nextFloat() < 0.65f ? -dir : dir;
+                    strafeDir.put(id, dir);
+                    strafeNextSwitch.put(id, now + 24 + mob.getRandom().nextInt(22));
+                }
+
+                float fwd = 0f;
+                float side = (wounded ? 0.85f : (heavy ? 0.45f : 0.68f)) * dir;
+                if (wounded && dist < maxDist + 4.0) {
+                    fwd = -0.75f;
+                } else if (dist < minDist) {
+                    fwd = heavy ? -0.15f : -0.60f;
+                } else if (dist > maxDist) {
+                    fwd = heavy ? 0.45f : 0.55f;
+                }
+                if (fwd != 0f || side != 0f) {
+                    mob.getMoveControl().strafe(fwd, side);
+                }
+            }
+        }
+        if (now % 240 == 0) {
+            strafeDir.keySet().retainAll(seen);
+            strafeNextSwitch.keySet().retainAll(seen);
+        }
+    }
+
     public void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         warnings.remove(event.getEntity().getUUID());
     }
@@ -249,6 +362,8 @@ public final class FactionNpcs {
     public void serverStopping(ServerStoppingEvent event) {
         warnings.clear();
         targets.clear();
+        strafeDir.clear();
+        strafeNextSwitch.clear();
     }
 
     public static void drops(LivingDropsEvent event) {

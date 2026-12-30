@@ -71,6 +71,7 @@ public final class ZombieWorld {
 
         var factionNpcs = new FactionNpcs();
         forgeBus.addListener(factionNpcs::serverStarted);
+        forgeBus.addListener(factionNpcs::onHurt);
         forgeBus.addListener(factionNpcs::tick);
         forgeBus.addListener(factionNpcs::logout);
         forgeBus.addListener(EventPriority.LOWEST, FactionNpcs::drops);
