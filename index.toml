@@ -753,6 +753,18 @@ file = "config/easy_npc/skin/humanoid/kordon_trader_veteran.png"
 hash = "fdc7e344e2461d42ed90f809667c855794e7cab4597c8fb9f51e88a5ff28a9ee"
 
 [[files]]
+file = "config/easy_npc/skin/humanoid/oplot_civ_jacket2.png"
+hash = "9eb23ab008e68e82b6f5a942e1dc1f51f4e1099b518a36b6859468c67bc8aba7"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_civ_olive.png"
+hash = "90a3bbf3cf6356fce3ab45cc4de2db416a1c6cd0bb5268fb78288b3faad9237d"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_civ_scout.png"
+hash = "6ee4091bfc1a3caa2064a6553aaaa5829a595f43a2eed7af4572e2babe7e7b96"
+
+[[files]]
 file = "config/easy_npc/skin/humanoid/oplot_civilian_jacket.png"
 hash = "ae4f1df150abcf9a462d83e0a0249cec391c92e2a7bc2884890678b6c9c08d30"
 
@@ -769,8 +781,16 @@ file = "config/easy_npc/skin/humanoid/oplot_medic_coat.png"
 hash = "1989d751117c6fd4790a1bbcd647fa5a75b1caffc4e5267077f358ded0b3b7d1"
 
 [[files]]
+file = "config/easy_npc/skin/humanoid/oplot_medic_lab.png"
+hash = "66c327d62e0d4b855b95c8988ae9c0db9630cf14c7a1b0933a919374e2ec57a0"
+
+[[files]]
 file = "config/easy_npc/skin/humanoid/oplot_medic_merc.png"
 hash = "115e89f482d40c404424cbbdb8b0ae24989b9d0fb581229846587e2641437df8"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_medic_tf2.png"
+hash = "2d3adfcb31342b4b77258401e337dd916aa547b7539f6dee08e704a1895eac6d"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/oplot_trader_survivor.png"
@@ -801,8 +821,20 @@ file = "config/easy_npc/skin/humanoid/sterv_ranger_amber.png"
 hash = "028721a8bb34e4c2626e8e369d72bbf4b0b93c1e60808f548f3aa0c1411968ed"
 
 [[files]]
+file = "config/easy_npc/skin/humanoid/sterv_stalker_coat.png"
+hash = "af655e6af1a9dc82d2118c679b691557f541ed85a33004eab52dd8ada9f69634"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/sterv_stalker_loner.png"
+hash = "00f766ca3281211bb59279c5988c198a7266a36ca97099d82417b82846dab6e5"
+
+[[files]]
 file = "config/easy_npc/skin/humanoid/sterv_trader_scav.png"
 hash = "3e83688ca93a72ba15cc2f1ff48eb6eb66f0f2e8a9b5e69c3d2062d70de89469"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid_slim/oplot_medic_tf2_slim.png"
+hash = "cc250a75fd92eb26e55c380d763e78bcd136e64ddeb6c82e550278d490a30881"
 
 [[files]]
 file = "config/ecologics-common.toml"
