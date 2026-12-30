@@ -693,6 +693,98 @@ file = "config/dynamiclights.json"
 hash = "d114fbd97132f5c899d3aff453c4683b02e4c2cf5e5fb23cf877745c001608aa"
 
 [[files]]
+file = "config/easy_npc/skin/humanoid/bd_ghost_red.png"
+hash = "f1d37c61f6277cd3996a4cc0cb551d8d73b2b2321b11f26b9ead3e9395293146"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/bd_ghost_skull.png"
+hash = "ff81a62cfbdc8f5040bdb80fd84ca8a20570c3da91c45ff2bc131f2c6507f29f"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/bd_reaper_mask.png"
+hash = "fa7657f21ac254da22418334ffdd7044c3a5f4bbe82caea6d37eff86422e9d7f"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/bd_trooper_ice.png"
+hash = "39aa42f7b44fa81171f5b2d4dfa4733c538368df04da2b300e765038d2d0bf6c"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/bd_trooper_red.png"
+hash = "aaad8239ba6fdca7197c997a4536967ed5fd3c6fa6a63869ad55ed5fd6b0e2d8"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_elite_white.png"
+hash = "68f2a7d7275d48aab2f6ee3a730fa21eecfa33d33045cbd9b34340ed71abd845"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_guard_desert.png"
+hash = "472ebd08f740209b3d97b8719990b1fdff763c7376310b5656612bc86bc56ab5"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_soldier_beard.png"
+hash = "750590f4b08b921e515f7e2bea64e3a35dacb6b59377acdeee4a3dfd8bf6847f"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_soldier_navy_var.png"
+hash = "aff6dc2b1058197c1ad9171e04e1a09df0c1ef0b76019969b1829875c1e91a3e"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_soldier_olive.png"
+hash = "de316e74d4fb28b1e59ed07e642c1ecdfd46e703c2c75173c1cb5d6f9fbb7708"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_swat.png"
+hash = "3c3a0b37d5694ba69b5c4a308dae4055476df55d236d700f42e4850d8d47351f"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_tactical_pmc.png"
+hash = "353f71d736bd7b1948643bb13df21972546d8c0b6adf0ed5f8d206caae5fea64"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_trader_dark.png"
+hash = "d822e054dbbc75c86ca98873c559680410aae7b72e5934c4ba6b847670a4e005"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/kordon_trader_veteran.png"
+hash = "fdc7e344e2461d42ed90f809667c855794e7cab4597c8fb9f51e88a5ff28a9ee"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_general.png"
+hash = "96fc0a82fa074a1d68d63d304921938054b62e0b1e6be9d9ac5932c25b9be264"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_medic_merc.png"
+hash = "b8cf1e64f800bbacfa74e354d4c27fcedd9c44c1922bd8f224a374966fda92b0"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_trader_survivor.png"
+hash = "5acb9e8f9f03540f8bc31d68e2d9a68b70ed46e83addf70da90e704eea2392c5"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/oplot_veteran_eyepatch.png"
+hash = "6e7e5c9ac3986dcab3867eded1a536e9b12a183c849f3ee3681530cd32ca23ba"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/sterv_bandit_blue.png"
+hash = "93769f03adf6663cc63f6fe707897ef79217e7efbf7ad313380039849e05276d"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/sterv_bandit_rust_var.png"
+hash = "45dde824d565e387ec7578630b5c3bbe4b7ef46bc3c73bc4a60d63fcbd24e4b8"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/sterv_fighter_sand.png"
+hash = "878f767d70832bf61d6e0327aaab07d7b3466c04408c471ed497c948203fc7c6"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/sterv_ranger_red.png"
+hash = "b99853db65a4608b1879d0fc625a8c8209bb9bdcc86be186433780e259977f20"
+
+[[files]]
+file = "config/easy_npc/skin/humanoid/sterv_trader_scav.png"
+hash = "3e83688ca93a72ba15cc2f1ff48eb6eb66f0f2e8a9b5e69c3d2062d70de89469"
+
+[[files]]
 file = "config/ecologics-common.toml"
 hash = "8c773d72ea3f17abfa1d80e1536758f2379e0a4eb66493d4b7dc983c2d412449"
 
