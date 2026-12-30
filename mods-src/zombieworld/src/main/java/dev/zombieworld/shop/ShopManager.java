@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -30,7 +31,7 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 
 public final class ShopManager {
     private static final double REACH_SQUARED = 64;
-    private static final int CONTACT_TICKS = 1200;
+    private static final int CONTACT_TICKS = 6000;
     private static ShopManager instance;
 
     private record Contact(UUID npc, Faction faction, int tick) {}
@@ -130,7 +131,11 @@ public final class ShopManager {
             return;
         }
         contacts.put(player.getUUID(), new Contact(npc.getUUID(), faction, player.server.getTickCount()));
-        if (player.isShiftKeyDown() || FactionNpcs.keepDefaultDialogue(npc)) {
+        // Regular right-click opens the NPC dialog (with the "Торговать" button).
+        // Shift + right-click is a fast shortcut directly into the shop (unless holding an Easy NPC tool).
+        boolean holdingEasyNpcTool = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem())
+                .getNamespace().equals("easy_npc");
+        if (!player.isShiftKeyDown() || holdingEasyNpcTool || FactionNpcs.keepDefaultDialogue(npc)) {
             return;
         }
         open(player, faction, npc.getUUID());
