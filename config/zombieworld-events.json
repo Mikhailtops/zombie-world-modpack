@@ -4,7 +4,6 @@
   "cooldownMinMinutes": 60,
   "cooldownMaxMinutes": 90,
   "warningSeconds": 180,
-  "airdropUnlockSeconds": 60,
   "cleanupMinutes": 12,
   "cityMinX": -4800,
   "cityMaxX": 2800,

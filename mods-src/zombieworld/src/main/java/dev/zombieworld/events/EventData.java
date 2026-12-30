@@ -17,6 +17,9 @@ public final class EventData extends SavedData {
     public static final class ActiveEvent {
         public final int id;
         public final EventType type;
+        public final EventClass eventClass;
+        public final int unlockDelayTicks;
+        public final long guardSeed;
         public final BlockPos pos;
         public final int approxX;
         public final int approxZ;
@@ -31,10 +34,14 @@ public final class EventData extends SavedData {
         public long lastWaveTick;
         public final List<BlockPos> debris = new ArrayList<>();
 
-        public ActiveEvent(int id, EventType type, BlockPos pos, int approxX, int approxZ,
+        public ActiveEvent(int id, EventType type, EventClass eventClass, int unlockDelayTicks, long guardSeed,
+                           BlockPos pos, int approxX, int approxZ,
                            Phase phase, long triggerGameTime, long unlockGameTime, long expireGameTime) {
             this.id = id;
             this.type = type;
+            this.eventClass = eventClass;
+            this.unlockDelayTicks = unlockDelayTicks;
+            this.guardSeed = guardSeed;
             this.pos = pos;
             this.approxX = approxX;
             this.approxZ = approxZ;
@@ -47,6 +54,14 @@ public final class EventData extends SavedData {
             this.sirenDisabled = false;
             this.wavesSpawned = 0;
             this.lastWaveTick = 0;
+        }
+
+        public String label() {
+            return type.displayName() + " [" + eventClass.name() + "] #" + id;
+        }
+
+        public int totalWaves() {
+            return eventClass.waves;
         }
     }
 
@@ -126,6 +141,9 @@ public final class EventData extends SavedData {
             CompoundTag t = new CompoundTag();
             t.putInt("id", e.id);
             t.putString("type", e.type.id());
+            t.putString("eventClass", e.eventClass.getSerializedName());
+            t.putInt("unlockDelayTicks", e.unlockDelayTicks);
+            t.putLong("guardSeed", e.guardSeed);
             t.putLong("pos", e.pos.asLong());
             t.putInt("approxX", e.approxX);
             t.putInt("approxZ", e.approxZ);
@@ -176,9 +194,14 @@ public final class EventData extends SavedData {
             } catch (IllegalArgumentException ex) {
                 phase = Phase.ACTIVE;
             }
+            EventClass eventClass = EventClass.byId(t.getString("eventClass"));
             ActiveEvent ev = new ActiveEvent(
                     t.getInt("id"),
                     type,
+                    eventClass == null ? EventClass.C2 : eventClass,
+                    t.contains("unlockDelayTicks") ? t.getInt("unlockDelayTicks")
+                            : type == EventType.AIRDROP ? 1200 : 0,
+                    t.contains("guardSeed") ? t.getLong("guardSeed") : t.getInt("id"),
                     BlockPos.of(t.getLong("pos")),
                     t.getInt("approxX"),
                     t.getInt("approxZ"),
@@ -187,10 +210,13 @@ public final class EventData extends SavedData {
                     t.getLong("unlock"),
                     t.getLong("expire")
             );
-            ev.unlockAnnounced = t.getBoolean("unlockAnnounced");
+            ev.unlockAnnounced = t.getBoolean("unlockAnnounced")
+                    || eventClass == null && (type == EventType.CONVOY || type == EventType.SOS)
+                    && phase == Phase.ACTIVE;
             ev.landed = !t.contains("landed") || t.getBoolean("landed");
             ev.sirenDisabled = t.getBoolean("sirenDisabled");
-            ev.wavesSpawned = t.getInt("wavesSpawned");
+            ev.wavesSpawned = eventClass == null && ev.phase == Phase.ACTIVE && ev.landed
+                    ? ev.totalWaves() : t.getInt("wavesSpawned");
             ev.lastWaveTick = t.getLong("lastWaveTick");
             if (t.contains("debris", Tag.TAG_LONG_ARRAY)) {
                 for (long raw : t.getLongArray("debris")) {

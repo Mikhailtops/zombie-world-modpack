@@ -9,12 +9,14 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.pda.PdaManager;
+import dev.zombieworld.vault.Vaults;
 import dev.zombieworld.zones.ZoneManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(ZombieWorld.ID)
@@ -32,10 +34,14 @@ public final class ZombieWorld {
         modBus.addListener(CurrencyItems::addToIngredients);
         modBus.addListener(ModItems::addToCreative);
         modBus.addListener(ModBlocks::addToCreative);
+        context.registerConfig(ModConfig.Type.SERVER, Vaults.CONFIG, "zombieworld-vaults.toml");
         ModNetwork.init();
 
         var audit = new AuditEvents();
         var forgeBus = MinecraftForge.EVENT_BUS;
+        forgeBus.addListener(Vaults::register);
+        forgeBus.addListener(Vaults::serverTick);
+        forgeBus.addListener(EventPriority.HIGH, Vaults::protectBreak);
         forgeBus.addListener(audit::registerCommands);
         forgeBus.addListener(audit::serverStarted);
         forgeBus.addListener(audit::serverStopping);

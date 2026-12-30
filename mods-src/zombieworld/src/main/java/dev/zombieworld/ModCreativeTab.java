@@ -25,10 +25,14 @@ final class ModCreativeTab {
                         out.accept(ModItems.PDA.get());
                         out.accept(ModItems.FLARE_GREEN.get());
                         out.accept(ModItems.FLARE_RED.get());
+                        out.accept(ModItems.KEYCARD_GREEN.get());
+                        out.accept(ModItems.KEYCARD_BLUE.get());
+                        out.accept(ModItems.KEYCARD_RED.get());
                         out.accept(ModBlocks.AIRDROP_CRATE_ITEM.get());
                         out.accept(ModBlocks.CONVOY_CRATE_ITEM.get());
                         out.accept(ModBlocks.MEDICAL_CRATE_ITEM.get());
                         out.accept(ModBlocks.SIREN_BOX_ITEM.get());
+                        out.accept(ModBlocks.VAULT_CRATE_ITEM.get());
                     })
                     .build());
 

@@ -10,6 +10,7 @@ import dev.zombieworld.items.ModItems;
 import dev.zombieworld.items.WalletItem;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncPdaStatePacket;
+import dev.zombieworld.net.SyncEventZonesPacket;
 import dev.zombieworld.zones.ZoneManager;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -126,20 +127,26 @@ public final class PdaManager {
         List<SyncPdaStatePacket.EventInfo> events = new ArrayList<>();
         for (EventData.ActiveEvent ev : EventData.get(server).active()) {
             String status;
+            int eventState;
             int secondsLeft;
             if (ev.phase == EventData.Phase.WARNING) {
+                eventState = SyncEventZonesPacket.STATE_WARNING;
                 status = "Скоро";
                 secondsLeft = (int) Math.max(0, (ev.triggerGameTime - now) / 20L);
             } else if (ev.type == EventType.AIRDROP && !ev.landed) {
+                eventState = SyncEventZonesPacket.STATE_LOCKED;
                 status = "Снижается";
                 secondsLeft = 0;
-            } else if (ev.type == EventType.AIRDROP && now < ev.unlockGameTime) {
+            } else if (now < ev.unlockGameTime) {
+                eventState = SyncEventZonesPacket.STATE_LOCKED;
                 status = "Заблокирован";
                 secondsLeft = (int) Math.max(0, (ev.unlockGameTime - now) / 20L);
             } else if (ev.type == EventType.WAVE) {
-                status = "Волна " + ev.wavesSpawned + "/5";
+                eventState = SyncEventZonesPacket.STATE_SIREN;
+                status = "Волна " + ev.wavesSpawned + "/" + ev.totalWaves();
                 secondsLeft = (int) Math.max(0, (ev.expireGameTime - now) / 20L);
             } else {
+                eventState = SyncEventZonesPacket.STATE_UNLOCKED;
                 status = "Активен";
                 secondsLeft = (int) Math.max(0, (ev.expireGameTime - now) / 20L);
             }
@@ -147,7 +154,7 @@ public final class PdaManager {
                     ? new BlockPos(ev.approxX, ev.pos.getY(), ev.approxZ)
                     : ev.pos;
             events.add(new SyncPdaStatePacket.EventInfo(
-                    ev.id, ev.type.id(), ev.type.displayName() + " #" + ev.id,
+                    ev.id, ev.type.id(), ev.label(), ev.eventClass, eventState,
                     status, secondsLeft, showPos.getX(), showPos.getY(), showPos.getZ()));
         }
 

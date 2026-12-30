@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": { "min": 4, "max": 5 },
+      "entries": [
+        { "type": "minecraft:item", "name": "tacz:ammo", "weight": 12, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AmmoId:\"tacz:556x45\"}" }, { "function": "minecraft:set_count", "count": { "min": 24, "max": 48 } }] },
+        { "type": "minecraft:item", "name": "tacz:ammo", "weight": 10, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AmmoId:\"tacz:762x39\"}" }, { "function": "minecraft:set_count", "count": { "min": 20, "max": 40 } }] },
+        { "type": "minecraft:item", "name": "tacz:ammo", "weight": 10, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AmmoId:\"tacz:308\"}" }, { "function": "minecraft:set_count", "count": { "min": 12, "max": 24 } }] },
+        { "type": "minecraft:item", "name": "tacz:attachment", "weight": 9, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}" }] },
+        { "type": "minecraft:item", "name": "tacz:attachment", "weight": 9, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AttachmentId:\"tacz:extended_mag_1\"}" }] },
+        { "type": "minecraft:item", "name": "tacz:attachment", "weight": 8, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AttachmentId:\"tacz:grip_vertical_ranger\"}" }] },
+        { "type": "minecraft:item", "name": "tacz:attachment", "weight": 8, "functions": [{ "function": "minecraft:set_nbt", "tag": "{AttachmentId:\"tacz:stock_militech_b5\"}" }] },
+        { "type": "minecraft:item", "name": "mcore:titanium_ingot", "weight": 10, "functions": [{ "function": "minecraft:set_count", "count": { "min": 2, "max": 4 } }] },
+        { "type": "minecraft:item", "name": "kubejs:circuit_board", "weight": 9, "functions": [{ "function": "minecraft:set_count", "count": { "min": 1, "max": 3 } }] },
+        { "type": "minecraft:item", "name": "cure:vaccine", "weight": 10 },
+        { "type": "minecraft:item", "name": "kubejs:adrenaline_shot_enhanced", "weight": 7 },
+        { "type": "minecraft:item", "name": "kubejs:morphine_shot_enhanced", "weight": 7 },
+        { "type": "minecraft:item", "name": "zombieworld:flare_green", "weight": 6 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "tacz:modern_kinetic_gun", "weight": 10, "functions": [{ "function": "minecraft:set_nbt", "tag": "{GunId:\"tacz:g36k\", GunFireMode:\"SEMI\"}" }] },
+        { "type": "minecraft:item", "name": "tacz:modern_kinetic_gun", "weight": 10, "functions": [{ "function": "minecraft:set_nbt", "tag": "{GunId:\"tacz:m16a1\", GunFireMode:\"SEMI\"}" }] },
+        { "type": "minecraft:item", "name": "tacz:modern_kinetic_gun", "weight": 10, "functions": [{ "function": "minecraft:set_nbt", "tag": "{GunId:\"tacz:aug\", GunFireMode:\"SEMI\"}" }] },
+        { "type": "minecraft:item", "name": "marbledsarsenal:black_plate_carrier_heavy", "weight": 7 },
+        { "type": "minecraft:item", "name": "marbledsarsenal:olive_combat_helmet", "weight": 6 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "zombieworld:ruble_100", "weight": 55, "functions": [{ "function": "minecraft:set_count", "count": { "min": 2, "max": 4 } }] },
+        { "type": "minecraft:item", "name": "zombieworld:ruble_500", "weight": 45 }
+      ]
+    }
+  ]
+}

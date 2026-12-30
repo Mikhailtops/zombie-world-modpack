@@ -12,5 +12,16 @@
   "block.zombieworld.airdrop_crate": "Ящик аирдропа",
   "block.zombieworld.convoy_crate": "Контейнер конвоя",
   "block.zombieworld.medical_crate": "Медицинский кейс",
-  "block.zombieworld.siren_box": "Блок сирены"
+  "block.zombieworld.siren_box": "Блок сирены",
+  "block.zombieworld.vault_crate": "Защищённый ящик",
+  "item.zombieworld.keycard_green": "Зелёная ключ-карта",
+  "item.zombieworld.keycard_blue": "Синяя ключ-карта",
+  "item.zombieworld.keycard_red": "Красная ключ-карта",
+  "message.zombieworld.vault.requires": "Требуется: %s",
+  "message.zombieworld.vault.missing_loot": "Таблица лута этого ящика недоступна.",
+  "message.zombieworld.vault.no_target": "Посмотрите на защищённый ящик в пределах 8 блоков.",
+  "message.zombieworld.vault.locked": "Заперт",
+  "message.zombieworld.vault.unlocked": "Открыт",
+  "message.zombieworld.vault.info": "%1$s | Ключ: %2$s | Респавн: %3$s мин (0 = выкл.) | Осталось: %4$s с",
+  "message.zombieworld.vault.changed": "Ключ ящика: %1$s. Респавн: %2$s мин (0 = выкл.)."
 }

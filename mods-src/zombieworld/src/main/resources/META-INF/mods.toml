@@ -11,7 +11,7 @@ description = "Currency, shared city loot and dedicated-server command audit for
 [[dependencies.zombieworld]]
 modId = "forge"
 mandatory = true
-versionRange = "[47.4.0,48)"
+versionRange = "[47.4.10,48)"
 ordering = "NONE"
 side = "BOTH"
 

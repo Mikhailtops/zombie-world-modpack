@@ -39,6 +39,7 @@ final class LootContainers {
         }
 
         boolean isEventCrate() {
+            // All Zombie World containers, including vault_crate, manage their own inventory.
             return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()).getNamespace().equals("zombieworld");
         }
     }

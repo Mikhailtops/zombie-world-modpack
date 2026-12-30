@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -73,6 +74,20 @@ public final class ModBlocks {
 
     public static final RegistryObject<Item> SIREN_BOX_ITEM = ITEMS.register("siren_box",
             () -> new BlockItem(SIREN_BOX.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> VAULT_CRATE = BLOCKS.register("vault_crate",
+            () -> new VaultCrateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .sound(SoundType.METAL)
+                    .strength(5.0f, 3600000.0f)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    public static final RegistryObject<Item> VAULT_CRATE_ITEM = ITEMS.register("vault_crate",
+            () -> new BlockItem(VAULT_CRATE.get(), new Item.Properties()));
+
+    public static final RegistryObject<BlockEntityType<VaultCrateBlockEntity>> VAULT_CRATE_BE =
+            BLOCK_ENTITIES.register("vault_crate",
+                    () -> BlockEntityType.Builder.of(VaultCrateBlockEntity::new, VAULT_CRATE.get()).build(null));
 
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {

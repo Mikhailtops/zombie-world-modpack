@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 final class EventCommands {
     private static final SuggestionProvider<CommandSourceStack> EVENT_TYPES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(new String[]{"airdrop", "convoy", "sos", "wave"}, builder);
+    private static final SuggestionProvider<CommandSourceStack> EVENT_CLASSES = (ctx, builder) ->
+            SharedSuggestionProvider.suggest(new String[]{"c1", "c2", "c3", "c4"}, builder);
 
     private EventCommands() {}
 
@@ -35,11 +37,16 @@ final class EventCommands {
                         .then(Commands.argument("type", StringArgumentType.word())
                                 .suggests(EVENT_TYPES)
                                 .executes(ctx -> start(ctx.getSource(), manager,
-                                        StringArgumentType.getString(ctx, "type"), false, false))
+                                        StringArgumentType.getString(ctx, "type"), false, false, null))
                                 .then(Commands.literal("now").executes(ctx -> start(ctx.getSource(), manager,
-                                        StringArgumentType.getString(ctx, "type"), true, false)))
+                                        StringArgumentType.getString(ctx, "type"), true, false, null)))
                                 .then(Commands.literal("here").executes(ctx -> start(ctx.getSource(), manager,
-                                        StringArgumentType.getString(ctx, "type"), true, true))))));
+                                        StringArgumentType.getString(ctx, "type"), true, true, null))
+                                        .then(Commands.argument("eventClass", StringArgumentType.word())
+                                                .suggests(EVENT_CLASSES)
+                                                .executes(ctx -> start(ctx.getSource(), manager,
+                                                        StringArgumentType.getString(ctx, "type"), true, true,
+                                                        StringArgumentType.getString(ctx, "eventClass"))))))));
     }
 
     private static int list(CommandSourceStack source, EventManager manager) {
@@ -53,7 +60,7 @@ final class EventCommands {
             sb.append("\nАктивных событий нет.");
         } else {
             for (EventData.ActiveEvent ev : data.active()) {
-                sb.append("\n- #").append(ev.id).append(' ').append(ev.type.displayName())
+                sb.append("\n- ").append(ev.label())
                         .append(" [").append(ev.phase).append("] ")
                         .append(ev.pos.getX()).append(' ').append(ev.pos.getY()).append(' ').append(ev.pos.getZ());
             }
@@ -62,19 +69,24 @@ final class EventCommands {
     }
 
     private static int start(CommandSourceStack source, EventManager manager,
-                             String rawType, boolean immediate, boolean here) {
+                             String rawType, boolean immediate, boolean here, String rawClass) {
         EventType type = EventType.byId(rawType);
         if (type == null) {
             source.sendFailure(Component.literal("Неизвестное событие: " + rawType + ". Доступны: airdrop, convoy, sos, wave."));
             return 0;
         }
+        EventClass requested = EventClass.byId(rawClass);
+        if (rawClass != null && requested == null) {
+            source.sendFailure(Component.literal("Неизвестный класс события. Доступны: c1, c2, c3, c4."));
+            return 0;
+        }
         ServerPlayer anchor = source.getEntity() instanceof ServerPlayer sp ? sp : null;
-        var ev = manager.startEvent(source.getServer(), type, anchor, immediate, here);
+        var ev = manager.startEvent(source.getServer(), type, anchor, immediate, here, requested);
         if (ev == null) {
             source.sendFailure(Component.literal("Не удалось найти безопасную точку в zombieworld:city (вне приватов OPAC)."));
             return 0;
         }
-        return ok(source, "Запущено событие #" + ev.id + " (" + type.displayName() + ") в "
+        return ok(source, "Запущено событие «" + ev.label() + "» в "
                 + ev.pos.getX() + " " + ev.pos.getY() + " " + ev.pos.getZ()
                 + (immediate ? " [сразу]." : " [предупреждение]."));
     }

@@ -1,6 +1,7 @@
 package dev.zombieworld.net;
 
 import dev.zombieworld.client.ClientZones;
+import dev.zombieworld.events.EventClass;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -19,6 +20,7 @@ public final class SyncEventZonesPacket {
             int id,
             String typeId,
             String label,
+            EventClass eventClass,
             int chunkX,
             int chunkZ,
             int radiusChunks,
@@ -41,11 +43,16 @@ public final class SyncEventZonesPacket {
     }
 
     public static void encode(SyncEventZonesPacket pkt, FriendlyByteBuf buf) {
-        buf.writeVarInt(pkt.zones.size());
-        for (Zone z : pkt.zones) {
+        int count = Math.min(64, pkt.zones.size());
+        buf.writeVarInt(count);
+        for (Zone z : pkt.zones.subList(0, count)) {
             buf.writeVarInt(z.id());
             buf.writeUtf(z.typeId(), 32);
             buf.writeUtf(z.label(), 64);
+            buf.writeBoolean(z.eventClass() != null);
+            if (z.eventClass() != null) {
+                buf.writeEnum(z.eventClass());
+            }
             buf.writeInt(z.chunkX());
             buf.writeInt(z.chunkZ());
             buf.writeVarInt(z.radiusChunks());
@@ -66,6 +73,7 @@ public final class SyncEventZonesPacket {
                     buf.readVarInt(),
                     buf.readUtf(32),
                     buf.readUtf(64),
+                    buf.readBoolean() ? buf.readEnum(EventClass.class) : null,
                     buf.readInt(),
                     buf.readInt(),
                     buf.readVarInt(),

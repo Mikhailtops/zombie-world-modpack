@@ -5,6 +5,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -39,12 +40,21 @@ public class EventCrateBlock extends BaseEntityBlock {
     }
 
     @Override
+    public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        if (!player.isCreative() && level.getBlockEntity(pos) instanceof EventCrateBlockEntity crate
+                && crate.isEventLocked()) {
+            return 0.0f;
+        }
+        return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos,
                                  Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof EventCrateBlockEntity crate) {
+        if (level.getBlockEntity(pos) instanceof EventCrateBlockEntity crate && !crate.isEventLocked()) {
             player.openMenu(crate);
         }
         return InteractionResult.CONSUME;

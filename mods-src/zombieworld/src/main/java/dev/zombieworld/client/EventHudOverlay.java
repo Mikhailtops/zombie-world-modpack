@@ -50,7 +50,7 @@ public final class EventHudOverlay implements IGuiOverlay {
         int y = 8;
 
         for (SyncEventZonesPacket.Zone z : nearby) {
-            int accent = accentFor(z);
+            int accent = EventColors.accent(z.eventClass(), z.state());
             int dist = (int) Math.round(Math.sqrt(distSq(px, py, pz, z.x(), z.y(), z.z())));
 
             // Translucent dark tactical card matching ZoneBannerOverlay
@@ -59,8 +59,8 @@ public final class EventHudOverlay implements IGuiOverlay {
             g.fill(x, y, x + cardW, y + 1, 0x2AFFFFFF);
 
             // Title (left) + distance (right)
-            String title = trim(z.label(), 20);
             String dStr = dist + " м";
+            String title = EventColors.fitLabel(font, z.label(), cardW - font.width(dStr) - 16);
             g.drawString(font, title, x + 6, y + 4, 0xFFF2F5F7, true);
             g.drawString(font, dStr, x + cardW - font.width(dStr) - 5, y + 4, accent, true);
 
@@ -78,23 +78,6 @@ public final class EventHudOverlay implements IGuiOverlay {
 
             y += cardH + gap;
         }
-    }
-
-    private static int accentFor(SyncEventZonesPacket.Zone z) {
-        if (z.state() == SyncEventZonesPacket.STATE_WARNING) {
-            return 0xFFF5B429;
-        }
-        if (z.state() == SyncEventZonesPacket.STATE_SIREN) {
-            return 0xFFFF3838;
-        }
-        if (z.state() == SyncEventZonesPacket.STATE_LOCKED) {
-            return 0xFFFF6B2B;
-        }
-        return switch (z.typeId()) {
-            case "convoy" -> 0xFF38C8FF;
-            case "sos" -> 0xFFF0F2F5;
-            default -> 0xFFFFD626; // gold airdrop open
-        };
     }
 
     private static double distSq(double ax, double ay, double az, double bx, double by, double bz) {

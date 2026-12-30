@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.zombieworld'
-version = '0.10.1'
+version = '0.11.0'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -20,7 +20,7 @@ minecraft {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
     compileOnly 'maven.modrinth:xaeros-world-map:ATTRzxT3'
 }
 

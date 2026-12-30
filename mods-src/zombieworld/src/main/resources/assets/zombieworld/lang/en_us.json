@@ -12,5 +12,16 @@
   "block.zombieworld.airdrop_crate": "Airdrop Crate",
   "block.zombieworld.convoy_crate": "Convoy Crate",
   "block.zombieworld.medical_crate": "Medical Case",
-  "block.zombieworld.siren_box": "Siren Box"
+  "block.zombieworld.siren_box": "Siren Box",
+  "block.zombieworld.vault_crate": "Vault Crate",
+  "item.zombieworld.keycard_green": "Green Keycard",
+  "item.zombieworld.keycard_blue": "Blue Keycard",
+  "item.zombieworld.keycard_red": "Red Keycard",
+  "message.zombieworld.vault.requires": "Required: %s",
+  "message.zombieworld.vault.missing_loot": "This vault's loot table is unavailable.",
+  "message.zombieworld.vault.no_target": "Look at a vault within 8 blocks.",
+  "message.zombieworld.vault.locked": "Locked",
+  "message.zombieworld.vault.unlocked": "Unlocked",
+  "message.zombieworld.vault.info": "%1$s | Key: %2$s | Respawn: %3$s min (0 = off) | Remaining: %4$s sec",
+  "message.zombieworld.vault.changed": "Vault set to %1$s. Respawn: %2$s min (0 = off)."
 }

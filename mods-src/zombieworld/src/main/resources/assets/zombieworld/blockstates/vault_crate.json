@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "locked=true,tier=green":  { "model": "zombieworld:block/vault_crate_green_locked" },
+    "locked=false,tier=green": { "model": "zombieworld:block/vault_crate_green_unlocked" },
+    "locked=true,tier=blue":   { "model": "zombieworld:block/vault_crate_blue_locked" },
+    "locked=false,tier=blue":  { "model": "zombieworld:block/vault_crate_blue_unlocked" },
+    "locked=true,tier=red":    { "model": "zombieworld:block/vault_crate_red_locked" },
+    "locked=false,tier=red":   { "model": "zombieworld:block/vault_crate_red_unlocked" }
+  }
+}

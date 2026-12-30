@@ -12,7 +12,6 @@ record EventConfig(
         int cooldownMinMinutes,
         int cooldownMaxMinutes,
         int warningSeconds,
-        int airdropUnlockSeconds,
         int cleanupMinutes,
         int cityMinX,
         int cityMaxX,
@@ -22,7 +21,7 @@ record EventConfig(
         int nearPlayerMaxBlocks
 ) {
     static final EventConfig DEFAULT = new EventConfig(
-            true, 2, 60, 90, 180, 60, 12,
+            true, 2, 60, 90, 180, 12,
             -4800, 2800, -6400, 3300,
             80, 220
     );
@@ -39,7 +38,6 @@ record EventConfig(
             int cdMin = Math.max(1, num(json, "cooldownMinMinutes", DEFAULT.cooldownMinMinutes));
             int cdMax = Math.max(cdMin, num(json, "cooldownMaxMinutes", DEFAULT.cooldownMaxMinutes));
             int warn = Math.max(0, num(json, "warningSeconds", DEFAULT.warningSeconds));
-            int unlock = Math.max(0, num(json, "airdropUnlockSeconds", DEFAULT.airdropUnlockSeconds));
             int cleanup = Math.max(1, num(json, "cleanupMinutes", DEFAULT.cleanupMinutes));
             int minX = num(json, "cityMinX", DEFAULT.cityMinX);
             int maxX = Math.max(minX + 64, num(json, "cityMaxX", DEFAULT.cityMaxX));
@@ -47,7 +45,7 @@ record EventConfig(
             int maxZ = Math.max(minZ + 64, num(json, "cityMaxZ", DEFAULT.cityMaxZ));
             int nearMin = Math.max(24, num(json, "nearPlayerMinBlocks", DEFAULT.nearPlayerMinBlocks));
             int nearMax = Math.max(nearMin + 16, num(json, "nearPlayerMaxBlocks", DEFAULT.nearPlayerMaxBlocks));
-            return new EventConfig(enabled, minOnline, cdMin, cdMax, warn, unlock, cleanup,
+            return new EventConfig(enabled, minOnline, cdMin, cdMax, warn, cleanup,
                     minX, maxX, minZ, maxZ, nearMin, nearMax);
         } catch (IOException | RuntimeException ex) {
             LogUtils.getLogger().warn("Invalid zombieworld-events.json; using defaults.");

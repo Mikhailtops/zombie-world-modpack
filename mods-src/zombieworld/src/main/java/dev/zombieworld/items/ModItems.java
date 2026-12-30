@@ -24,6 +24,13 @@ public final class ModItems {
     public static final RegistryObject<Item> PDA = ITEMS.register("pda",
             () -> new PdaItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> KEYCARD_GREEN = ITEMS.register("keycard_green",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> KEYCARD_BLUE = ITEMS.register("keycard_blue",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> KEYCARD_RED = ITEMS.register("keycard_red",
+            () -> new Item(new Item.Properties()));
+
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FLARE_GREEN.get());

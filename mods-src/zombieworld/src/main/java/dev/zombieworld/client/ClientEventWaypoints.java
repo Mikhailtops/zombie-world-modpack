@@ -55,13 +55,7 @@ final class ClientEventWaypoints {
             Constructor<?> ctor = wpCls.getConstructor(
                     int.class, int.class, int.class, String.class, String.class, int.class, int.class, boolean.class);
             for (SyncEventZonesPacket.Zone z : zones) {
-                int color = switch (z.typeId()) {
-                    case "wave" -> 12;   // bright red
-                    case "sos" -> 15;    // white
-                    case "convoy" -> 11; // aqua
-                    case "market" -> 10; // green
-                    default -> z.state() == SyncEventZonesPacket.STATE_LOCKED ? 6 : 14; // gold / yellow
-                };
+                int color = EventColors.waypoint(z.eventClass(), z.state());
                 String sym = switch (z.typeId()) {
                     case "wave" -> "!";
                     case "sos" -> "+";

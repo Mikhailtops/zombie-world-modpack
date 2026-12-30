@@ -1,6 +1,7 @@
 package dev.zombieworld.net;
 
 import dev.zombieworld.client.ClientPda;
+import dev.zombieworld.events.EventClass;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -10,7 +11,8 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 public final class SyncPdaStatePacket {
-    public record EventInfo(int id, String typeId, String label, String status, int secondsLeft, int x, int y, int z) {}
+    public record EventInfo(int id, String typeId, String label, EventClass eventClass, int state,
+                            String status, int secondsLeft, int x, int y, int z) {}
     public record FactionInfo(String id, String name, int score, String tier) {}
     public record OfferInfo(int index, String title, int price) {}
 
@@ -49,11 +51,14 @@ public final class SyncPdaStatePacket {
         buf.writeVarLong(p.balance);
         buf.writeVarInt(p.discountPct);
 
-        buf.writeVarInt(p.events.size());
-        for (EventInfo e : p.events) {
+        int eventCount = Math.min(32, p.events.size());
+        buf.writeVarInt(eventCount);
+        for (EventInfo e : p.events.subList(0, eventCount)) {
             buf.writeVarInt(e.id());
             buf.writeUtf(e.typeId(), 24);
             buf.writeUtf(e.label(), 64);
+            buf.writeEnum(e.eventClass());
+            buf.writeByte(e.state());
             buf.writeUtf(e.status(), 32);
             buf.writeVarInt(e.secondsLeft());
             buf.writeInt(e.x());
@@ -94,6 +99,7 @@ public final class SyncPdaStatePacket {
         List<EventInfo> events = new ArrayList<>(ec);
         for (int i = 0; i < ec; i++) {
             events.add(new EventInfo(buf.readVarInt(), buf.readUtf(24), buf.readUtf(64),
+                    buf.readEnum(EventClass.class), buf.readUnsignedByte(),
                     buf.readUtf(32), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readInt()));
         }
 

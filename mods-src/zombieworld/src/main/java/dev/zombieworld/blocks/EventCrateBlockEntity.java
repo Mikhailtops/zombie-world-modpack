@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class EventCrateBlockEntity extends RandomizableContainerBlockEntity {
     public static final int SLOTS = 27;
     private final EventCrateBlock.Kind kind;
+    private boolean eventLocked;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 
     public EventCrateBlockEntity(EventCrateBlock.Kind kind, BlockPos pos, BlockState state) {
@@ -29,6 +30,15 @@ public class EventCrateBlockEntity extends RandomizableContainerBlockEntity {
 
     public static EventCrateBlockEntity medical(BlockPos pos, BlockState state) {
         return new EventCrateBlockEntity(EventCrateBlock.Kind.MEDICAL, pos, state);
+    }
+
+    public boolean isEventLocked() {
+        return eventLocked;
+    }
+
+    public void setEventLocked(boolean locked) {
+        eventLocked = locked;
+        setChanged();
     }
 
     private static BlockEntityType<EventCrateBlockEntity> typeFor(EventCrateBlock.Kind kind) {
@@ -67,6 +77,7 @@ public class EventCrateBlockEntity extends RandomizableContainerBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
+        tag.putBoolean("eventLocked", eventLocked);
         if (!trySaveLootTable(tag)) {
             ContainerHelper.saveAllItems(tag, items);
         }
@@ -75,6 +86,7 @@ public class EventCrateBlockEntity extends RandomizableContainerBlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+        eventLocked = tag.getBoolean("eventLocked");
         items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) {
             ContainerHelper.loadAllItems(tag, items);

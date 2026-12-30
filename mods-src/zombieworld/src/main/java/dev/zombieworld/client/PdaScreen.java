@@ -218,11 +218,11 @@ public final class PdaScreen extends Screen {
             int maxEv = Math.min(3, state.events.size());
             for (int i = 0; i < maxEv; i++) {
                 var e = state.events.get(i);
-                boolean alarm = e.typeId().equals("wave");
+                int accent = EventColors.accent(e.eventClass(), e.state());
                 g.fill(cx, y, cx + cw, y + 26, C_CARD);
-                g.fill(cx, y, cx + 2, y + 26, alarm ? C_BAD : C_ACCENT);
+                g.fill(cx, y, cx + 2, y + 26, accent);
                 drawBorder(g, cx, y, cw, 26, C_BORDER);
-                g.drawString(font, trim(e.label(), 24), cx + 6, y + 4, alarm ? C_BAD : C_TEXT, false);
+                g.drawString(font, EventColors.fitLabel(font, e.label(), cw - 56), cx + 6, y + 4, accent, false);
                 String meta = e.status() + (e.secondsLeft() > 0 ? " · " + formatSec(e.secondsLeft()) : "");
                 g.drawString(font, meta, cx + 6, y + 15, C_MUTED, false);
 
@@ -235,8 +235,8 @@ public final class PdaScreen extends Screen {
                 }
                 int bx = cx + cw - 46;
                 g.fill(bx, y + 6, bx + 42, y + 20, C_ACCENT_SOFT);
-                drawBorder(g, bx, y + 6, 42, 14, alarm ? C_BAD : C_ACCENT);
-                g.drawString(font, distTxt, bx + (42 - font.width(distTxt)) / 2, y + 9, alarm ? C_BAD : C_ACCENT, false);
+                drawBorder(g, bx, y + 6, 42, 14, accent);
+                g.drawString(font, distTxt, bx + (42 - font.width(distTxt)) / 2, y + 9, accent, false);
                 y += 30;
             }
         }
@@ -252,9 +252,11 @@ public final class PdaScreen extends Screen {
         } else {
             int maxLines = Math.max(1, (logH - 8) / 10);
             for (int i = 0; i < Math.min(maxLines, state.radioLog.size()); i++) {
-                String line = trim(state.radioLog.get(i), 38);
-                int col = line.contains("Сирена") || line.contains("SOS") ? C_BAD : (i == 0 ? C_TEXT : C_MUTED);
-                g.drawString(font, line, cx + 5, y + 5 + i * 10, col, false);
+                String line = state.radioLog.get(i);
+                var kind = EventColors.fromRadio(line);
+                int col = kind == null ? (i == 0 ? C_TEXT : C_MUTED)
+                        : EventColors.accent(kind, dev.zombieworld.net.SyncEventZonesPacket.STATE_UNLOCKED);
+                g.drawString(font, font.plainSubstrByWidth(line, cw - 10), cx + 5, y + 5 + i * 10, col, false);
             }
         }
     }

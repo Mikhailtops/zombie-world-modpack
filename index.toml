@@ -2829,6 +2829,18 @@ file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/che
 hash = "c405c158ce4c92797da013d0d986735d9e8ec12dd6b8aedc039e76625b4a0241"
 
 [[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/vault_blue.json"
+hash = "521957b1649c6fec04e7c61d0695528df88cb8e89595e9b4dc450b26d8bae532"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/vault_green.json"
+hash = "bfc3b8ac64f9cd38fcfbf02da8094696c0701436fc5685e87248b8a30dd84f7a"
+
+[[files]]
+file = "config/openloader/data/zombieworld_city/data/zombieworld/loot_tables/chests/vault_red.json"
+hash = "bf4b7f00e7fee574535dbacf3fd337aaa3fa2ef3a4b87bbca812767c3dd8a86f"
+
+[[files]]
 file = "config/openloader/data/zombieworld_city/pack.mcmeta"
 hash = "6c62ffee2aaec9ce016e33e97b2e7d3ea827da8cc9c556774c2db4f876656424"
 
@@ -3426,7 +3438,7 @@ hash = "867a450a85932eaca2d4a41d79c36271f2f855cfdca34574638aa23df2b63bf9"
 
 [[files]]
 file = "config/zombieworld-events.json"
-hash = "b4c32042e596733a091b35bcae94d8f52a99abcdbd6ab49f56036d5a5182c33b"
+hash = "13dd1a38a6c8a523218c4ca10875f8c068cddd1cb72e36b787f5a8b61a35a9f7"
 
 [[files]]
 file = "config/zombieworld-loot.json"
@@ -7410,8 +7422,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.10.1.jar"
-hash = "b05a9440a7a3daedccfb7f1812f1bb7d352d4ad5c5a618a4a7d757f79627928d"
+file = "mods/zombieworld-0.11.0.jar"
+hash = "c1b922dcd45fbd55572a4778955a3c32d345b7cba579aa187f0fcd6fa9e405cd"
 
 [[files]]
 file = "options.txt"
