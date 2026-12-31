@@ -1,0 +1,39 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  18
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/lapis"
+                                   },
+                          "count":  4
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/quartz"
+                                   },
+                          "count":  15
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:circuit_board"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "tacz:hk_mp5a5"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

@@ -1,0 +1,27 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "tag":  "minecraft:logs"
+                                   },
+                          "count":  4
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  8
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "bf1:sw_model3"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

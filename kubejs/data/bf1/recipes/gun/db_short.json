@@ -1,0 +1,27 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  6
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "minecraft:logs"
+                                   },
+                          "count":  6
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "tacz:db_short"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

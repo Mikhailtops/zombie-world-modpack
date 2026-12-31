@@ -1,0 +1,33 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  16
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/lapis"
+                                   },
+                          "count":  6
+                      },
+                      {
+                          "item":  {
+                                       "item":  "minecraft:quartz"
+                                   },
+                          "count":  20
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "tacz:m16a1"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}
