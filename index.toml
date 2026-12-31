@@ -7917,7 +7917,7 @@ metafile = true
 
 [[files]]
 file = "mods/zombieworld-0.19.0.jar"
-hash = "e6e71c94ded363508ac862bc67f18530cdbe997bdc5221e88d09ed05a9455179"
+hash = "c41de4dec0f987615b6e1c61bbbb189abcb8c4dbe391eb789d2564b1c55f0c93"
 
 [[files]]
 file = "options.txt"
