@@ -3193,6 +3193,10 @@ file = "config/openloader/resources/wasteland-armor-1.20.1.zip"
 hash = "58a8ff6a015fb62494ce17b53e82580ece8ef2dc7bfd4e7103f529042a567320"
 
 [[files]]
+file = "config/openloader/resources/zw_atlas_fix.zip"
+hash = "26d7d8f35c01925f78d8aece7928934befbe2c0e73148ec54903511c7d796682"
+
+[[files]]
 file = "config/openloader/resources/§7§l-§4§lRepolished§7§l-§4§lSecurity§7§l-§7.zip"
 hash = "6a206501874012b8f4f84354f178bab1938480d721713d67f5ecd03652fc76df"
 
