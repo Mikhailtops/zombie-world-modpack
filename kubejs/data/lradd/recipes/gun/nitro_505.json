@@ -1,0 +1,39 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  24
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/lapis"
+                                   },
+                          "count":  6
+                      },
+                      {
+                          "item":  {
+                                       "item":  "string"
+                                   },
+                          "count":  12
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:circuit_board"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "lradd:nitro_505"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

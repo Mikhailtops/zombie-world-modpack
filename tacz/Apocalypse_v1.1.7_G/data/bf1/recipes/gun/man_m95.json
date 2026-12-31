@@ -1,21 +1,27 @@
 {
-  "materials": [
-    {
-      "item": {
-        "tag": "minecraft:logs"
-      },
-      "count": 16
-    },
-    {
-      "item": {
-        "tag": "forge:ingots/iron"
-      },
-      "count": 24
-    }
-  ],
-  "result": {
-    "type": "gun",
-    "id": "bf1:man_m95"
-  },
-  "type": "tacz:gun_smith_table_crafting"
+    "materials":  [
+                      {
+                          "item":  {
+                                       "tag":  "minecraft:logs"
+                                   },
+                          "count":  16
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  12
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "bf1:man_m95"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
 }

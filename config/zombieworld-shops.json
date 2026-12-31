@@ -182,7 +182,8 @@
         { "id": "olive_helm",  "item": "marbledsarsenal:olive_combat_helmet",                                            "count": 1, "price": 260, "minTrust": 0, "minContracts": 1, "label": "Боевой шлем" },
         { "id": "shot_adr_e",  "item": "kubejs:adrenaline_shot_enhanced",                                                "count": 1, "price": 140, "minTrust": 0, "minContracts": 1, "label": "Адреналин +" },
         { "id": "shot_mor_e",  "item": "kubejs:morphine_shot_enhanced",                                                  "count": 1, "price": 140, "minTrust": 0, "minContracts": 1, "label": "Морфин +" },
-        { "id": "keycard_r",   "item": "zombieworld:keycard_red",                                                        "count": 1, "price": 750, "minTrust": 2, "minContracts": 7, "label": "Красная ключ-карта" }
+        { "id": "keycard_r",   "item": "zombieworld:keycard_red",                                                        "count": 1, "price": 750,  "minTrust": 2, "minContracts": 7, "label": "Красная ключ-карта" },
+        { "id": "spec_reset",  "item": "zombieworld:spec_reset_token",                                                   "count": 1, "price": 5000, "minTrust": 1, "minContracts": 5, "label": "Жетон сброса класса" }
       ],
       "sell": [
         { "id": "s_titanium",  "item": "mcore:titanium_ingot",                                                           "count": 1, "price": 45,  "label": "Титан" },

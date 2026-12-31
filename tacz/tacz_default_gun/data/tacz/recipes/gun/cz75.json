@@ -1,21 +1,27 @@
 {
-  "materials": [
-    {
-      "item": {
-        "tag": "forge:plates/iron"
-      },
-      "count": 17
-    },
-    {
-      "item": {
-      "tag": "forge:gems/quartz"
-    },
-    "count":8
-  }
-  ],
-  "result": {
-    "type": "gun",
-    "id": "tacz:cz75"
-  },
-  "type": "tacz:gun_smith_table_crafting"
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  9
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/quartz"
+                                   },
+                          "count":  8
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "tacz:cz75"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
 }

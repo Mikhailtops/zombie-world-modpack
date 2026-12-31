@@ -1,0 +1,44 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/diamond"
+                                   },
+                          "count":  1
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:ingots/gold"
+                                   },
+                          "count":  9
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  23
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:rods/blaze"
+                                   }
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:circuit_board"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "lradd:malorian"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

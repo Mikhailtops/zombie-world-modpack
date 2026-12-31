@@ -486,7 +486,7 @@ hash = "d263933ee4b13ea18ca743e8648d0cf2bc0f69a7d8c3f0e55829d9597d8c0c62"
 
 [[files]]
 file = "config/badmobs-common.toml"
-hash = "d77eefb3955d847e052567557d9ebc145072bf7a0ee333dcea2c4e810520d07a"
+hash = "3706a67e5b84a14fd758451434c74e84199c1365749f7f950b2f73c43169d7a5"
 
 [[files]]
 file = "config/badoptimizations.txt"
@@ -1606,11 +1606,11 @@ hash = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 
 [[files]]
 file = "config/incontrol/spawn.json"
-hash = "2b863753350ff072f7a088ade6d2b6977a8fcfad0c753cda1f0a4028a40aaabf"
+hash = "526b86dae649c57d9197ed66be642f75e56082cf5298af482188a3b508b39ca9"
 
 [[files]]
 file = "config/incontrol/spawner.json"
-hash = "28e05c24d54c2df6ae5a8819dd4f9412d9b7081a015a329c28613f5435b66e84"
+hash = "43764df8de5e7f860d65aa6e24b0a9144a202c5fbb1fe652d07d024c9dc9477e"
 
 [[files]]
 file = "config/incontrol/summonaid.json"
@@ -1630,7 +1630,7 @@ hash = "92de49a9405703845f2da9cde2b77dfa75c0088217c0c7a94d4e9ea200cf0549"
 
 [[files]]
 file = "config/item_obliterator.json5"
-hash = "935746aa32af1f8740ebe3b34b5292b876638f93bae909c4de1e6f2ae3eb77ff"
+hash = "41f0de9a772a01fe85785f22cc300f7067d2a19ddfe65657bd0f5a4b951a49d5"
 
 [[files]]
 file = "config/item_scrapper-client.toml"
@@ -3754,7 +3754,7 @@ hash = "22a404d0fb98a072dc7e02b42d8187cf01c14ecf1d139795525010f4a9f02d0e"
 
 [[files]]
 file = "config/zombieworld-shops.json"
-hash = "e5169bcfebdd252fdd359d94b86ba00169027f2db9fa8c2b1e79fa8421533cec"
+hash = "63007c36f4e9f561d5528f0d3aaa6379a9a2fd562dc5c8acbd74d8293ea45c5f"
 
 [[files]]
 file = "config/zombieworld-towers.json"
@@ -6541,6 +6541,150 @@ file = "kubejs/config/common.properties"
 hash = "74c894fc10232f4be0812bdc2c9acae9fcb584afd4a9d6b5208f8b4369f5869d"
 
 [[files]]
+file = "kubejs/data/gundb/gundb/dmr.json"
+hash = "79b6ab748a98d3dc5294438b2ce7ec8e89c3f16a01ccfb5f816c2599f2df41ac"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/mg.json"
+hash = "21ed0ab5a7c7b43986cb034f2a262faf87987b40aa9df9eeef7c0424e44962e2"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/pistol.json"
+hash = "78dd8f05939d67757a1d8441f6e71c3e2ccfb38ddd9c16624393e96e213c9518"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/rifle.json"
+hash = "01392082c9776174c9d0157c960ff1bb5aee411fbd67bd55ab085c3456dbbe4c"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/shotgun.json"
+hash = "45d9cd122e581da080acc48b57539392098f96c7f12fcaaec16fa42b1f0a9278"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/smg.json"
+hash = "f8a68b48cfae4c84397b6284f3ba67476be8227c204e7d3f6ba6294bb5d39007"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/sniper.json"
+hash = "51d4051289381a1c3a73f190cb901f63900f326707db3a06278ecb346f4a675c"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/acr.json"
+hash = "25e20fd2cc531de4f033c2bd1022aec4b0fff1905d79e3316b40b82c0aa109e7"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/ash12.json"
+hash = "91743d1803cf2195ebb127ef02a2b66e1338475134c8b5839f635923550e3c1a"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/aug.json"
+hash = "e774e6e978d9c46ca87085790f6e4650cec68da11840b1daa5485bc52225c348"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/axmc.json"
+hash = "6dac39b6c9c29aa2ad2ef89e547bb21577a18e7a44741361244be7e560325998"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/bam4.json"
+hash = "aba2af7cffdd058b9ae9ea829be100a1807f1ff6b75262bd0e5672367b087aff"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/famas.json"
+hash = "29523e36aebbe0ce1dd537243a6ea158b7bd6fd2eb2f5da6c5a304a7cfc19534"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/gauss_rifle.json"
+hash = "39c4b4b7b6763299c9e2ef627835ca5df660496be1cb56f47fe46906520b1b01"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/m200.json"
+hash = "f9b8492441bfdf09f51e8548924dd5b1d73ad150d3572dfd0ef0177bb8ecb001"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/m202.json"
+hash = "9d4936a1dd8a4ba307b5b78d875cdabd86c79175fd8e01c446f9193b0a3b50b0"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/mag_7.json"
+hash = "4df70fb5916374c5c715bc50b815bcbbfe7d295d667ea90402b3c468b0aa7895"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/malorian.json"
+hash = "11719f3e6bb3df2f7460a92a18252ada58bb1ea141987cd5f4b9ac00f5534986"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/mcx.json"
+hash = "923546151ca576923e4ed3c30bcc187542392e025410909477a46e7c78af1d9f"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/mdr_223.json"
+hash = "68b618abade6cbcf737742894c08e8a7d0fcf4b5cd3a43b6fcee37b9ba0525c5"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/mdr_308.json"
+hash = "da3cd0849fdd316d905ff820267a2c3ae81873aa1cfe18246e6cbe60784553c7"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/mg42.json"
+hash = "ee51921fedb1ac5de279dd964c2291c331ecfc654315e7e422aa9ebf65bc36be"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/mk47.json"
+hash = "9c8a0eb4f71edb3f6542a4de2f67c96654f94eedb1f9bf7fe6eca504c834e88d"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/nailgun.json"
+hash = "c231b0920b87b429075a42628bcfa82bf431719228592e404e518ced0672bf1c"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/nitro_505.json"
+hash = "c5c8bb55b26747de59cab531e267d171a51def0c59f08dad98aff39ac8bef7c3"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/p250.json"
+hash = "20b6ce03e2d843d841c80aedbf023eef6a9157a4c32a70f11be472debabe16bf"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/p90.json"
+hash = "cc9c4441f655f71c351a1f047bb288c0cef6327438a92b4b02a8efd82802837c"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/pp19.json"
+hash = "2d35cf5f449dff1c0a7cf65d856593e1622bb600cf3006bb5b9733e3666586b7"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/qbz_191.json"
+hash = "916b99b8b41423aa32a44ff493c6ee4914c7f576461054360760993054d0937e"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/rfb.json"
+hash = "4b71a1bfd9b7876c81505c1c862e9d795d6c8fbdd53e50ab6cbdec26e9367590"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/sa58.json"
+hash = "a2b9c6f094fe878e72995810f0e02f19d3103b51e59d1667f8ec62d1f78e6fc3"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/sg553.json"
+hash = "7072b3e2f9f6527bc0b834b4be703781d5df332be1695b5f6c17363ccf11bbaf"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/smg45.json"
+hash = "3638248759278ae3f7360a0caa5d217f279772c31b2c534640b47415d1365408"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/ultimax100.json"
+hash = "9402e305c5482cb233a178e626e432549e598ea8e913f2fc49b1b9a7675d050c"
+
+[[files]]
+file = "kubejs/data/lradd/recipes/gun/xm8.json"
+hash = "91b7c59a84876b7663170fe8f71e479feb857ab94340079810792ab1f302b1d9"
+
+[[files]]
+file = "kubejs/data/zombieworld/recipes/small_spring.json"
+hash = "477443c4f6158f6d28753abf12641db89dc8c2e98c7ba89fa0357b7d21b6e235"
+
+[[files]]
 file = "kubejs/server_scripts/city_spawn.js"
 hash = "7a8c6e3f8d421a8a45a29ec20fa1745dca305bd335c343ce3cb11b997cb8af33"
 
@@ -7722,11 +7866,6 @@ hash = "19aa62d35ac1f9d28eba50a093115f80030010578455a1bc99be9f3ad26e9b32"
 metafile = true
 
 [[files]]
-file = "mods/what-are-they-up-to.pw.toml"
-hash = "57d69a930e8272c52bed5f54d2d645e6e3e7eab14435901a5c70dbb4af4005a4"
-metafile = true
-
-[[files]]
 file = "mods/wits.pw.toml"
 hash = "9bacaa634677898501289d720a0054de5c8e224725fd03004492318638005ae9"
 metafile = true
@@ -7778,7 +7917,7 @@ metafile = true
 
 [[files]]
 file = "mods/zombieworld-0.19.0.jar"
-hash = "433b5bc6429133e2d88b2d510eaa2fdad01925156d9eb323e40ba966ef6f9be7"
+hash = "e6e71c94ded363508ac862bc67f18530cdbe997bdc5221e88d09ed05a9455179"
 
 [[files]]
 file = "options.txt"
@@ -10351,51 +10490,51 @@ hash = "175a2a1f33fb74fda9a1e97d131c2693bb6a97ffead69fbe2a74d531f4cab0a0"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/db_long.json"
-hash = "77322bfc166cf6ba8b55735faf03f975859d103a17b02a901fa0bdba3aff725b"
+hash = "2685bfa4ae446f758bc981b46548486b60174bf920732787752d2c0d10a680ac"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/db_short.json"
-hash = "9e517506e53b65f4c89b3faf47ab5c06b130bb04502ae05b0c3b793415f503b5"
+hash = "026a3e114fc1cdef0cf70c52cec4431b2ae2aa856f2dac6999860b6a2cff7814"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/m1916.json"
-hash = "e8efc14922fe4c1c93a861da6b7c9e597c72e4c7e0e7f4ece7e35393865a0296"
+hash = "3d8f494559e3130898e32cbe2e79184c7b52cc293a28dcc5cd4aecd28840d18a"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/man_m95.json"
-hash = "9a7d3534b8c2ea6c2966c60da44234d8d3b63f3da73fab63511a681cd0f0aed1"
+hash = "f3dd13fe6f2ab286186dde6b13f915f896aa5bf8bf39fa0b6ee106679d7cbdf6"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/martini.json"
-hash = "c62242e5e93603443bc8839379f48033cd1c09a76d7c89cfc40cc9f178a4f293"
+hash = "a688baff24c19e02419b083045ffcb9010a7b8ce07856c1aad8dbb23af390c17"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/mhgl.json"
-hash = "50c560078661fa3a82eb802a6d2e7cbe536c9115a9f42e1497f119ff77832979"
+hash = "2a2e5747fab0c275d494159915dd34344ca2b970e27cd3a8b9a42bb199d385ab"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/model10.json"
-hash = "5fb852268d7f3d1a28f38f69ae92eef74ba81e525b5348c0c10030123be112eb"
+hash = "26ab8370b43b329da3f0baa322e3968317482825022548b9e0b6b10a28609e47"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/obrez.json"
-hash = "0e2b9463b2d5b570c91d2a63f0ea57b90def891d48447062421aebd0ee968df9"
+hash = "80ebff00f37770ff2f3c764b768c2f522512b9265499bb65f65d8e583fc2330b"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/rsc1917.json"
-hash = "f3540d01e16525c8994d9221c7a0dde3e3bacf1fac34398c35d959c5087417ca"
+hash = "8cea40b2b18f6548be14cc0b47d090a9c919564afb54a40725e362282d29c649"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/smg0818.json"
-hash = "5ccd3b22c5acb8662fcbc7f6f78b257b8bb754c56573deab3405f9a7d2bda7b9"
+hash = "9dc67d9342bc9d9ec9d5e7907ec16d43605fad5d181df22d4680b7f1dd3e36a8"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/sw_model3.json"
-hash = "8ecaa08ff8e44796201864be1fe52e594c37aa634f842dacdd117bb34e63210b"
+hash = "fc7bff33a9a0b35915f5610f4174ae3b466a2d5f05fda8dc4a956b46cf6f2890"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/gun/vg15.json"
-hash = "473322f827e9aa1e526da0348e07d073683c7deccc72cc5dc9387bc5b60126f5"
+hash = "8d5a4f61747f9f13899ac9fe3fe344278573111b38d3d865c12c2332a434cfe3"
 
 [[files]]
 file = "tacz/Apocalypse_v1.1.7_G/data/bf1/recipes/melee/sledge_hammer.json"
@@ -23895,11 +24034,11 @@ hash = "2521b0252a43d09cfba8198ba559626ed1ba4ef8f6ecfd7e19e80bbd9bba1e79"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/ak47.json"
-hash = "aae388e82df2cd2724e0273c3e494bf9f1d126365515d417946f8da61bf385b6"
+hash = "1a004d3edbac6fac7a113d49dcf773c9df50f3046c68ef7d9a6c05d7f0f06ea5"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/aug.json"
-hash = "98f85480bca729831b8b50f4bdf4e48d1c369060bac73f94076e14ae18bdd6c5"
+hash = "20640aaf2f9524bdc91d32094a7b032a07afe05baa4ade65a03db7f518f231b2"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/b93r.json"
@@ -23907,7 +24046,7 @@ hash = "bd691cfba9e617e23749d55f0a236d5362e2d56543c2be4869cbe570ce79928c"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/cz75.json"
-hash = "09281c70ac1532c42a67d5e3613e3a4f4accfb31b93550a1b6a095adaf46fa79"
+hash = "2dd1f57453d9e605a641ce1d1190485b9ea8e5ddac7a97796c547baba471f0b6"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/deagle.json"
@@ -23919,15 +24058,15 @@ hash = "ce9d8455daa7af7649dfec9060aa3c281b1dfa5601b659bb63894439c40f162e"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/g36k.json"
-hash = "c79006a67718ad682b036638be6464a936cc7bde9ef7f747464db545fe545522"
+hash = "e77b0e6e0490ae082c5559acca3e141676e09c823f26e25032ef2c3875e58faf"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/glock_17.json"
-hash = "b9495ccfe6a4f161b4bf61e1fd5909f75fb636d52c688bd3ed65b179b2db00a7"
+hash = "7da9e649db860723b04806588248d4795c4e208f20db2405485d07de0296f2d2"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/hk416d.json"
-hash = "f4cfc651de7cd8eee26e138c810c66f448f4ea31ff2a0852d3ac3db94b2e1360"
+hash = "0f0cffb6af2d9506444fc027237cb45fcc95ef6a9a658dc286b8977f98b7c7cf"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/hk_g3.json"
@@ -23935,7 +24074,7 @@ hash = "5c1c9d8e476549f3d3c3dbca8b57cc6ee041b0f6326ea63279efea039650181f"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/hk_mp5a5.json"
-hash = "a3eae2cea48a997db58f9a044dbdee393aad7d56ec50d9a55ed580da5a395432"
+hash = "977591f5de4e0b0b31bf26fc3d9354489a055127328160a084bd74a0b1ac4f97"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m107.json"
@@ -23943,15 +24082,15 @@ hash = "eb47fd50fcff25f4aa4e6b8a177162f482ec68008702ccdd0e5ea9f425803c84"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m16a1.json"
-hash = "03b7e5f071cb08a6551c50b32d9cb65668f02d2e40e5013f6e0db57fdaa004f7"
+hash = "442716c2b4da76af910f784952f10be31d3d0e478e20a983366e61c053582ef0"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m16a4.json"
-hash = "5a94ba1c3b3573424f09f1325d1d2084afdc51dd8038187fefaaa0eebe19a685"
+hash = "25576f49a24ddaf27687a16aca2d9ce2f0ff6548fad173869f499d33b5617914"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m1911.json"
-hash = "7fa1c4e6094310082e387c915d3c09d7b618bce1079d93d6e20462d903c73e79"
+hash = "76d97d3b907af6583d08f78cba4b3e7713cee10cc625eb918e7a6c00b315e5f6"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m249.json"
@@ -23959,15 +24098,15 @@ hash = "8936b445c6c68fb8263f26d5cacdff1fa3014dad2703c5a75817cb8afb62dc11"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m320.json"
-hash = "366068528e5320b213d146dd193931c5048a39163956531e06e8c13e76f20536"
+hash = "a0a9b78dee9ac533cbe856796d3815f45feefe0b9c00b8854e60488b8aa9c416"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m4a1.json"
-hash = "83a68ec630c40ba9f133ccb753179385a269b1beb260da308df07a0f82a88591"
+hash = "b1cfc86a8e27fef4b94a0341d14a8924661112db709932ea45ef71400db949bc"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m700.json"
-hash = "1b942780143ad6efb5f56fbc23b20aa9753e6e42658d0cadb94859f165bf69a6"
+hash = "ef35ff520f16669ba81a21f48a6d967ab4a9624bbf149ebcf4c5746f812fbf0b"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/m870.json"
@@ -23983,7 +24122,7 @@ hash = "637349b676dd60ebcb62a41fb26767bd0633d19a1387f7e22dca448bd1971438"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/p320.json"
-hash = "b1a510e216b2bc9556baa74eaa3c01cdcebf2053207a6f7001dd2d339204bda8"
+hash = "fe68c55b791127fe97fa27a4cae8bd5daf44463b130f8c4aca2ca729d80b71ea"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/p90.json"
@@ -23991,7 +24130,7 @@ hash = "93ffb9ff46444e00696384a449509703e13605dfd4a03283f063bb09c1bb1b66"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/qbz_95.json"
-hash = "906f22ab9c23854a7767d0151f2cad309d9d185e4dd06e20e56bebacd2ac3327"
+hash = "38d5d464e67d30d1b7a64426223199387851ebf6078a703333ea6f460dc80a33"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/rpg7.json"
@@ -23999,7 +24138,7 @@ hash = "5c1d3418769510822a14387d6019953869cdc693905e43ea9b8609c44ed73a90"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/rpk.json"
-hash = "5317b5e45f658314579f18ffa780005f8bf374380729f3ac84206b23150c8ef0"
+hash = "50f2f856e189d697a9c1c8a971b120bcf6880f9d6828241f644bba6796fa7d52"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/scar_h.json"
@@ -24007,7 +24146,7 @@ hash = "e56edf58eee681db5ae7a108a7f8dca148fac0f3f795afa644dd9381cae33e68"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/scar_l.json"
-hash = "b34c2c2858bb37e4a1bbe5c1bb1a34e2177a407548852739a5bd9fe535aa7c7f"
+hash = "c3ec4fb3a17edff2953bc60e183a26296634b63393071e30ff0e1e62bbd154ba"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/sks_tactical.json"
@@ -24019,7 +24158,7 @@ hash = "f5add0ddc86bfd18f9850c9d7a01d4c9d6fe54ee2eaccdee349719fc8b2b16b7"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/type_81.json"
-hash = "8920f67e2cf92b2820a5b4005d152c7a626474455892303c00cd9e410587bc44"
+hash = "fc54de0ef7cb4d2d18ff27b1170e31cbd791a0e7e180e6e53834c8d54f512890"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/ump45.json"
@@ -24027,11 +24166,11 @@ hash = "104db8ef81dac18eb9aa861deee83df998b9668b88191ae9f283546304760bc8"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/uzi.json"
-hash = "3bf850dbcc1cc2bd0b1f0d76d76753dc252c36fdd1cc38bfaba93eaad9f1ccc2"
+hash = "29fc1c13ef35034d2991f5922e222d8f1676f4ef86b1ad56d692f7781b2cbcd6"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/gun/vector45.json"
-hash = "d4c7c4f53c334a944b8ae9b7cfb163e3a64cd5f7cc48f77faf8b5cbd1e4a94e2"
+hash = "6b939c1ed69752cf48ebe2a5faf49390876f61bcac6970781b915349630369d1"
 
 [[files]]
 file = "tacz/tacz_default_gun/data/tacz/recipes/misc/tester.json"

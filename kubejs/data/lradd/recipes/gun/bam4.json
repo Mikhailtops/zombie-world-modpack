@@ -1,0 +1,51 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "tag":  "forge:ingots/netherite"
+                                   },
+                          "count":  4
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:ingots/gold"
+                                   },
+                          "count":  8
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:nether_stars"
+                                   },
+                          "count":  1
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  28
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:circuit_board"
+                                   },
+                          "count":  1
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:titanium_ingot"
+                                   },
+                          "count":  4
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "lradd:bam4"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

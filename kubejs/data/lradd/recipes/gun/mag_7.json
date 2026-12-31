@@ -1,0 +1,27 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  11
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/quartz"
+                                   },
+                          "count":  10
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "lradd:mag7"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

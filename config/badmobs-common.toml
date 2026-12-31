@@ -1713,7 +1713,7 @@
 	#Spawning options for alexsmobs:maned_wolf
 	[alexsmobs.maned_wolf]
 		#Should the entity be allowed to spawn normally?
-		allowNormalSpawning = false
+		allowNormalSpawning = true
 		#Should spawners be able to spawn the entity?
 		allowSpawners = true
 		#Should spawn eggs be able to spawn the entity?
@@ -1823,7 +1823,7 @@
 	#Spawning options for alexsmobs:terrapin
 	[alexsmobs.terrapin]
 		#Should the entity be allowed to spawn normally?
-		allowNormalSpawning = false
+		allowNormalSpawning = true
 		#Should spawners be able to spawn the entity?
 		allowSpawners = true
 		#Should spawn eggs be able to spawn the entity?
@@ -1867,7 +1867,7 @@
 	#Spawning options for alexsmobs:bison
 	[alexsmobs.bison]
 		#Should the entity be allowed to spawn normally?
-		allowNormalSpawning = false
+		allowNormalSpawning = true
 		#Should spawners be able to spawn the entity?
 		allowSpawners = true
 		#Should spawn eggs be able to spawn the entity?

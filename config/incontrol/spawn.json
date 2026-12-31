@@ -504,7 +504,13 @@
                     "alexsmobs:cockroach",
                     "alexsmobs:bald_eagle",
                     "alexsmobs:moose",
-                    "alexsmobs:grizzly_bear"
+                    "alexsmobs:grizzly_bear",
+                    "alexsmobs:bison",
+                    "alexsmobs:maned_wolf",
+                    "alexsmobs:terrapin",
+                    "minecraft:wolf",
+                    "minecraft:fox",
+                    "minecraft:rabbit"
                 ],
         "when":  "position",
         "result":  "allow"

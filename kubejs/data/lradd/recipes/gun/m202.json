@@ -1,0 +1,51 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  28
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:ingots/gold"
+                                   },
+                          "count":  14
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/quartz"
+                                   },
+                          "count":  16
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/diamond"
+                                   },
+                          "count":  1
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:circuit_board"
+                                   },
+                          "count":  1
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:titanium_ingot"
+                                   },
+                          "count":  4
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "lradd:m202"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

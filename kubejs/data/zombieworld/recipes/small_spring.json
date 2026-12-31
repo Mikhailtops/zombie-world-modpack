@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ISI",
+    " I "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "S": { "item": "mcore:steel_ingot" }
+  },
+  "result": {
+    "item": "kubejs:small_spring",
+    "count": 2
+  }
+}

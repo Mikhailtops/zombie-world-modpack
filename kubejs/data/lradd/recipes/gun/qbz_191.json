@@ -1,0 +1,51 @@
+{
+    "materials":  [
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/diamond"
+                                   },
+                          "count":  8
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:ingots/gold"
+                                   },
+                          "count":  22
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  20
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:dusts/redstone"
+                                   },
+                          "count":  30
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/amethyst"
+                                   },
+                          "count":  16
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:circuit_board"
+                                   },
+                          "count":  1
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "lradd:qbz191_em"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
+}

@@ -1,45 +1,92 @@
 [
   {
     "mob": ["alexsmobs:crow", "alexsmobs:blue_jay", "alexsmobs:seagull"],
-    "persecond": 0.03,
-    "attempts": 6,
+    "persecond": 0.06,
+    "attempts": 20,
     "amount": { "minimum": 1, "maximum": 2 },
     "conditions": {
       "dimension": ["minecraft:overworld", "zombieworld:city"],
-      "mindist": 28, "maxdist": 90, "maxthis": 4, "minheight": 62,
+      "mindist": 24, "maxdist": 90, "maxthis": 4,
+      "minheight": 62, "maxheight": 118,
+      "norestrictions": true, "sturdy": true,
       "and": { "seesky": true }
     }
   },
   {
-    "mob": ["alexsmobs:raccoon", "alexsmobs:skunk"],
-    "persecond": 0.02,
-    "attempts": 6,
-    "amount": { "minimum": 1, "maximum": 1 },
+    "mob": ["alexsmobs:raccoon", "alexsmobs:skunk", "minecraft:fox", "minecraft:rabbit"],
+    "persecond": 0.05,
+    "attempts": 20,
+    "amount": { "minimum": 1, "maximum": 2 },
     "conditions": {
       "dimension": ["minecraft:overworld", "zombieworld:city"],
-      "mindist": 32, "maxdist": 96, "maxthis": 3, "minheight": 60,
+      "mindist": 28, "maxdist": 96, "maxthis": 3,
+      "minheight": 60, "maxheight": 110,
+      "norestrictions": true, "sturdy": true,
       "and": { "seesky": true }
     }
   },
   {
     "mob": ["alexsmobs:cockroach"],
-    "persecond": 0.02,
-    "attempts": 6,
+    "persecond": 0.04,
+    "attempts": 15,
     "amount": { "minimum": 1, "maximum": 2 },
     "conditions": {
       "dimension": ["minecraft:overworld", "zombieworld:city"],
-      "mindist": 24, "maxdist": 72, "maxthis": 2,
-      "and": { "minlight": 0, "maxlight": 6 }
+      "mindist": 20, "maxdist": 70, "maxthis": 2,
+      "minheight": 58, "maxheight": 100,
+      "norestrictions": true, "sturdy": true,
+      "and": { "minlight": 0, "maxlight": 7 }
     }
   },
   {
-    "mob": ["alexsmobs:bald_eagle", "alexsmobs:moose", "alexsmobs:grizzly_bear"],
-    "persecond": 0.008,
-    "attempts": 5,
+    "mob": ["minecraft:wolf", "alexsmobs:maned_wolf"],
+    "persecond": 0.05,
+    "attempts": 20,
+    "amount": { "minimum": 1, "maximum": 2 },
+    "conditions": {
+      "dimension": ["minecraft:overworld", "zombieworld:city"],
+      "mindist": 32, "maxdist": 100, "maxthis": 3,
+      "minheight": 62, "maxheight": 112,
+      "norestrictions": true, "sturdy": true,
+      "and": { "seesky": true }
+    }
+  },
+  {
+    "mob": ["alexsmobs:moose", "alexsmobs:bison"],
+    "persecond": 0.04,
+    "attempts": 20,
     "amount": { "minimum": 1, "maximum": 1 },
     "conditions": {
       "dimension": ["minecraft:overworld", "zombieworld:city"],
-      "mindist": 48, "maxdist": 110, "maxthis": 2, "minheight": 62,
+      "mindist": 36, "maxdist": 108, "maxthis": 2,
+      "minheight": 62, "maxheight": 110,
+      "norestrictions": true, "sturdy": true,
+      "and": { "seesky": true }
+    }
+  },
+  {
+    "mob": ["alexsmobs:grizzly_bear", "alexsmobs:bald_eagle"],
+    "persecond": 0.04,
+    "attempts": 20,
+    "amount": { "minimum": 1, "maximum": 1 },
+    "conditions": {
+      "dimension": ["minecraft:overworld", "zombieworld:city"],
+      "mindist": 38, "maxdist": 110, "maxthis": 2,
+      "minheight": 62, "maxheight": 115,
+      "norestrictions": true, "sturdy": true,
+      "and": { "seesky": true }
+    }
+  },
+  {
+    "mob": ["minecraft:cow", "minecraft:pig", "minecraft:sheep", "minecraft:chicken"],
+    "persecond": 0.04,
+    "attempts": 18,
+    "amount": { "minimum": 1, "maximum": 2 },
+    "conditions": {
+      "dimension": ["minecraft:overworld"],
+      "mindist": 32, "maxdist": 100, "maxthis": 4,
+      "minheight": 60, "maxheight": 110,
+      "norestrictions": true, "sturdy": true,
       "and": { "seesky": true }
     }
   },

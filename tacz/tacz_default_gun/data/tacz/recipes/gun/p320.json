@@ -1,33 +1,39 @@
 {
-  "materials": [
-    {
-      "item": {
-        "tag": "forge:ingots/gold"
-      },
-      "count": 4
-    },
-    {
-      "item": {
-        "tag": "forge:plates/iron"
-      },
-      "count": 28
-    },
-    {
-      "item": {
-        "tag": "forge:gems/lapis"
-      },
-      "count": 2
-    },
-        {
-      "item": {
-      "tag": "forge:gems/quartz"
-    },
-    "count": 10
-  }
-  ],
-  "result": {
-    "type": "gun",
-    "id": "tacz:p320"
-  },
-  "type": "tacz:gun_smith_table_crafting"
+    "materials":  [
+                      {
+                          "item":  {
+                                       "tag":  "forge:ingots/gold"
+                                   },
+                          "count":  4
+                      },
+                      {
+                          "item":  {
+                                       "item":  "mcore:steel_ingot"
+                                   },
+                          "count":  14
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/lapis"
+                                   },
+                          "count":  2
+                      },
+                      {
+                          "item":  {
+                                       "tag":  "forge:gems/quartz"
+                                   },
+                          "count":  10
+                      },
+                      {
+                          "item":  {
+                                       "item":  "kubejs:small_spring"
+                                   },
+                          "count":  2
+                      }
+                  ],
+    "result":  {
+                   "type":  "gun",
+                   "id":  "tacz:p320"
+               },
+    "type":  "tacz:gun_smith_table_crafting"
 }
