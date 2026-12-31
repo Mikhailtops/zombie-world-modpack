@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 final class EventCommands {
     private static final SuggestionProvider<CommandSourceStack> EVENT_TYPES = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(new String[]{"airdrop", "convoy", "sos", "wave", "skirmish"}, builder);
+            SharedSuggestionProvider.suggest(java.util.Arrays.stream(EventType.values()).map(EventType::id), builder);
     private static final SuggestionProvider<CommandSourceStack> EVENT_CLASSES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(new String[]{"c1", "c2", "c3", "c4"}, builder);
 
@@ -72,7 +72,7 @@ final class EventCommands {
                              String rawType, boolean immediate, boolean here, String rawClass) {
         EventType type = EventType.byId(rawType);
         if (type == null) {
-            source.sendFailure(Component.literal("Неизвестное событие: " + rawType + ". Доступны: airdrop, convoy, sos, wave, skirmish."));
+            source.sendFailure(Component.literal("Неизвестное событие: " + rawType + ". Доступны: airdrop, convoy, sos, wave, skirmish, horde."));
             return 0;
         }
         EventClass requested = EventClass.byId(rawClass);

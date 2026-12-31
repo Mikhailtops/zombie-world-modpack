@@ -7,6 +7,8 @@ import dev.zombieworld.blocks.EventCrateBlockEntity;
 import dev.zombieworld.blocks.ModBlocks;
 import dev.zombieworld.blocks.SirenBoxBlock;
 import dev.zombieworld.factions.Faction;
+import dev.zombieworld.factions.FactionData;
+import dev.zombieworld.items.WalletItem;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.ClaimProtection;
 import dev.zombieworld.net.ModNetwork;
@@ -87,6 +89,8 @@ public final class EventManager {
     private static final double GUARD_LEASH_BLOCKS = 18.0;
     private static final double CONVOY_AGGRO_RANGE = 26.0;
     private static final long WAVE_INTERVAL_TICKS = 360L;
+    private static final long HORDE_LIFETIME_TICKS = 160 * 20L;
+    private static final String HORDE_GUARD = "zw_horde_guard";
     private static final long MARKET_DROP_LIFETIME_TICKS = 2400L; // 2 min max (or 5s after emptied!)
     private static final long EMPTY_EVENT_GRACE_TICKS = 300L; // 15s after emptied
     private static final long EMPTY_MARKET_GRACE_TICKS = 100L; // 5s after emptied
@@ -154,6 +158,7 @@ public final class EventManager {
     private int tickCounter = 0;
     private int sweepCounter = 0;
     private int nextMarketZoneId = 90000;
+    private long nextHordeAttempt;
 
     public static void setInstance(EventManager manager) {
         instance = manager;
@@ -207,6 +212,7 @@ public final class EventManager {
         marketDrops.clear();
         borderWarnCooldown.clear();
         activeFlares.clear();
+        nextHordeAttempt = 0;
         claims = null;
     }
 
@@ -386,9 +392,17 @@ public final class EventManager {
                 if (now >= ev.triggerGameTime) {
                     if (!activateEvent(city, ev, now)) {
                         toRemove.add(ev);
-                        radio(server, ev, " — подходящего места для стычки нет.");
+                        radio(server, ev, " — подходящего места для события нет.");
                     }
                     data.markDirty();
+                    zonesChanged = true;
+                }
+                continue;
+            }
+
+            if (ev.type == EventType.HORDE) {
+                if (tickHorde(city, ev, data, now)) {
+                    toRemove.add(ev);
                     zonesChanged = true;
                 }
                 continue;
@@ -450,6 +464,9 @@ public final class EventManager {
             syncZones(server);
         }
 
+        if (config.enabled() && data.isAutoEnabled()) {
+            scheduleHorde(city, data, now);
+        }
         if (config.enabled() && data.isAutoEnabled() && data.active().isEmpty()) {
             if (data.nextAutoGameTime() <= 0) {
                 data.setNextAutoGameTime(now + randomCooldownTicks());
@@ -457,13 +474,71 @@ public final class EventManager {
                 List<ServerPlayer> cityPlayers = city.players();
                 if (server.getPlayerCount() >= config.minOnlinePlayers() && !cityPlayers.isEmpty()) {
                     ServerPlayer anchor = cityPlayers.get(random.nextInt(cityPlayers.size()));
-                    EventType[] pool = EventType.values();
-                    EventType chosen = pool[random.nextInt(pool.length - (skirmishesAvailable() ? 0 : 1))];
+                    EventType[] pool = skirmishesAvailable()
+                            ? new EventType[]{EventType.AIRDROP, EventType.CONVOY, EventType.SOS, EventType.WAVE, EventType.SKIRMISH}
+                            : new EventType[]{EventType.AIRDROP, EventType.CONVOY, EventType.SOS, EventType.WAVE};
+                    EventType chosen = pool[random.nextInt(pool.length)];
                     startEvent(server, chosen, anchor, false, false, null);
                 }
                 data.setNextAutoGameTime(now + randomCooldownTicks());
             }
         }
+    }
+
+    private void scheduleHorde(ServerLevel city, EventData data, long now) {
+        if (data.nextHordeGameTime() == 0) {
+            data.setNextHordeGameTime(now + hordeInterval());
+        } else if (now >= data.nextHordeGameTime() && now >= nextHordeAttempt
+                && data.active().stream().noneMatch(e -> e.type == EventType.HORDE)) {
+            var players = city.players().stream().filter(EventManager::hordePlayer).toList();
+            if (!players.isEmpty()) {
+                nextHordeAttempt = now + 200;
+                if (startEvent(city.getServer(), EventType.HORDE, players.get(random.nextInt(players.size())), false, false, null) != null) {
+                    data.setNextHordeGameTime(now + hordeInterval());
+                }
+            }
+        }
+    }
+
+    private long hordeInterval() {
+        return 4L * 24000 + random.nextInt(24001);
+    }
+
+    private static boolean hordePlayer(ServerPlayer player) {
+        return player.isAlive() && !player.isCreative() && !player.isSpectator()
+                && !ZoneManager.isSafe(player.serverLevel(), player.blockPosition());
+    }
+
+    private boolean tickHorde(ServerLevel city, EventData.ActiveEvent ev, EventData data, long now) {
+        if (city.hasChunkAt(ev.pos) && ev.wavesSpawned < ev.totalWaves() && now - ev.lastWaveTick >= WAVE_INTERVAL_TICKS) {
+            spawnNextGroup(city, ev, now);
+            data.markDirty();
+        }
+        boolean cleared = ev.wavesSpawned == ev.totalWaves() && ev.guards.isEmpty();
+        if (!cleared && now < ev.expireGameTime) {
+            return false;
+        }
+        int payout = 90 + 45 * ev.eventClass.ordinal();
+        if (!cleared) {
+            payout /= 2;
+        }
+        if (ev.wavesSpawned == ev.totalWaves()) {
+            for (ServerPlayer player : city.players()) {
+                if (hordePlayer(player) && player.blockPosition().distSqr(ev.pos) <= 64 * 64
+                        && ev.hordePlayers.getOrDefault(player.getUUID(), -1) >= 0) {
+                    WalletItem.creditPlayer(player, payout);
+                    var reputation = FactionData.get(city.getServer());
+                    int bonus = cleared ? 3 : 2;
+                    reputation.addScore(player.getStringUUID(), Faction.OPLOT, bonus);
+                    reputation.addScore(player.getStringUUID(), Faction.KORDON, bonus);
+                    player.sendSystemMessage(Component.literal("§a[Кровавая волна] +$" + payout
+                            + " и +" + bonus + " репутации Оплоту и Кордону."));
+                }
+            }
+        }
+        cleanupEventWorld(city, data, ev);
+        radio(city.getServer(), ev, cleared ? " — район зачищен." : " — орда рассеялась.");
+        return true;
     }
 
     private void sweepOrphanedVisuals(ServerLevel city) {
@@ -563,6 +638,15 @@ public final class EventManager {
     }
 
     private void discardEventGuards(ServerLevel city, EventData.ActiveEvent ev) {
+        if (ev.type == EventType.HORDE) {
+            for (UUID id : List.copyOf(ev.guards)) {
+                Entity guard = city.getEntity(id);
+                if (guard != null) {
+                    guard.discard();
+                }
+            }
+            return;
+        }
         var presetGuards = new ArrayList<Entity>();
         for (Entity entity : city.getAllEntities()) {
             if (entity.getTags().contains(EasyNpcSpawner.GUARD_ID)
@@ -830,7 +914,7 @@ public final class EventManager {
                             3, 0.2, 0.2, 0.2, 0.01);
                 }
             }
-            case SKIRMISH -> city.sendParticles(AMBER_SPARK,
+            case HORDE, SKIRMISH -> city.sendParticles(AMBER_SPARK,
                     ev.pos.getX() + 0.5, ev.pos.getY() + 1.2, ev.pos.getZ() + 0.5,
                     3, 0.2, 0.35, 0.2, 0.01);
         }
@@ -889,6 +973,11 @@ public final class EventManager {
     public void onGuardJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() && event.getLevel() instanceof ServerLevel city
                 && event.getEntity() instanceof Mob mob && mob.isAlive()) {
+            if (mob.getTags().contains(HORDE_GUARD) && EventData.get(city.getServer()).active().stream()
+                    .noneMatch(ev -> ev.type == EventType.HORDE && ev.id == mob.getPersistentData().getInt(GUARD_ID_TAG))) {
+                event.setCanceled(true);
+                return;
+            }
             updateLoadedGuard(city, mob, true);
         }
     }
@@ -903,7 +992,26 @@ public final class EventManager {
 
     public void onGuardDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel city) {
+            if (mob.getTags().contains(HORDE_GUARD) && event.getSource().getEntity() instanceof ServerPlayer player
+                    && player.serverLevel() == city && hordePlayer(player)) {
+                EventData data = EventData.get(city.getServer());
+                int id = mob.getPersistentData().getInt(GUARD_ID_TAG);
+                for (var horde : data.active()) {
+                    if (horde.type == EventType.HORDE && horde.id == id && horde.guards.contains(mob.getUUID())) {
+                        horde.hordePlayers.merge(player.getUUID(), 1, (kills, next) -> kills < 0 ? kills : kills + next);
+                        data.markDirty();
+                        break;
+                    }
+                }
+            }
             updateLoadedGuard(city, mob, false);
+        } else if (event.getEntity() instanceof ServerPlayer player) {
+            EventData data = EventData.get(player.server);
+            for (var horde : data.active()) {
+                if (horde.type == EventType.HORDE && horde.hordePlayers.replace(player.getUUID(), -1) != null) {
+                    data.markDirty();
+                }
+            }
         }
     }
 
@@ -914,7 +1022,7 @@ public final class EventManager {
         }
         EventData data = EventData.get(city.getServer());
         for (var event : data.active()) {
-            if (event.id == id && event.guardLocked()) {
+            if (event.id == id && (event.guardLocked() || event.type == EventType.HORDE)) {
                 if (added ? event.guards.add(mob.getUUID()) : event.guards.remove(mob.getUUID())) {
                     data.markDirty();
                 }
@@ -929,7 +1037,7 @@ public final class EventManager {
             case AIRDROP -> ev.eventClass == EventClass.C2 ? MILITARY_LOOT : RARE_LOOT;
             case CONVOY -> MILITARY_LOOT;
             case SOS -> MEDICAL_LOOT;
-            case WAVE, SKIRMISH -> COMMON_LOOT;
+            case WAVE, SKIRMISH, HORDE -> COMMON_LOOT;
         };
         var extras = ev.type == EventType.SKIRMISH ? List.<ItemStack>of() : EventRewards.roll(ev).stacks();
         EventRewards.fill(city, ev.pos, crate, pool, extras, ev.guardSeed);
@@ -950,6 +1058,10 @@ public final class EventManager {
     }
 
     private void cleanupEventWorld(ServerLevel city, EventData data, EventData.ActiveEvent ev) {
+        if (ev.type == EventType.HORDE) {
+            discardEventGuards(city, ev);
+            return;
+        }
         removeOrQueue(city, data, ev.pos);
         for (BlockPos debrisPos : ev.debris) {
             removeOrQueue(city, data, debrisPos);
@@ -979,6 +1091,7 @@ public final class EventManager {
                 case CONVOY -> state.is(ModBlocks.CONVOY_CRATE.get());
                 case SOS, SKIRMISH -> state.is(ModBlocks.MEDICAL_CRATE.get());
                 case WAVE -> state.is(ModBlocks.SIREN_BOX.get());
+                case HORDE -> false;
             };
             if (!primary && !(ev.type == EventType.CONVOY && ev.debris.contains(pos)
                     && state.is(ModBlocks.MEDICAL_CRATE.get()))) {
@@ -1045,7 +1158,9 @@ public final class EventManager {
             return null;
         }
         BlockPos target = exactHere ? anchor.blockPosition() : findSafeSpot(city, anchor);
-        if (target == null || exactHere && (!city.getBlockState(target).isAir()
+        if (target == null || type == EventType.HORDE && (ZoneManager.isSafe(city, target)
+                    || EventData.get(server).active().stream().anyMatch(e -> e.type == EventType.HORDE))
+                || exactHere && (!city.getBlockState(target).isAir()
                 || claims != null && claims.at(city, target) != ClaimProtection.State.UNCLAIMED)) {
             return null;
         }
@@ -1079,6 +1194,7 @@ public final class EventManager {
                 case SOS -> "сигнал медлагеря";
                 case WAVE -> "зафиксирован сигнал сирены";
                 case SKIRMISH -> "две фракции сходятся для боя";
+                case HORDE -> "к району движется орда заражённых";
             };
             radio(server, ev, " — " + msg + " у X≈" + approxX + ", Z≈" + approxZ
                     + ". Через " + config.warningSeconds() + " сек.");
@@ -1245,6 +1361,11 @@ public final class EventManager {
             case SKIRMISH -> {
                 return beginSkirmish(city, ev);
             }
+            case HORDE -> {
+                ev.expireGameTime = now + HORDE_LIFETIME_TICKS;
+                spawnNextGroup(city, ev, now);
+                return !ev.guards.isEmpty();
+            }
         }
         return true;
     }
@@ -1320,7 +1441,7 @@ public final class EventManager {
             BlockPos showPos = ev.phase == EventData.Phase.WARNING
                     ? new BlockPos(ev.approxX, ev.pos.getY(), ev.approxZ)
                     : ev.pos;
-            int radius = ev.phase == EventData.Phase.WARNING ? 2 : 1;
+            int radius = ev.phase == EventData.Phase.WARNING || ev.type == EventType.HORDE ? 2 : 1;
             int state;
             String statusText;
             float progress;
@@ -1333,6 +1454,10 @@ public final class EventManager {
                 state = SyncEventZonesPacket.STATE_LOCKED;
                 statusText = "Снижается на парашюте";
                 progress = 1.0f;
+            } else if (ev.type == EventType.HORDE) {
+                state = SyncEventZonesPacket.STATE_SIREN;
+                statusText = "Волна " + ev.wavesSpawned + "/3 • заражённых " + ev.guardsRemaining();
+                progress = Math.min(1f, (float) Math.max(0, ev.expireGameTime - now) / HORDE_LIFETIME_TICKS);
             } else if (ev.guardLocked() && ev.guardsRemaining() > 0) {
                 state = SyncEventZonesPacket.STATE_LOCKED;
                 statusText = "Осталось охраны: " + ev.guardsRemaining();
@@ -1391,6 +1516,24 @@ public final class EventManager {
         EventClass kind = ev.eventClass;
         int wave = ev.wavesSpawned++;
         ev.lastWaveTick = now;
+        if (ev.type == EventType.HORDE) {
+            for (ServerPlayer player : city.players()) {
+                if (hordePlayer(player) && player.blockPosition().distSqr(ev.pos) <= 64 * 64) {
+                    ev.hordePlayers.putIfAbsent(player.getUUID(), 0);
+                }
+            }
+            for (int i = 0; i < 3 + kind.ordinal(); i++) {
+                spawnMobNear(city, ev, EntityType.ZOMBIE, 8, 21, false, false);
+            }
+            spawnMobNear(city, ev, zombieVariant(wave == 0 ? "runner_zombie" : "sword_zombie"), 8, 21, false, false);
+            spawnMobNear(city, ev, zombieVariant("brute_zombie"), 8, 21, false, false);
+            if (kind != EventClass.C1 || wave == 2) {
+                spawnMobNear(city, ev, EntityType.ZOMBIE, 8, 21, true, false);
+            }
+            radio(city.getServer(), ev, " — волна " + (wave + 1) + "/3 у " + ev.pos.toShortString() + ".");
+            city.playSound(null, ev.pos, SoundEvents.RAID_HORN.get(), SoundSource.HOSTILE, 2f, 0.72f);
+            return;
+        }
         if (ev.blackDawnAirdrop) {
             var patrols = PatrolManager.instance();
             var waves = patrols.config().c4BlackDawnWaves();
@@ -1464,8 +1607,15 @@ public final class EventManager {
             int dist = minR + random.nextInt(Math.max(1, maxR - minR + 1));
             int x = center.getX() + (int) Math.round(Math.cos(angle) * dist);
             int z = center.getZ() + (int) Math.round(Math.sin(angle) * dist);
+            if (ev.type == EventType.HORDE && !city.hasChunkAt(new BlockPos(x, center.getY(), z))) {
+                continue;
+            }
             int y = city.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos spawnPos = new BlockPos(x, y, z);
+            if (ev.type == EventType.HORDE && (ZoneManager.isSafe(city, spawnPos)
+                    || claims != null && claims.at(city, spawnPos) != ClaimProtection.State.UNCLAIMED)) {
+                continue;
+            }
             if (!city.getBlockState(spawnPos.below()).isSolid()) {
                 continue;
             }
@@ -1479,6 +1629,9 @@ public final class EventManager {
                 mob.setPersistenceRequired();
                 mob.getPersistentData().putInt(GUARD_ID_TAG, ev.id);
                 mob.getPersistentData().putLong(GUARD_POS_TAG, center.asLong());
+                if (ev.type == EventType.HORDE) {
+                    mob.addTag(HORDE_GUARD);
+                }
                 if (hostileConvoy) {
                     mob.getPersistentData().putBoolean(CONVOY_HOSTILE_TAG, true);
                     if (ev.eventClass == EventClass.C1) {
@@ -1502,7 +1655,7 @@ public final class EventManager {
                 }
             }
             if (city.addFreshEntity(entity)) {
-                if (ev.guardLocked()) {
+                if (ev.guardLocked() || ev.type == EventType.HORDE) {
                     ev.guards.add(entity.getUUID());
                 }
                 return;

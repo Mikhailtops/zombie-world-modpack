@@ -1,0 +1,3 @@
+[explosion]
+	explosion_destroy = false
+	extra_explosion_effect = false

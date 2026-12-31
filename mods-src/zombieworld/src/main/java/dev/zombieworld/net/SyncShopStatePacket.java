@@ -18,7 +18,7 @@ public record SyncShopStatePacket(UUID session, int revision, String title, Stri
     private static final int MAX_OFFERS = 128;
 
     public record Offer(String id, ItemStack icon, String label, int count, int basePrice, int price, int minTrust,
-                        boolean allowed) {}
+                        int minContracts, boolean contractsMet, boolean allowed) {}
 
     public static void encode(SyncShopStatePacket packet, FriendlyByteBuf buf) {
         buf.writeUUID(packet.session);
@@ -47,6 +47,8 @@ public record SyncShopStatePacket(UUID session, int revision, String title, Stri
             buf.writeVarInt(offer.basePrice);
             buf.writeVarInt(offer.price);
             buf.writeByte(offer.minTrust);
+            buf.writeVarInt(offer.minContracts);
+            buf.writeBoolean(offer.contractsMet);
             buf.writeBoolean(offer.allowed);
         }
     }
@@ -65,7 +67,8 @@ public record SyncShopStatePacket(UUID session, int revision, String title, Stri
         List<Offer> offers = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             offers.add(new Offer(buf.readUtf(48), buf.readItem(), buf.readUtf(96), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readUnsignedByte(), buf.readBoolean()));
+                    buf.readVarInt(), buf.readVarInt(), buf.readUnsignedByte(), buf.readVarInt(),
+                    buf.readBoolean(), buf.readBoolean()));
         }
         return List.copyOf(offers);
     }

@@ -1,13 +1,13 @@
 name = "[TACZ] Durability"
-filename = "gundb-2.2.2-1.20.1.jar"
+filename = "gundb-2.2.3-hotfix-1.20.1-all.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/eYsYyxH0/versions/CLUuJ1It/gundb-2.2.2-1.20.1.jar"
+url = "https://edge.forgecdn.net/files/10216/339/gundb-2.2.3-hotfix-1.20.1-all.jar"
 hash-format = "sha512"
-hash = "3d20e4ee43ecfdd3a3bd0a4afccc9c8fbfd9f94a7c3bbbb573ce6b0c00a040fc3b6cdad355c474582f98f7309e0eb959c9928fb03b846532f11b26b3a65f054d"
+hash = "05f7ebf3f07ed274cd6fce91e6979993119f89143cea16e0fe415e26bb722a40a064870f2bd885012bba871704754d26bccc36ee42d3678b5d3d68c845237c79"
 
 [update]
-[update.modrinth]
-mod-id = "eYsYyxH0"
-version = "CLUuJ1It"
+[update.curseforge]
+file-id = 10216339
+project-id = 1065328

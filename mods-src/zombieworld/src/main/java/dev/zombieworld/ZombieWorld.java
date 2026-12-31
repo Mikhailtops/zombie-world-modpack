@@ -2,6 +2,7 @@ package dev.zombieworld;
 
 import dev.zombieworld.abilities.AbilityManager;
 import dev.zombieworld.abilities.AirstrikeManager;
+import dev.zombieworld.abilities.SuperbWarfareCompatibility;
 import dev.zombieworld.audit.AuditEvents;
 import dev.zombieworld.blocks.ModBlocks;
 import dev.zombieworld.blocks.RadioTowerBlock;
@@ -49,6 +50,9 @@ public final class ZombieWorld {
         var audit = new AuditEvents();
         var forgeBus = MinecraftForge.EVENT_BUS;
         forgeBus.addListener(AirstrikeManager::tick);
+        forgeBus.addListener(AirstrikeManager::started);
+        forgeBus.addListener(AirstrikeManager::entityJoined);
+        forgeBus.addListener(SuperbWarfareCompatibility::starting);
         forgeBus.addListener(AirstrikeManager::stopping);
         forgeBus.addListener(AbilityManager::register);
         forgeBus.addListener(ContractManager::register);

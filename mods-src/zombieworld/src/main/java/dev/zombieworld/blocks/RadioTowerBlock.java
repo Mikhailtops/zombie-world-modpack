@@ -1,11 +1,17 @@
 package dev.zombieworld.blocks;
 
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -74,6 +80,19 @@ public final class RadioTowerBlock extends HorizontalDirectionalBlock {
     public static void protectBreak(BlockEvent.BreakEvent event) {
         if (event.getState().is(ModBlocks.RADIO_TOWER.get()) && RadioTowerData.protectsBreak() && !event.getPlayer().isCreative()) {
             event.setCanceled(true);
+        }
+    }
+
+    public static final class TowerItem extends BlockItem {
+        public TowerItem(Block block, Properties properties) {
+            super(block, properties);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable("tooltip.zombieworld.radio_tower.repair").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.zombieworld.radio_tower.fuel").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.zombieworld.radio_tower.radius").withStyle(ChatFormatting.GREEN));
         }
     }
 }

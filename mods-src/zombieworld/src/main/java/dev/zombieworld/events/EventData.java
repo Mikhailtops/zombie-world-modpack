@@ -2,6 +2,8 @@ package dev.zombieworld.events;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -39,6 +41,7 @@ public final class EventData extends SavedData {
         public long lastWaveTick;
         public boolean blackDawnAirdrop;
         final Set<UUID> guards = new HashSet<>();
+        final Map<UUID, Integer> hordePlayers = new HashMap<>();
         boolean needsGuardScan;
         Skirmish skirmish;
         public final List<BlockPos> debris = new ArrayList<>();
@@ -78,7 +81,7 @@ public final class EventData extends SavedData {
         }
 
         public int totalWaves() {
-            return type == EventType.SKIRMISH ? 1 : blackDawnAirdrop ? 2 : eventClass.waves;
+            return type == EventType.HORDE ? 3 : type == EventType.SKIRMISH ? 1 : blackDawnAirdrop ? 2 : eventClass.waves;
         }
     }
 
@@ -86,6 +89,7 @@ public final class EventData extends SavedData {
     private final List<BlockPos> pendingCleanup = new ArrayList<>();
     private int nextId = 1;
     private long nextAutoGameTime = 0;
+    private long nextHordeGameTime;
     private boolean autoEnabled = true;
 
     public static EventData get(MinecraftServer server) {
@@ -131,6 +135,15 @@ public final class EventData extends SavedData {
         setDirty();
     }
 
+    public long nextHordeGameTime() {
+        return nextHordeGameTime;
+    }
+
+    public void setNextHordeGameTime(long tick) {
+        nextHordeGameTime = tick;
+        setDirty();
+    }
+
     public boolean isAutoEnabled() {
         return autoEnabled;
     }
@@ -159,6 +172,7 @@ public final class EventData extends SavedData {
     public CompoundTag save(CompoundTag root) {
         root.putInt("nextId", nextId);
         root.putLong("nextAutoGameTime", nextAutoGameTime);
+        root.putLong("nextHordeGameTime", nextHordeGameTime);
         root.putBoolean("autoEnabled", autoEnabled);
         ListTag list = new ListTag();
         for (ActiveEvent e : active) {
@@ -189,6 +203,11 @@ public final class EventData extends SavedData {
             if (e.skirmish != null) {
                 t.put("skirmish", e.skirmish.save());
             }
+            if (!e.hordePlayers.isEmpty()) {
+                var participants = new CompoundTag();
+                e.hordePlayers.forEach((id, kills) -> participants.putInt(id.toString(), kills));
+                t.put("hordePlayers", participants);
+            }
             if (!e.debris.isEmpty()) {
                 long[] raw = new long[e.debris.size()];
                 for (int i = 0; i < e.debris.size(); i++) {
@@ -213,6 +232,7 @@ public final class EventData extends SavedData {
         EventData data = new EventData();
         data.nextId = Math.max(1, root.getInt("nextId"));
         data.nextAutoGameTime = root.getLong("nextAutoGameTime");
+        data.nextHordeGameTime = root.getLong("nextHordeGameTime");
         data.autoEnabled = !root.contains("autoEnabled") || root.getBoolean("autoEnabled");
         ListTag list = root.getList("active", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -268,6 +288,12 @@ public final class EventData extends SavedData {
             }
             if (t.contains("skirmish", Tag.TAG_COMPOUND)) {
                 ev.skirmish = Skirmish.load(t.getCompound("skirmish"));
+            }
+            var participants = t.getCompound("hordePlayers");
+            for (String id : participants.getAllKeys()) {
+                try {
+                    ev.hordePlayers.put(UUID.fromString(id), participants.getInt(id));
+                } catch (IllegalArgumentException ignored) {}
             }
             if (t.contains("debris", Tag.TAG_LONG_ARRAY)) {
                 for (long raw : t.getLongArray("debris")) {

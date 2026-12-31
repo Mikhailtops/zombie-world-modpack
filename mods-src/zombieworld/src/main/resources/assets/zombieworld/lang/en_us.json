@@ -1,4 +1,8 @@
 {
+  "item.zombieworld.airstrike_beacon": "Airstrike Beacon",
+  "tooltip.zombieworld.radio_tower.repair": "Repair: 2 steel ingots, 1 circuit board, 2 copper ingots.",
+  "tooltip.zombieworld.radio_tower.fuel": "Fuel: coal +30 min, coal block +4.5 h, titanium +3 h, brass +1 h. Max 24 h.",
+  "tooltip.zombieworld.radio_tower.radius": "Range: 100 blocks at Y=80, up to 320 blocks at Y=135 and above.",
   "block.zombieworld.radio_tower": "Radio Tower",
   "entity.zombieworld.city_elite": "Elite Infected",
   "entity.zombieworld.city_reinforced": "Reinforced Infected",

@@ -7,7 +7,8 @@ public enum EventType {
     CONVOY("convoy", "Разбитый конвой"),
     SOS("sos", "Сигнал SOS"),
     WAVE("wave", "Волна шума"),
-    SKIRMISH("skirmish", "Стычка фракций");
+    SKIRMISH("skirmish", "Стычка фракций"),
+    HORDE("horde", "Кровавая волна");
 
     private final String id;
     private final String displayName;

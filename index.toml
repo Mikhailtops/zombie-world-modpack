@@ -3909,6 +3909,10 @@ file = "defaultconfigs/ftbxmodcompat/ftbxmodcompat.snbt"
 hash = "9e5046ac0b9f6d27945b689657835bff24310aec7b11f7461c972b514d0e0658"
 
 [[files]]
+file = "defaultconfigs/superbwarfare-server.toml"
+hash = "94ae4bd8a4ba8f06134ee4b2f35a1127dc40466567b631a3cc72f28a14c52793"
+
+[[files]]
 file = "fancymenu_data/buddy/buddy_leveling.json"
 hash = "c79892b2e4d4e3d88bf708dd43000ede9759728a1f612d58acc26b7d984f8b50"
 
@@ -7609,7 +7613,7 @@ metafile = true
 
 [[files]]
 file = "mods/tacz-durability.pw.toml"
-hash = "536a7272e566ad6315debd15789d553ffe67218a98ff204cb3c7741209be443e"
+hash = "ea22577b6fe2c41fce1cde0a6b7fc087cda53454a86dacc0463eb7a23cabd36e"
 metafile = true
 
 [[files]]
@@ -7778,8 +7782,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.17.0.jar"
-hash = "4fceae2473710e548ab60c275f3b288395f8edd6b4741f6db03b7abfbafb2e58"
+file = "mods/zombieworld-0.18.0.jar"
+hash = "143ce07864a74357344fb0f842aee2f67f64780a2207c46040f847adf442dc50"
 
 [[files]]
 file = "options.txt"

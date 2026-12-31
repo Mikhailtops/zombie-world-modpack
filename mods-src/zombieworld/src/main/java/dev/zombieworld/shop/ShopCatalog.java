@@ -29,7 +29,7 @@ final class ShopCatalog {
             "kordon", Faction.KORDON, "kordon_klimov", Faction.KORDON,
             "kordon_shram", Faction.KORDON, "stervyatniki", Faction.STERVYATNIKI);
 
-    record Offer(String id, ItemStack item, int count, int basePrice, int minTrust, String label) {
+    record Offer(String id, ItemStack item, int count, int basePrice, int minTrust, int minContracts, String label) {
         boolean matches(ItemStack stack) {
             return !stack.isEmpty() && stack.is(item.getItem())
                     && (!item.hasTag() || NbtUtils.compareNbt(item.getTag(), stack.getTag(), true));
@@ -150,7 +150,8 @@ final class ShopCatalog {
                 int count = integer(json, "count", 1, 1, 64);
                 int price = integer(json, "price", 0, 1, 1_000_000);
                 int trust = integer(json, "minTrust", 0, 0, 2);
-                offers.put(id, new Offer(id, icon, count, price, trust,
+                int contracts = integer(json, "minContracts", 0, 0, Integer.MAX_VALUE);
+                offers.put(id, new Offer(id, icon, count, price, trust, contracts,
                         string(json, "label", icon.getHoverName().getString(), 96)));
             } catch (Exception invalid) {
                 LogUtils.getLogger().warn("Skipping shop {} {} offer #{}: {}", key, direction, i + 1,

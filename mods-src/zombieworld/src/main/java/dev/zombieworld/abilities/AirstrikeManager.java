@@ -1,6 +1,6 @@
 package dev.zombieworld.abilities;
 
-import dev.zombieworld.events.EventManager;
+import com.mojang.logging.LogUtils;
 import dev.zombieworld.factions.Faction;
 import dev.zombieworld.factions.FactionNpcs;
 import dev.zombieworld.pda.PdaManager;
@@ -14,6 +14,10 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -26,17 +30,21 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import org.joml.Vector3f;
+import org.joml.Quaternionf;
 
 public final class AirstrikeManager {
     private static final DustParticleOptions FLARE_ORANGE = new DustParticleOptions(new Vector3f(1.0f, 0.32f, 0.08f), 2.1f);
@@ -50,6 +58,10 @@ public final class AirstrikeManager {
     private static final int IMPACT_INTERVAL = 7;   // every 0.35s
     private static final int IMPACT_END = IMPACT_START + IMPACT_COUNT * IMPACT_INTERVAL;
     private static final int AFTERMATH_END = 300;   // 15.0s
+    private static final int FLYBY_END = IMPACT_START + 25;
+    private static final String AIRCRAFT_TAG = "zw_airstrike_flyby";
+    private static final ResourceLocation A10_ID = ResourceLocation.parse("superbwarfare:a_10a");
+    private static EntityType<?> aircraftType;
 
     private static final class Strike {
         final ServerLevel level;
@@ -60,6 +72,7 @@ public final class AirstrikeManager {
         final double dirZ;
         final List<BlockPos> targets;
         final Set<UUID> killed = new HashSet<>();
+        final List<Entity> aircraft = new ArrayList<>();
         int age;
         int impactsDone;
         int lastCountdownSec = 99;
@@ -118,6 +131,10 @@ public final class AirstrikeManager {
             player.displayClientMessage(Component.literal("§c[Авиаудар] Запрещён внутри безопасной зоны!"), true);
             return false;
         }
+        if (!level.hasChunkAt(target) || ACTIVE.size() >= 16) {
+            player.displayClientMessage(Component.literal("§e[Авиаудар] Борт не может принять эту наводку."), true);
+            return false;
+        }
         double angle = RANDOM.nextDouble() * Math.PI * 2.0;
         Strike strike = new Strike(level, target, player.getUUID(), player.getGameProfile().getName(), angle);
         ACTIVE.add(strike);
@@ -147,7 +164,20 @@ public final class AirstrikeManager {
     }
 
     public static void stopping(ServerStoppingEvent event) {
+        ACTIVE.forEach(AirstrikeManager::discardAircraft);
         ACTIVE.clear();
+        aircraftType = null;
+    }
+
+    public static void started(ServerStartedEvent event) {
+        aircraftType = BuiltInRegistries.ENTITY_TYPE.getOptional(A10_ID).orElse(null);
+    }
+
+    public static void entityJoined(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.loadedFromDisk()
+                && event.getEntity().getTags().contains(AIRCRAFT_TAG)) {
+            event.setCanceled(true);
+        }
     }
 
     private static boolean tickStrike(MinecraftServer server, Strike s) {
@@ -179,12 +209,16 @@ public final class AirstrikeManager {
         }
 
         // Phase 2: High-altitude jet flyby contrails + roar (3.5s..7.0s)
-        if (age >= APPROACH_START && age <= IMPACT_START + 25) {
-            double progress = (age - APPROACH_START) / (double) (IMPACT_START + 25 - APPROACH_START);
+        if (age >= APPROACH_START && age <= FLYBY_END) {
+            double progress = (age - APPROACH_START) / (double) (FLYBY_END - APPROACH_START);
             double along = (progress - 0.5) * 140.0;
             double jx = c.getX() + 0.5 + s.dirX * along;
             double jz = c.getZ() + 0.5 + s.dirZ * along;
-            double jy = c.getY() + 44.0 - Math.sin(progress * Math.PI) * 10.0;
+            double jy = c.getY() + 42.0 - Math.sin(progress * Math.PI) * 4.0;
+            if (age == APPROACH_START) {
+                spawnAircraft(s, jx, jy, jz);
+            }
+            s.aircraft.forEach(entity -> entity.setPos(jx, jy, jz));
             double px = -s.dirZ * 3.5;
             double pz = s.dirX * 3.5;
             // Twin contrails + faint afterburner flicker
@@ -201,6 +235,9 @@ public final class AirstrikeManager {
             if (age % 12 == 0) {
                 level.playSound(null, c, SoundEvents.BLAZE_SHOOT, SoundSource.MASTER, 2.5f, 0.35f);
             }
+        }
+        if (age == FLYBY_END + 1) {
+            discardAircraft(s);
         }
 
         // Phase 3: Falling bomb whistle (5.0s..6.0s)
@@ -257,9 +294,6 @@ public final class AirstrikeManager {
         double cy = pos.getY() + 0.5;
         double cz = pos.getZ() + 0.5;
 
-        // Safe zero-block-destruction explosion flash
-        level.explode(null, cx, cy, cz, 2.0f, false, Level.ExplosionInteraction.NONE);
-
         // Giant mushroom column + fire burst + shockwave dust ring
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy + 0.8, cz, 3, 1.6, 0.8, 1.6, 0.0);
         level.sendParticles(ParticleTypes.FLAME, cx, cy + 0.8, cz, 45, 2.6, 2.2, 2.6, 0.12);
@@ -284,7 +318,7 @@ public final class AirstrikeManager {
         AABB box = new AABB(pos).inflate(10.0, 6.0, 10.0);
         for (LivingEntity ent : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
             double dist = Math.sqrt(ent.distanceToSqr(cx, cy, cz));
-            if (dist > 10.0) {
+            if (dist > 10.0 || ZoneManager.isSafe(level, ent.blockPosition())) {
                 continue;
             }
             if (ent instanceof ServerPlayer p) {
@@ -294,9 +328,6 @@ public final class AirstrikeManager {
                 float playerDmg = (float) Math.max(4.0, 14.0 * (1.0 - dist / 6.5));
                 p.hurt(src, playerDmg);
                 pushAway(p, cx, cz, 0.7);
-                continue;
-            }
-            if (ZoneManager.isSafe(level, ent.blockPosition())) {
                 continue;
             }
             boolean hostileTarget = ent instanceof Monster
@@ -312,6 +343,89 @@ public final class AirstrikeManager {
                 s.killed.add(ent.getUUID());
             }
         }
+    }
+
+    private static void spawnAircraft(Strike strike, double x, double y, double z) {
+        float yaw = (float) Math.atan2(strike.dirX, strike.dirZ);
+        if (aircraftType != null) {
+            try {
+                // The bundled SBW A-10 is a VehicleEntity, which has its own collision and weapon tick.
+                // Only an AI-toggleable Mob can be used as a decorative stand-in.
+                Entity candidate = aircraftType.create(strike.level);
+                if (candidate instanceof Mob mob) {
+                    mob.setNoAi(true);
+                    mob.noPhysics = true;
+                    if (addAircraft(strike, mob, x, y, z, -(float) Math.toDegrees(yaw))) {
+                        return;
+                    }
+                }
+            } catch (RuntimeException | LinkageError failure) {
+                LogUtils.getLogger().warn("Using decorative flyby after the optional A-10 failed to initialize.", failure);
+                aircraftType = null;
+            }
+        }
+        part(strike, x, y, z, yaw, "gray_concrete", 0, 0, 0, 1.7f, 1.1f, 8.0f, 0);
+        part(strike, x, y, z, yaw, "gray_concrete", 0, -0.1f, 4.1f, 1.05f, 0.75f, 1.8f, 0);
+        part(strike, x, y, z, yaw, "blue_stained_glass", 0, 0.65f, 2.2f, 1.05f, 0.65f, 1.65f, 0);
+        part(strike, x, y, z, yaw, "gray_concrete", 0, 0.08f, -3.1f, 5.0f, 0.24f, 1.25f, 0);
+        for (int side : new int[]{-1, 1}) {
+            part(strike, x, y, z, yaw, "gray_concrete", side * 3.8f, -0.12f, -0.25f, 6.4f, 0.25f, 2.1f, side * 0.30f);
+            part(strike, x, y, z, yaw, "gray_concrete", side * 2.0f, 0.67f, -3.45f, 0.28f, 1.45f, 1.15f, 0);
+            part(strike, x, y, z, yaw, "black_concrete", side * 1.25f, 0.55f, -2.5f, 0.9f, 0.82f, 2.2f, 0);
+            part(strike, x, y, z, yaw, "shroomlight", side * 1.25f, 0.55f, -3.65f, 0.54f, 0.54f, 0.3f, 0);
+        }
+    }
+
+    private static void part(Strike strike, double x, double y, double z, float yaw, String block,
+                             float cx, float cy, float cz, float width, float height, float length, float sweep) {
+        var display = EntityType.BLOCK_DISPLAY.create(strike.level);
+        if (display == null) {
+            return;
+        }
+        var position = new Vector3f(cx, cy, cz).rotateY(yaw);
+        var rotation = new Quaternionf().rotationY(yaw + sweep);
+        position.add(new Vector3f(-width / 2, -height / 2, -length / 2).rotate(rotation));
+        var shape = new CompoundTag();
+        shape.put("translation", floats(position.x, position.y, position.z));
+        shape.put("left_rotation", floats(rotation.x, rotation.y, rotation.z, rotation.w));
+        shape.put("scale", floats(width, height, length));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        var state = new CompoundTag();
+        state.putString("Name", "minecraft:" + block);
+        var nbt = new CompoundTag();
+        nbt.put("block_state", state);
+        nbt.put("transformation", shape);
+        nbt.putFloat("view_range", 4);
+        nbt.putFloat("width", 20);
+        nbt.putFloat("height", 4);
+        display.load(nbt);
+        addAircraft(strike, display, x, y, z, 0);
+    }
+
+    private static ListTag floats(float... components) {
+        var list = new ListTag();
+        for (float component : components) {
+            list.add(FloatTag.valueOf(component));
+        }
+        return list;
+    }
+
+    private static boolean addAircraft(Strike strike, Entity entity, double x, double y, double z, float yaw) {
+        entity.moveTo(x, y, z, yaw, 0);
+        entity.setNoGravity(true);
+        entity.setInvulnerable(true);
+        entity.setSilent(true);
+        entity.addTag(AIRCRAFT_TAG);
+        if (strike.level.addFreshEntity(entity)) {
+            strike.aircraft.add(entity);
+            return true;
+        }
+        return false;
+    }
+
+    private static void discardAircraft(Strike strike) {
+        strike.aircraft.forEach(Entity::discard);
+        strike.aircraft.clear();
     }
 
     private static void pushAway(LivingEntity ent, double cx, double cz, double power) {

@@ -94,7 +94,7 @@ public final class ModBlocks {
                     .sound(SoundType.METAL).strength(5.0f, 3600000.0f).pushReaction(PushReaction.BLOCK)
                     .lightLevel(state -> state.getValue(RadioTowerBlock.ACTIVE) ? 10 : 0)));
     public static final RegistryObject<Item> RADIO_TOWER_ITEM = ITEMS.register("radio_tower",
-            () -> new BlockItem(RADIO_TOWER.get(), new Item.Properties()));
+            () -> new RadioTowerBlock.TowerItem(RADIO_TOWER.get(), new Item.Properties()));
 
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {

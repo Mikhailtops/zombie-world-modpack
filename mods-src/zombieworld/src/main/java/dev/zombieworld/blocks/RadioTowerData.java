@@ -199,6 +199,8 @@ public final class RadioTowerData extends SavedData {
         long now = level.getGameTime();
         if (held.isEmpty()) {
             player.displayClientMessage(status(pos, tower, now), true);
+            player.sendSystemMessage(Component.translatable(tower.repaired()
+                    ? "tooltip.zombieworld.radio_tower.fuel" : "tooltip.zombieworld.radio_tower.repair"));
             return;
         }
         if (!tower.repaired()) {

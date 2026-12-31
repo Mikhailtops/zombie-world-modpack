@@ -1,4 +1,8 @@
 {
+  "item.zombieworld.airstrike_beacon": "Маяк авиаудара",
+  "tooltip.zombieworld.radio_tower.repair": "Ремонт: 2 стали, 1 печатная плата, 2 меди.",
+  "tooltip.zombieworld.radio_tower.fuel": "Топливо: уголь +30 мин, блок угля +4,5 ч, титан +3 ч, латунь +1 ч. Максимум 24 ч.",
+  "tooltip.zombieworld.radio_tower.radius": "Радиус: 100 блоков на Y=80, до 320 блоков на Y=135 и выше.",
   "block.zombieworld.radio_tower": "Радиовышка",
   "entity.zombieworld.city_elite": "Элитный заражённый",
   "entity.zombieworld.city_reinforced": "Усиленный заражённый",

@@ -10,6 +10,7 @@ import dev.zombieworld.items.WalletItem;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.ShopActionPacket;
 import dev.zombieworld.net.SyncShopStatePacket;
+import dev.zombieworld.quests.ContractManager;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,7 @@ public final class ShopManager {
         int economyRevision;
         int quoteRevision;
         int reputation;
+        int completedContracts;
         long balance;
 
         Session(FactionNpcs.Merchant merchant, UUID npc, int now) {
@@ -216,6 +218,10 @@ public final class ShopManager {
             respond(player, session, "Недостаточно доверия фракции.", false);
             return;
         }
+        if (completedContracts(player, session.faction) < offer.minContracts()) {
+            respond(player, session, "Нужно выполнить контрактов: " + offer.minContracts() + ".", false);
+            return;
+        }
         int count = offer.count() * lots;
         int unitPrice = quote(player, session.faction, offer, trust, selling);
         if (unitPrice == 0) {
@@ -279,6 +285,10 @@ public final class ShopManager {
         return FactionData.get(player.server).getPlayerScore(player, session.faction);
     }
 
+    private static int completedContracts(ServerPlayer player, Faction faction) {
+        return ContractManager.get(player.server).completedTotal(player.getUUID(), faction);
+    }
+
     private void respond(ServerPlayer player, Session session, String message, boolean success) {
         ModNetwork.syncShop(player, snapshot(player, session, message, success, false));
     }
@@ -293,12 +303,15 @@ public final class ShopManager {
         session.revision = revision;
         session.economyRevision = MarketEconomy.revision(player.server);
         session.reputation = score(player, session);
+        session.completedContracts = completedContracts(player, session.faction);
         session.balance = WalletItem.totalPlayerBalance(player);
         TrustTier trust = TrustTier.fromScore(session.reputation);
         var shop = catalog.get(session.faction, session.merchant.catalog());
         return new SyncShopStatePacket(session.id, ++session.quoteRevision, shop.title(), shop.subtitle(), shop.theme(), shop.accent(),
-                session.balance, session.reputation, trust, closed ? List.of() : offers(player, session.faction, shop.buy(), trust, false),
-                closed ? List.of() : offers(player, session.faction, shop.sell(), trust, true), message, success, closed);
+                session.balance, session.reputation, trust,
+                closed ? List.of() : offers(player, session.faction, shop.buy(), trust, session.completedContracts, false),
+                closed ? List.of() : offers(player, session.faction, shop.sell(), trust, session.completedContracts, true),
+                message, success, closed);
     }
 
     private int quote(ServerPlayer player, Faction faction, ShopCatalog.Offer offer, TrustTier trust, boolean selling) {
@@ -318,7 +331,7 @@ public final class ShopManager {
     }
 
     private List<SyncShopStatePacket.Offer> offers(ServerPlayer player, Faction faction,
-                                                   Map<String, ShopCatalog.Offer> offers, TrustTier trust, boolean selling) {
+                                                   Map<String, ShopCatalog.Offer> offers, TrustTier trust, int contracts, boolean selling) {
         return offers.values().stream().map(offer -> {
             int price = quote(player, faction, offer, trust, selling);
             int reference = selling ? offer.basePrice()
@@ -328,8 +341,10 @@ public final class ShopManager {
             if (label.length() > 96) {
                 label = label.substring(0, 96);
             }
+            boolean contractsMet = contracts >= offer.minContracts();
             return new SyncShopStatePacket.Offer(offer.id(), offer.item().copy(), label, offer.count(),
-                    offer.basePrice(), price, offer.minTrust(), price > 0 && offer.allowed(trust));
+                    offer.basePrice(), price, offer.minTrust(), offer.minContracts(), contractsMet,
+                    price > 0 && offer.allowed(trust) && contractsMet);
         }).toList();
     }
 
@@ -346,6 +361,7 @@ public final class ShopManager {
                 close(player, session);
             } else if (session.revision != revision || session.economyRevision != MarketEconomy.revision(player.server)
                     || session.reputation != score(player, session)
+                    || session.completedContracts != completedContracts(player, session.faction)
                     || session.balance != WalletItem.totalPlayerBalance(player)) {
                 respond(player, session, "", false);
             }

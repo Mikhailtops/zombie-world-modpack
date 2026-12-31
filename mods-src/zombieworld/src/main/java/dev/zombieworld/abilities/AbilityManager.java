@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,6 +41,7 @@ public final class AbilityManager extends SavedData {
     public static final int DAILY_REP_CAP = 45;
 
     private static final Random RANDOM = new Random();
+    private static final String BEACON_STRIKE = "beacon_airstrike";
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Integer> dailyRepDay = new HashMap<>();
     private final Map<UUID, Integer> dailyRepUsed = new HashMap<>();
@@ -51,11 +53,45 @@ public final class AbilityManager extends SavedData {
 
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("zwability")
+                .then(Commands.literal("reset").requires(source -> source.hasPermission(2))
+                        .executes(ctx -> reset(ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> {
+                                    ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+                                    int result = reset(player);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("КД сброшены для " + player.getGameProfile().getName()), false);
+                                    return result;
+                                })))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("oplot").executes(ctx -> useOplot(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("kordon").executes(ctx -> useKordon(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("airstrike").executes(ctx -> useKordon(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("sterv").executes(ctx -> useSterv(ctx.getSource().getPlayerOrException()))));
+    }
+
+    private static int reset(ServerPlayer player) {
+        var manager = get(player.server);
+        String prefix = player.getUUID() + ":";
+        if (manager.cooldowns.keySet().removeIf(key -> key.startsWith(prefix))) {
+            manager.setDirty();
+        }
+        player.sendSystemMessage(Component.literal("Все КД способностей сброшены."));
+        return 1;
+    }
+
+    public boolean triggerBeacon(ServerPlayer player) {
+        long rem = remaining(player.server, player.getUUID(), BEACON_STRIKE);
+        if (!player.isCreative() && rem > 0) {
+            player.displayClientMessage(Component.literal("§e[Маяк] Перезарядка: " + fmt(rem)), true);
+            return false;
+        }
+        if (!AirstrikeManager.callStrike(player, AirstrikeManager.findTarget(player), "маяк")) {
+            return false;
+        }
+        if (!player.isCreative()) {
+            setCooldown(player.server, player.getUUID(), BEACON_STRIKE, PDA_STRIKE_CD_TICKS);
+        }
+        return true;
     }
 
     private long remaining(MinecraftServer server, UUID playerId, String key) {
@@ -119,6 +155,8 @@ public final class AbilityManager extends SavedData {
                 + "): " + stateText(mgr.remaining(player.server, player.getUUID(), "sterv"))));
         player.sendSystemMessage(Component.literal("§cКПК Авиаудар ($1000 / $1150): §7"
                 + stateText(mgr.remaining(player.server, player.getUUID(), "pda_airstrike"))));
+        player.sendSystemMessage(Component.literal("§cМаяк авиаудара: §7"
+                + stateText(player.isCreative() ? 0 : mgr.remaining(player.server, player.getUUID(), BEACON_STRIKE))));
         return 1;
     }
 

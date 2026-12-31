@@ -58,6 +58,7 @@ final class ClientEventWaypoints {
                 int color = EventColors.waypoint(z.eventClass(), z.state());
                 String sym = switch (z.typeId()) {
                     case "wave" -> "!";
+                    case "horde" -> "H";
                     case "sos" -> "+";
                     case "convoy" -> "K";
                     case "skirmish" -> "S";

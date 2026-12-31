@@ -190,7 +190,7 @@ public final class PdaManager {
                 eventState = SyncEventZonesPacket.STATE_LOCKED;
                 status = "Заблокирован";
                 secondsLeft = (int) Math.max(0, (ev.unlockGameTime - now) / 20L);
-            } else if (ev.type == EventType.WAVE) {
+            } else if (ev.type == EventType.WAVE || ev.type == EventType.HORDE) {
                 eventState = SyncEventZonesPacket.STATE_SIREN;
                 status = "Волна " + ev.wavesSpawned + "/" + ev.totalWaves();
                 secondsLeft = (int) Math.max(0, (ev.expireGameTime - now) / 20L);

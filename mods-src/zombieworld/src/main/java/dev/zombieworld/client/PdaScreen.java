@@ -1,5 +1,6 @@
 package dev.zombieworld.client;
 
+import dev.zombieworld.net.ContractActionPacket;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncPdaStatePacket;
 import java.util.ArrayList;
@@ -190,6 +191,13 @@ public final class PdaScreen extends Screen {
                 clickSound(1.15f);
             }));
         }
+
+        int contractsY = bodyY + 94;
+        g.fill(SX + 4, contractsY, SX + tabW - 4, contractsY + 22, C_CARD);
+        drawBorder(g, SX + 4, contractsY, tabW - 8, 22, C_BORDER);
+        g.drawString(font, "КОНТРАКТЫ", SX + 8, contractsY + 7, C_ACCENT, false);
+        hits.add(new HitRect(SX + 4, contractsY, tabW - 8, 22, () ->
+                ModNetwork.sendContractAction(ContractActionPacket.Action.OPEN, "", "")));
 
         // Zone badge at bottom of sidebar
         int zy = bodyY + bodyH - 42;

@@ -142,7 +142,8 @@ public final class ShopScreen extends Screen {
             }
             if (!offer.allowed()) {
                 drawLock(graphics, 223, y + 13);
-                text(graphics, "Доверие " + offer.minTrust(), 234, y + 14, 70, MUTED);
+                String requirement = offer.contractsMet() ? "Доверие " + offer.minTrust() : "Контракты " + offer.minContracts();
+                text(graphics, requirement, 234, y + 14, 82, MUTED);
             }
             if (enabled) {
                 hits.add(new Hit(30, y, 341, 25, () -> trade(offer)));

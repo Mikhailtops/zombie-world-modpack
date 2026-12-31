@@ -23,6 +23,8 @@ public final class ModItems {
 
     public static final RegistryObject<Item> PDA = ITEMS.register("pda",
             () -> new PdaItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> AIRSTRIKE_BEACON = ITEMS.register("airstrike_beacon",
+            () -> new AirstrikeBeaconItem(new Item.Properties().stacksTo(8)));
 
     public static final RegistryObject<Item> KEYCARD_GREEN = ITEMS.register("keycard_green",
             () -> new Item(new Item.Properties()));

@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -68,6 +68,12 @@ public final class ModNetwork {
                 .decoder(SyncShopStatePacket::decode)
                 .consumerMainThread(SyncShopStatePacket::handle)
                 .add();
+        channel.messageBuilder(ContractActionPacket.class, 9, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ContractActionPacket::encode).decoder(ContractActionPacket::decode)
+                .consumerMainThread(ContractActionPacket::handle).add();
+        channel.messageBuilder(SyncContractsPacket.class, 10, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncContractsPacket::encode).decoder(SyncContractsPacket::decode)
+                .consumerMainThread(SyncContractsPacket::handle).add();
     }
 
     public static void sendZonesToAll(MinecraftServer server, List<SyncEventZonesPacket.Zone> zones) {
@@ -128,5 +134,13 @@ public final class ModNetwork {
 
     public static void sendShopAction(ShopActionPacket action) {
         channel.sendToServer(action);
+    }
+
+    public static void sendContractAction(ContractActionPacket.Action action, String faction, String id) {
+        channel.sendToServer(new ContractActionPacket(action, faction, id));
+    }
+
+    public static void sendContracts(ServerPlayer player, SyncContractsPacket packet) {
+        channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 }
