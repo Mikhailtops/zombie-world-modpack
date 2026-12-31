@@ -1,9 +1,11 @@
 package dev.zombieworld.blocks;
 
 import dev.zombieworld.vault.Vaults;
+import dev.zombieworld.skills.Skills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -83,6 +85,9 @@ public final class VaultCrateBlock extends BaseEntityBlock {
             }
             if (!player.isCreative()) {
                 card.shrink(1);
+                if (player instanceof ServerPlayer serverPlayer) {
+                    Skills.openVault(serverPlayer);
+                }
             }
         }
         player.openMenu(crate);

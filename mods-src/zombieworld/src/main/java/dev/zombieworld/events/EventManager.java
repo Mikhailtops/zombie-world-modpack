@@ -9,6 +9,8 @@ import dev.zombieworld.blocks.SirenBoxBlock;
 import dev.zombieworld.factions.Faction;
 import dev.zombieworld.factions.FactionData;
 import dev.zombieworld.items.WalletItem;
+import dev.zombieworld.skills.SkillBranch;
+import dev.zombieworld.skills.Skills;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.ClaimProtection;
 import dev.zombieworld.net.ModNetwork;
@@ -533,12 +535,41 @@ public final class EventManager {
                     reputation.addScore(player.getStringUUID(), Faction.KORDON, bonus);
                     player.sendSystemMessage(Component.literal("§a[Кровавая волна] +$" + payout
                             + " и +" + bonus + " репутации Оплоту и Кордону."));
+                    Skills.award(player, SkillBranch.ASSAULT, 40);
+                    if (ev.hordePlayers.get(player.getUUID()) > 0) {
+                        scoutEvent(player, ev.pos);
+                    }
                 }
             }
         }
         cleanupEventWorld(city, data, ev);
         radio(city.getServer(), ev, cleared ? " — район зачищен." : " — орда рассеялась.");
         return true;
+    }
+
+    static void scoutEvent(ServerPlayer player, BlockPos pos) {
+        var tier = ZoneManager.tierAt(player.server, pos.getX(), pos.getZ());
+        if (tier == dev.zombieworld.zones.ZoneTier.T2 || tier == dev.zombieworld.zones.ZoneTier.T3) {
+            Skills.award(player, SkillBranch.SCOUT, 25);
+        }
+    }
+
+    public static void lootedAirdrop(ServerPlayer player, BlockPos position) {
+        if (!Skills.playable(player) || !player.serverLevel().dimension().equals(CITY_KEY)) {
+            return;
+        }
+        EventData data = EventData.get(player.server);
+        for (var event : data.active()) {
+            if (event.type == EventType.AIRDROP && event.unlockAnnounced && event.pos.equals(position)) {
+                if (event.lootedBy.add(player.getUUID())) {
+                    data.markDirty();
+                    Skills.award(player, SkillBranch.ASSAULT, 40);
+                    Skills.award(player, SkillBranch.ENGINEER, 45);
+                    scoutEvent(player, position);
+                }
+                return;
+            }
+        }
     }
 
     private void sweepOrphanedVisuals(ServerLevel city) {

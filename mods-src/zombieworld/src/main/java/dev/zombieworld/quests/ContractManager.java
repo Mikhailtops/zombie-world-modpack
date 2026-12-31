@@ -10,6 +10,8 @@ import dev.zombieworld.items.WalletItem;
 import dev.zombieworld.net.ContractActionPacket;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncContractsPacket;
+import dev.zombieworld.skills.SkillBranch;
+import dev.zombieworld.skills.Skills;
 import dev.zombieworld.zones.ZoneManager;
 import java.nio.file.Files;
 import java.time.LocalDate;
@@ -64,7 +66,8 @@ public final class ContractManager extends SavedData {
                            String target, int goal, int rewardCash, int rewardRep, Difficulty difficulty) {}
 
     private record Active(String id, String factionId, String type, String title,
-                          String target, int goal, int progress, int rewardCash, int rewardRep, Difficulty difficulty) {}
+                          String target, int goal, int progress, int rewardCash, int rewardRep, Difficulty difficulty,
+                          long acceptedAt) {}
 
     private record QuestFile(Integer cooldownMinutes, Integer maxPerDayPerFaction, List<Template> contracts) {}
     private record History(long day, int daily, int completedTotal, long cooldownUntil) {
@@ -196,9 +199,9 @@ public final class ContractManager extends SavedData {
             return 0;
         }
         History history = mgr.history(player.getUUID(), faction);
-        if (history.completedToday() >= maxPerDayPerFaction || history.cooldownSeconds() > 0) {
+        if (atDailyLimit(player, history) || history.cooldownSeconds() > 0) {
             player.sendSystemMessage(Component.literal("§e[Контракт] "
-                    + (history.completedToday() >= maxPerDayPerFaction ? "Дневной лимит исчерпан."
+                    + (atDailyLimit(player, history) ? "Дневной лимит исчерпан."
                     : "Перезарядка: " + history.cooldownSeconds() + " с.")));
             return 0;
         }
@@ -208,13 +211,19 @@ public final class ContractManager extends SavedData {
             return 0;
         }
         mgr.active.put(player.getUUID(), new Active(t.id(), faction.id(), t.type(), t.title(),
-                t.target(), t.goal(), 0, t.rewardCash(), t.rewardRep(), t.difficulty() == null ? Difficulty.EASY : t.difficulty()));
+                t.target(), t.goal(), 0, t.rewardCash(), t.rewardRep(),
+                t.difficulty() == null ? Difficulty.EASY : t.difficulty(), System.currentTimeMillis()));
         mgr.setDirty();
         player.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
         player.sendSystemMessage(Component.literal("§6[Контракт «" + faction.displayName() + "»] §f" + t.title()
-                + " §7→ Награда: §a+$" + t.rewardCash() + " §7и §b+" + t.rewardRep() + " реп§7."));
+                + " §7→ Награда: §a+$" + Skills.contractCash(player, t.type(), t.rewardCash()) + " §7и §b+" + t.rewardRep() + " реп§7."));
         player.sendSystemMessage(Component.literal("§7Сдать/проверить: §f/zwquest claim §7или кнопка «Контракт» у лидера."));
         return 1;
+    }
+
+    private static boolean atDailyLimit(ServerPlayer player, History history) {
+        int limit = maxPerDayPerFaction + (Skills.extraContractAvailable(player) ? 1 : 0);
+        return history.completedToday() >= limit;
     }
 
     public SyncContractsPacket snapshot(ServerPlayer player, boolean open, Faction faction) {
@@ -223,14 +232,16 @@ public final class ContractManager extends SavedData {
         for (Faction f : CONTRACT_FACTIONS) {
             History h = history(player.getUUID(), f);
             var offers = TEMPLATES.getOrDefault(f, List.of()).stream()
-                    .map(row -> new SyncContractsPacket.Row(row.id(), title(row.title()), row.goal(), row.rewardCash(),
+                    .map(row -> new SyncContractsPacket.Row(row.id(), title(row.title()), row.goal(),
+                            Skills.contractCash(player, row.type(), row.rewardCash()),
                             row.rewardRep(), row.difficulty() == null ? Difficulty.EASY : row.difficulty())).toList();
             tabs.add(new SyncContractsPacket.FactionInfo(f.id(), f.displayName(), h.cooldownSeconds(), h.completedToday(),
-                    maxPerDayPerFaction, h.completedTotal(), offers));
+                    Math.max(h.completedToday(), maxPerDayPerFaction + (Skills.extraContractAvailable(player) ? 1 : 0)),
+                    h.completedTotal(), offers));
         }
         var current = cur == null ? null : new SyncContractsPacket.Active(cur.factionId(), title(cur.title()),
                 Math.min(cur.goal(), cur.type().equals("DELIVER") ? countItem(player, cur.target()) : cur.progress()),
-                cur.goal(), cur.difficulty(), cur.rewardCash(), cur.rewardRep());
+                cur.goal(), cur.difficulty(), Skills.contractCash(player, cur.type(), cur.rewardCash()), cur.rewardRep());
         String selected = faction != null && CONTRACT_FACTIONS.contains(faction) ? faction.id()
                 : current != null ? current.faction() : Faction.OPLOT.id();
         return new SyncContractsPacket(open, selected, tabs, current);
@@ -249,18 +260,26 @@ public final class ContractManager extends SavedData {
         int shown = cur.type().equals("DELIVER") ? countItem(player, cur.target()) : cur.progress();
         player.sendSystemMessage(Component.literal("§6[Контракт] §f" + cur.title()
                 + " §7— " + (shown >= cur.goal() ? "§aГОТОВО (" : "§e(") + Math.min(shown, cur.goal()) + "/" + cur.goal() + ") "
-                + "§7→ §a$" + cur.rewardCash() + " §b+" + cur.rewardRep() + " реп"));
+                + "§7→ §a$" + Skills.contractCash(player, cur.type(), cur.rewardCash()) + " §b+" + cur.rewardRep() + " реп"));
         return 1;
     }
 
     private static int cancel(ServerPlayer player) {
         ContractManager mgr = get(player.server);
-        if (mgr.active.remove(player.getUUID()) == null) {
+        Active cancelled = mgr.active.remove(player.getUUID());
+        if (cancelled == null) {
             player.sendSystemMessage(Component.literal("§7[Контракт] Отменять нечего."));
             return 0;
         }
         mgr.setDirty();
-        player.sendSystemMessage(Component.literal("§e[Контракт] Задание отменено."));
+        Faction faction = Faction.byId(cancelled.factionId());
+        if (faction != null && System.currentTimeMillis() - cancelled.acceptedAt() > 60_000) {
+            FactionData.get(player.server).addScore(player.getStringUUID(), faction, -2);
+            player.sendSystemMessage(Component.literal("§e[Контракт] Задание отменено. −2 репутации у фракции «"
+                    + faction.displayName() + "»."));
+        } else {
+            player.sendSystemMessage(Component.literal("§e[Контракт] Задание отменено без штрафа."));
+        }
         return 1;
     }
 
@@ -276,7 +295,7 @@ public final class ContractManager extends SavedData {
         }
         Faction faction = Faction.byId(cur.factionId());
         History old = mgr.history(player.getUUID(), faction);
-        if (old.completedToday() >= maxPerDayPerFaction || old.cooldownSeconds() > 0) {
+        if (atDailyLimit(player, old) || old.cooldownSeconds() > 0) {
             player.sendSystemMessage(Component.literal("§e[Контракт] Перезарядка или дневной лимит фракции."));
             return 0;
         }
@@ -292,6 +311,10 @@ public final class ContractManager extends SavedData {
                     + " §7(" + cur.progress() + "/" + cur.goal() + ")."));
             return 0;
         }
+        if (old.completedToday() >= maxPerDayPerFaction) {
+            Skills.useExtraContract(player);
+        }
+        int payout = Skills.contractCash(player, cur.type(), cur.rewardCash());
         mgr.active.remove(player.getUUID());
         if (faction != null) {
             mgr.history.computeIfAbsent(player.getUUID(), key -> new EnumMap<>(Faction.class)).put(faction,
@@ -300,11 +323,12 @@ public final class ContractManager extends SavedData {
                             System.currentTimeMillis() + 60_000L * cooldownMinutes));
         }
         mgr.setDirty();
-        WalletItem.creditPlayer(player, cur.rewardCash());
+        WalletItem.creditPlayer(player, payout);
+        Skills.award(player, SkillBranch.ENGINEER, 50);
         int newRep = faction == null ? 0 : FactionData.get(player.server).addScore(player.getStringUUID(), faction, cur.rewardRep());
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.9f, 1.15f);
         player.sendSystemMessage(Component.literal("§a[Контракт выполнен] §f«" + cur.title() + "» → §a+$"
-                + cur.rewardCash() + " §7и §b+" + cur.rewardRep() + " реп «"
+                + payout + " §7и §b+" + cur.rewardRep() + " реп «"
                 + (faction == null ? cur.factionId() : faction.displayName()) + "» §7(" + newRep + ")."));
         return 1;
     }
@@ -327,7 +351,7 @@ public final class ContractManager extends SavedData {
         }
         int next = cur.progress() + 1;
         mgr.active.put(player.getUUID(), new Active(cur.id(), cur.factionId(), cur.type(), cur.title(),
-                cur.target(), cur.goal(), next, cur.rewardCash(), cur.rewardRep(), cur.difficulty()));
+                cur.target(), cur.goal(), next, cur.rewardCash(), cur.rewardRep(), cur.difficulty(), cur.acceptedAt()));
         mgr.setDirty();
         if (next >= cur.goal()) {
             player.displayClientMessage(Component.literal("§a[Контракт готов!] §f" + cur.title() + " — сдайте: /zwquest claim"), true);
@@ -408,6 +432,7 @@ public final class ContractManager extends SavedData {
             t.putInt("cash", a.rewardCash());
             t.putInt("rep", a.rewardRep());
             t.putString("difficulty", a.difficulty().name());
+            t.putLong("acceptedAt", a.acceptedAt());
             tag.put(e.getKey().toString(), t);
         }
         root.put("active", tag);
@@ -434,10 +459,14 @@ public final class ContractManager extends SavedData {
         for (String k : tag.getAllKeys()) {
             try {
                 CompoundTag t = tag.getCompound(k);
+                if (!t.contains("acceptedAt")) {
+                    m.setDirty();
+                }
                 m.active.put(UUID.fromString(k), new Active(
                         t.getString("id"), t.getString("faction"), t.getString("type"), t.getString("title"),
                         t.getString("target"), t.getInt("goal"), t.getInt("progress"), t.getInt("cash"), t.getInt("rep"),
-                        Difficulty.parse(t.getString("difficulty"))));
+                        Difficulty.parse(t.getString("difficulty")),
+                        t.contains("acceptedAt") ? t.getLong("acceptedAt") : System.currentTimeMillis()));
             } catch (IllegalArgumentException ignored) {}
         }
         var historyTag = root.getCompound("history");

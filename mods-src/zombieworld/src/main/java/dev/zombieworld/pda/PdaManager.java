@@ -15,6 +15,8 @@ import dev.zombieworld.net.SyncPdaStatePacket;
 import dev.zombieworld.net.SyncPdaStatePacket.Signal;
 import dev.zombieworld.net.SyncEventZonesPacket;
 import dev.zombieworld.zones.ZoneManager;
+import dev.zombieworld.skills.SkillBranch;
+import dev.zombieworld.skills.Skills;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
@@ -130,18 +132,28 @@ public final class PdaManager {
     }
 
     public Signal signal(ServerLevel level, BlockPos pos) {
+        return signal(level, pos, null);
+    }
+
+    private Signal signal(ServerLevel level, BlockPos pos, ServerPlayer viewer) {
         if (ZoneManager.isSafe(level, pos)) {
             return Signal.BASE;
         }
-        return RadioTowerData.covers(level, pos) ? Signal.TOWER : Signal.NONE;
+        return RadioTowerData.covers(level, pos, viewer) ? Signal.TOWER : Signal.NONE;
     }
 
-    private int quote(MinecraftServer server, MarketCatalog.Offer offer, Affinity affinity, Signal signal) {
+    private static int deliveryMarkup(ServerPlayer player, Signal signal) {
+        return Math.max(0, MarketEconomy.deliveryMarkup(signal == Signal.TOWER)
+                - (Skills.level(player, SkillBranch.ENGINEER) >= 8 ? 6 : 0));
+    }
+
+    private int quote(ServerPlayer player, MarketCatalog.Offer offer, Affinity affinity, Signal signal) {
         if (signal == Signal.NONE) {
             return 0;
         }
-        return MarketEconomy.price(server, affinity.faction(), offer.itemId(), offer.basePrice(),
-                false, 100 - affinity.discount(), MarketEconomy.deliveryMarkup(signal == Signal.TOWER));
+        int price = MarketEconomy.price(player.server, affinity.faction(), offer.itemId(), offer.basePrice(),
+                false, 100 - affinity.discount(), deliveryMarkup(player, signal));
+        return Skills.level(player, SkillBranch.ENGINEER) >= 8 ? Math.max(offer.basePrice(), price) : price;
     }
 
     private static boolean hasPda(ServerPlayer player) {
@@ -158,7 +170,7 @@ public final class PdaManager {
         boolean inCity = player.serverLevel().dimension().location().equals(ZoneManager.CITY_ID);
         String zoneName = "Вне города";
         String zoneTierId = "none";
-        Signal signal = signal(player.serverLevel(), player.blockPosition());
+        Signal signal = signal(player.serverLevel(), player.blockPosition(), player);
         if (inCity && ZoneManager.instance() != null) {
             var rz = ZoneManager.instance().resolve(server, player.getBlockX(), player.getBlockZ());
             zoneName = rz.name();
@@ -166,7 +178,7 @@ public final class PdaManager {
         }
         long balance = WalletItem.totalPlayerBalance(player);
         Affinity affinity = affinity(player);
-        int markup = signal == Signal.NONE ? 0 : MarketEconomy.deliveryMarkup(signal == Signal.TOWER);
+        int markup = signal == Signal.NONE ? 0 : deliveryMarkup(player, signal);
 
         long now = city == null ? 0L : city.getGameTime();
         List<SyncPdaStatePacket.EventInfo> events = new ArrayList<>();
@@ -217,7 +229,7 @@ public final class PdaManager {
 
         List<SyncPdaStatePacket.OfferInfo> offers = new ArrayList<>();
         for (var offer : market) {
-            int price = quote(server, offer, affinity, signal);
+            int price = quote(player, offer, affinity, signal);
             int reference = MarketEconomy.priceAt(server, offer.itemId(), offer.basePrice(),
                     false, 100 - affinity.discount(), markup, 0);
             offers.add(new SyncPdaStatePacket.OfferInfo(offer.id(), offer.title(), offer.category(), price,
@@ -242,7 +254,7 @@ public final class PdaManager {
         if (!player.isAlive() || player.isSpectator() || !hasPda(player)) {
             return;
         }
-        Signal signal = signal(player.serverLevel(), player.blockPosition());
+        Signal signal = signal(player.serverLevel(), player.blockPosition(), player);
         if (signal == Signal.NONE) {
             player.displayClientMessage(Component.literal("§c[КПК] Нет сигнала — найдите базу или радиовышку"), true);
             sendState(player, false);
@@ -291,7 +303,7 @@ public final class PdaManager {
             sendState(player, false);
             return;
         }
-        int unitPrice = quote(player.server, offer, affinity, signal);
+        int unitPrice = quote(player, offer, affinity, signal);
         if (shownPrice != unitPrice) {
             player.displayClientMessage(Component.literal("§e[КПК] Цена изменилась. Проверьте предложение."), true);
             sendState(player, false);

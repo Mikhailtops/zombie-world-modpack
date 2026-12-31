@@ -1,6 +1,8 @@
 package dev.zombieworld.client;
 
 import dev.zombieworld.net.ContractActionPacket;
+import dev.zombieworld.net.SkillActionPacket;
+import dev.zombieworld.skills.SkillBranch;
 import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncPdaStatePacket;
 import java.util.ArrayList;
@@ -198,6 +200,13 @@ public final class PdaScreen extends Screen {
         g.drawString(font, "КОНТРАКТЫ", SX + 8, contractsY + 7, C_ACCENT, false);
         hits.add(new HitRect(SX + 4, contractsY, tabW - 8, 22, () ->
                 ModNetwork.sendContractAction(ContractActionPacket.Action.OPEN, "", "")));
+
+        int skillsY = contractsY + 26;
+        g.fill(SX + 4, skillsY, SX + tabW - 4, skillsY + 22, C_CARD);
+        drawBorder(g, SX + 4, skillsY, tabW - 8, 22, C_BORDER);
+        g.drawString(font, Component.translatable("skill.zombieworld.pda_button"), SX + 8, skillsY + 7, C_ACCENT, false);
+        hits.add(new HitRect(SX + 4, skillsY, tabW - 8, 22, () ->
+                SkillsScreen.send(SkillActionPacket.Action.REFRESH, SkillBranch.NONE, true)));
 
         // Zone badge at bottom of sidebar
         int zy = bodyY + bodyH - 42;

@@ -106,6 +106,7 @@ final class Skirmish {
                         if (player != null) {
                             player.sendSystemMessage(Component.literal("[" + ally.displayName()
                                     + "] Победа в стычке · +15 репутации."));
+                            EventManager.scoutEvent(player, event.pos);
                         }
                     }
                 }

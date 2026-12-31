@@ -41,6 +41,7 @@ public final class EventData extends SavedData {
         public long lastWaveTick;
         public boolean blackDawnAirdrop;
         final Set<UUID> guards = new HashSet<>();
+        final Set<UUID> lootedBy = new HashSet<>();
         final Map<UUID, Integer> hordePlayers = new HashMap<>();
         boolean needsGuardScan;
         Skirmish skirmish;
@@ -208,6 +209,11 @@ public final class EventData extends SavedData {
                 e.hordePlayers.forEach((id, kills) -> participants.putInt(id.toString(), kills));
                 t.put("hordePlayers", participants);
             }
+            if (!e.lootedBy.isEmpty()) {
+                var players = new ListTag();
+                e.lootedBy.forEach(id -> players.add(NbtUtils.createUUID(id)));
+                t.put("lootedBy", players);
+            }
             if (!e.debris.isEmpty()) {
                 long[] raw = new long[e.debris.size()];
                 for (int i = 0; i < e.debris.size(); i++) {
@@ -293,6 +299,11 @@ public final class EventData extends SavedData {
             for (String id : participants.getAllKeys()) {
                 try {
                     ev.hordePlayers.put(UUID.fromString(id), participants.getInt(id));
+                } catch (IllegalArgumentException ignored) {}
+            }
+            for (Tag player : t.getList("lootedBy", Tag.TAG_INT_ARRAY)) {
+                try {
+                    ev.lootedBy.add(NbtUtils.loadUUID(player));
                 } catch (IllegalArgumentException ignored) {}
             }
             if (t.contains("debris", Tag.TAG_LONG_ARRAY)) {

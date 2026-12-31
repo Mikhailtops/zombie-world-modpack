@@ -4,11 +4,14 @@ import com.google.gson.Gson;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import dev.zombieworld.skills.SkillBranch;
+import dev.zombieworld.skills.Skills;
 import java.nio.file.Files;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -19,6 +22,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -65,7 +69,7 @@ public final class RadioTowerData extends SavedData {
         int maxRadius = 320;
     }
 
-    private record Tower(boolean repaired, boolean enabled, long fuel, long since) {
+    private record Tower(boolean repaired, boolean enabled, long fuel, long since, UUID owner) {
         long remaining(long now) {
             return Math.max(0, fuel - (repaired && enabled ? Math.max(0, now - since) : 0));
         }
@@ -144,6 +148,10 @@ public final class RadioTowerData extends SavedData {
     }
 
     public static boolean covers(ServerLevel level, BlockPos pos) {
+        return covers(level, pos, null);
+    }
+
+    public static boolean covers(ServerLevel level, BlockPos pos, ServerPlayer viewer) {
         long now = level.getGameTime();
         for (var entry : get(level).towers.entrySet()) {
             if (!entry.getValue().active(now)) {
@@ -153,7 +161,22 @@ public final class RadioTowerData extends SavedData {
             double x = (double) tower.getX() - pos.getX();
             double z = (double) tower.getZ() - pos.getZ();
             int radius = radius(tower.getY());
-            if (x * x + z * z <= (double) radius * radius) {
+            double squared = x * x + z * z;
+            if (squared <= (double) radius * radius) {
+                return true;
+            }
+            if (squared > radius * radius * 1.44) {
+                continue;
+            }
+            int engineer = viewer != null && viewer.getUUID().equals(entry.getValue().owner())
+                    ? Skills.level(viewer, SkillBranch.ENGINEER) : 0;
+            for (ServerPlayer player : level.players()) {
+                if (Skills.playable(player) && player.blockPosition().distSqr(tower) <= 16 * 16) {
+                    engineer = Math.max(engineer, Skills.level(player, SkillBranch.ENGINEER));
+                }
+            }
+            double extended = radius * (1 + engineer * 0.025);
+            if (squared <= extended * extended) {
                 return true;
             }
         }
@@ -168,7 +191,16 @@ public final class RadioTowerData extends SavedData {
         var data = get(level);
         if (!data.towers.containsKey(pos)) {
             data.put(pos, new Tower(!settings.requireRepairOnce, true,
-                    MINUTE * Mth.clamp(settings.startingFuelMinutes, 0, maxFuel()), level.getGameTime()));
+                    MINUTE * Mth.clamp(settings.startingFuelMinutes, 0, maxFuel()), level.getGameTime(), null));
+        }
+    }
+
+    static void claimedBy(ServerLevel level, BlockPos pos, UUID owner) {
+        placed(level, pos);
+        var data = get(level);
+        Tower tower = data.towers.get(pos);
+        if (tower.owner == null) {
+            data.put(pos, new Tower(tower.repaired, tower.enabled, tower.fuel, tower.since, owner));
         }
     }
 
@@ -233,9 +265,13 @@ public final class RadioTowerData extends SavedData {
                 }
                 inventory.setChanged();
             }
-            tower = new Tower(true, tower.enabled(), tower.remaining(now), now);
+            tower = new Tower(true, tower.enabled(), tower.remaining(now), now,
+                    tower.owner() == null ? player.getUUID() : tower.owner());
             data.put(pos, tower);
             updateBlock(level, pos, tower);
+            if (player instanceof ServerPlayer engineer) {
+                Skills.award(engineer, SkillBranch.ENGINEER, 25);
+            }
             player.displayClientMessage(Component.literal("Радиовышка отремонтирована."), true);
             return;
         }
@@ -244,24 +280,30 @@ public final class RadioTowerData extends SavedData {
             player.displayClientMessage(Component.literal("Этот предмет не подходит для заправки радиовышки."), true);
             return;
         }
-        if (!addFuel(level, pos, tower, minutes)) {
+        long ticks = minutes * MINUTE;
+        ServerPlayer engineer = player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+        long fuel = engineer == null ? ticks : Skills.fuelTicks(engineer, (int) ticks);
+        if (!addFuel(level, pos, tower, fuel, player.getUUID())) {
             player.displayClientMessage(Component.literal("Радиовышка уже полностью заправлена."), true);
             return;
         }
         if (!player.isCreative()) {
             held.shrink(1);
+            if (engineer != null && data.towers.get(pos).remaining(now) - tower.remaining(now) >= Math.min(fuel, MINUTE)) {
+                Skills.award(engineer, SkillBranch.ENGINEER, 25);
+            }
         }
         player.displayClientMessage(status(pos, data.towers.get(pos), now), true);
     }
 
-    private static boolean addFuel(ServerLevel level, BlockPos pos, Tower tower, int minutes) {
+    private static boolean addFuel(ServerLevel level, BlockPos pos, Tower tower, long ticks, UUID owner) {
         long now = level.getGameTime();
         long remaining = tower.remaining(now);
-        long next = Math.min(maxFuel() * MINUTE, remaining + minutes * MINUTE);
+        long next = Math.min(maxFuel() * MINUTE, remaining + ticks);
         if (next <= remaining) {
             return false;
         }
-        Tower filled = new Tower(tower.repaired(), tower.enabled(), next, now);
+        Tower filled = new Tower(tower.repaired(), tower.enabled(), next, now, tower.owner() == null ? owner : tower.owner());
         get(level).put(pos, filled);
         updateBlock(level, pos, filled);
         return true;
@@ -328,12 +370,12 @@ public final class RadioTowerData extends SavedData {
         var tower = data.towers.get(pos);
         long now = level.getGameTime();
         if (minutes > 0) {
-            if (!addFuel(level, pos, tower, minutes)) {
+            if (!addFuel(level, pos, tower, minutes * MINUTE, null)) {
                 source.sendFailure(Component.literal("Радиовышка уже полностью заправлена."));
                 return 0;
             }
         } else {
-            tower = new Tower(tower.repaired(), !tower.enabled(), tower.remaining(now), now);
+            tower = new Tower(tower.repaired(), !tower.enabled(), tower.remaining(now), now, tower.owner());
             data.put(pos, tower);
             updateBlock(level, pos, tower);
         }
@@ -347,7 +389,7 @@ public final class RadioTowerData extends SavedData {
             var row = (CompoundTag) tag;
             long fuel = Math.max(0L, Math.min(row.getLong("fuel"), maxFuel() * MINUTE));
             data.towers.put(BlockPos.of(row.getLong("pos")), new Tower(row.getBoolean("repaired"),
-                    row.getBoolean("enabled"), fuel, row.getLong("since")));
+                    row.getBoolean("enabled"), fuel, row.getLong("since"), row.hasUUID("owner") ? row.getUUID("owner") : null));
         }
         return data;
     }
@@ -362,6 +404,9 @@ public final class RadioTowerData extends SavedData {
             row.putBoolean("enabled", tower.enabled());
             row.putLong("fuel", tower.fuel());
             row.putLong("since", tower.since());
+            if (tower.owner() != null) {
+                row.putUUID("owner", tower.owner());
+            }
             entries.add(row);
         });
         root.put("towers", entries);

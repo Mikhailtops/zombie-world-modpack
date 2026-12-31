@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "9";
+    private static final String PROTOCOL = "10";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -74,6 +74,12 @@ public final class ModNetwork {
         channel.messageBuilder(SyncContractsPacket.class, 10, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SyncContractsPacket::encode).decoder(SyncContractsPacket::decode)
                 .consumerMainThread(SyncContractsPacket::handle).add();
+        channel.messageBuilder(SyncSkillsPacket.class, 11, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncSkillsPacket::encode).decoder(SyncSkillsPacket::decode)
+                .consumerMainThread(SyncSkillsPacket::handle).add();
+        channel.messageBuilder(SkillActionPacket.class, 12, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SkillActionPacket::encode).decoder(SkillActionPacket::decode)
+                .consumerMainThread(SkillActionPacket::handle).add();
     }
 
     public static void sendZonesToAll(MinecraftServer server, List<SyncEventZonesPacket.Zone> zones) {
@@ -142,5 +148,13 @@ public final class ModNetwork {
 
     public static void sendContracts(ServerPlayer player, SyncContractsPacket packet) {
         channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void syncSkills(ServerPlayer player, SyncSkillsPacket packet) {
+        channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void sendSkillAction(SkillActionPacket packet) {
+        channel.sendToServer(packet);
     }
 }

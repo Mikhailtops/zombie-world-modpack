@@ -4,6 +4,8 @@ import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.Faction;
 import dev.zombieworld.factions.FactionData;
 import dev.zombieworld.items.ModItems;
+import dev.zombieworld.skills.SkillBranch;
+import dev.zombieworld.skills.Skills;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -89,7 +91,8 @@ public final class AbilityManager extends SavedData {
             return false;
         }
         if (!player.isCreative()) {
-            setCooldown(player.server, player.getUUID(), BEACON_STRIKE, PDA_STRIKE_CD_TICKS);
+            long cooldown = Skills.level(player, SkillBranch.ENGINEER) >= 8 ? PDA_STRIKE_CD_TICKS * 85 / 100 : PDA_STRIKE_CD_TICKS;
+            setCooldown(player.server, player.getUUID(), BEACON_STRIKE, cooldown);
         }
         return true;
     }

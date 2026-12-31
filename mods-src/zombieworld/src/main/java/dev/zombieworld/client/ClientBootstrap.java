@@ -7,6 +7,12 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
+import dev.zombieworld.net.SkillActionPacket.Action;
+import dev.zombieworld.skills.SkillBranch;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.ModList;
@@ -20,14 +26,35 @@ public final class ClientBootstrap {
     private static Object highlighter;
     private static Object cityHighlighter;
     private static boolean xaeroFailed;
+    private static final KeyMapping SKILLS = new KeyMapping("key.zombieworld.skills", GLFW.GLFW_KEY_K, "key.categories.zombieworld");
+    private static final KeyMapping MARK = new KeyMapping("key.zombieworld.mark", GLFW.GLFW_KEY_V, "key.categories.zombieworld");
 
     private ClientBootstrap() {}
 
     public static void init() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientBootstrap::onRegisterOverlays);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientBootstrap::registerKeys);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientLogout);
+        MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::skillKeys);
         if (ModList.get().isLoaded("xaeroworldmap")) {
             MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
+        }
+    }
+
+    private static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(SKILLS);
+        event.register(MARK);
+    }
+
+    private static void skillKeys(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().player == null) {
+            return;
+        }
+        while (SKILLS.consumeClick()) {
+            SkillsScreen.send(Action.REFRESH, SkillBranch.NONE, true);
+        }
+        while (MARK.consumeClick()) {
+            SkillsScreen.send(Action.MARK_TARGET, SkillBranch.NONE, false);
         }
     }
 
