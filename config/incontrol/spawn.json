@@ -493,6 +493,22 @@
         "maxlight":  4,
         "result":  "allow"
     },
+        {
+        "dimension":  ["minecraft:overworld", "zombieworld:city"],
+        "mob":  [
+                    "alexsmobs:crow",
+                    "alexsmobs:blue_jay",
+                    "alexsmobs:seagull",
+                    "alexsmobs:raccoon",
+                    "alexsmobs:skunk",
+                    "alexsmobs:cockroach",
+                    "alexsmobs:bald_eagle",
+                    "alexsmobs:moose",
+                    "alexsmobs:grizzly_bear"
+                ],
+        "when":  "position",
+        "result":  "allow"
+    },
     {
         "hostile":  true,
         "result":  "deny"

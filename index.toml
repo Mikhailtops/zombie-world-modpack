@@ -714,7 +714,7 @@ hash = "0ebb544ce533ad3f2af2e540003ef21a24fdb4c530bbac31676cad3e1de000b9"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_commander_gromov.npc.nbt"
-hash = "b4df37285f2c5abb48d52f678f765a1c6bf3fcc13c622da95b51276f6404cb6b"
+hash = "5e7b2be457cdbd5e041c7ebace4fb3020c83226ea10cb2f6cdb47c1887bdbdc9"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/kordon_elite_guard.npc.nbt"
@@ -774,7 +774,7 @@ hash = "cade7e3d1879a4756ebd01838b61ea9cf8fff31ad4e4dfe86e71eb04b19cbadc"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_leader_volkov.npc.nbt"
-hash = "1223878f7723b75ae7b59a1106b20c8527818d4cd0f5adabbad0550e9878e417"
+hash = "dde5276e5c2c4f6b4f8e745f65fd3c513dc2fdef9c18b57c0934a496892846a0"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/oplot_medic_lab.npc.nbt"
@@ -806,7 +806,7 @@ hash = "14a5c27e521ab15c5eca0d2552c7b8fe6f1881e519399e6ad3e953920702b16b"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_boss_voron.npc.nbt"
-hash = "6513a97b2122b49446173deff5ccdd30b4bba362c71d7566f75a0328882c75d5"
+hash = "bedc562e4adc9d2731efb983793373a24a729a115610e7120d34196ce5b5890b"
 
 [[files]]
 file = "config/easy_npc/preset/humanoid/sterv_fighter_sand.npc.nbt"
@@ -1606,11 +1606,11 @@ hash = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 
 [[files]]
 file = "config/incontrol/spawn.json"
-hash = "14216ad1ebcc0a5eea897602102af1e76f33dcd0d92ba8acc04b46e58d0edacd"
+hash = "2b863753350ff072f7a088ade6d2b6977a8fcfad0c753cda1f0a4028a40aaabf"
 
 [[files]]
 file = "config/incontrol/spawner.json"
-hash = "99e742636e229ad432d62088ec6e8b4914b1c32952ecb92dafcbcf10e4e7a23b"
+hash = "28e05c24d54c2df6ae5a8819dd4f9412d9b7081a015a329c28613f5435b66e84"
 
 [[files]]
 file = "config/incontrol/summonaid.json"
@@ -3750,11 +3750,11 @@ hash = "1498b21ce9d0483314f86355bf3d55e9c1bf00c17bcfcb098a3769bb11b98523"
 
 [[files]]
 file = "config/zombieworld-quests.json"
-hash = "b3afc4b9df263a065313c01f125c256d22eab2e925401e6ad3e1a694ec40ae29"
+hash = "8d2e92fccaaa9e8188f2ab7632ed5f4b27e9416a2508b8645caacf9852bbffdf"
 
 [[files]]
 file = "config/zombieworld-shops.json"
-hash = "31a1d8d089975abc3c52ac255596b34fc9b12769b252b0bbc018522fc6b88a8c"
+hash = "490c3b5d9359425083fb1831adc640c89e400905a782ca82b137c94f0a78189a"
 
 [[files]]
 file = "config/zombieworld-towers.json"
@@ -6546,7 +6546,7 @@ hash = "7a8c6e3f8d421a8a45a29ec20fa1745dca305bd335c343ce3cb11b997cb8af33"
 
 [[files]]
 file = "kubejs/server_scripts/concussion_death.js"
-hash = "10cc031bbf60b9a191d0d6336bc30fac531c9a24295ca8a3c71ed3199d314957"
+hash = "a53c78a59eda527f5dfb06e5abe67a20db6240b8a425f4c4c66fdb5ff6d36813"
 
 [[files]]
 file = "kubejs/server_scripts/cwTweaks.js"
@@ -7054,11 +7054,6 @@ metafile = true
 [[files]]
 file = "mods/geckolib.pw.toml"
 hash = "a1dba016bfd85fbabc5ff7c78f0302d3dd5b20026842231d6422947a7bb5f6f0"
-metafile = true
-
-[[files]]
-file = "mods/gliders.pw.toml"
-hash = "d0f97810728b1c07977992ec5e3aa1fed8e57fb7a2003782f07850df19731a45"
 metafile = true
 
 [[files]]

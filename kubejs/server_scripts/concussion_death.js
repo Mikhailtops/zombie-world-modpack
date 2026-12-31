@@ -30,9 +30,9 @@ PlayerEvents.respawned(event => {
   player.persistentData.putBoolean(concussionTag, true)
   concussionEffects.forEach(type => {
     // Ambient, icon visible, no particles. This marks the concussion entry in the effect stack.
-    player.addEffect(new $ConcussionEffectInstance(type, 7200, 0, true, false, true))
+    player.addEffect(new $ConcussionEffectInstance(type, 3600, 0, true, false, true))
   })
-  player.potionEffects.add($ConcussionMobEffects.CONFUSION, 100, 0)
+  player.potionEffects.add($ConcussionMobEffects.CONFUSION, 50, 0)
   player.tell(Text.red('[Контузия] ').append(Text.darkGray('Вы потеряли сознание. Экипировка сохранена, отдохните или используйте аптечку.')))
 })
 

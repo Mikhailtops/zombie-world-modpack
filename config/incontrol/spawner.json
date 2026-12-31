@@ -1,12 +1,45 @@
 [
   {
-    "mob": ["alexsmobs:fly"],
-    "persecond": 0.04,
-    "attempts": 5,
+    "mob": ["alexsmobs:crow", "alexsmobs:blue_jay", "alexsmobs:seagull"],
+    "persecond": 0.03,
+    "attempts": 6,
     "amount": { "minimum": 1, "maximum": 2 },
     "conditions": {
       "dimension": ["minecraft:overworld", "zombieworld:city"],
-      "mindist": 30, "maxdist": 80, "maxthis": 4, "minheight": 64,
+      "mindist": 28, "maxdist": 90, "maxthis": 4, "minheight": 62,
+      "and": { "seesky": true }
+    }
+  },
+  {
+    "mob": ["alexsmobs:raccoon", "alexsmobs:skunk"],
+    "persecond": 0.02,
+    "attempts": 6,
+    "amount": { "minimum": 1, "maximum": 1 },
+    "conditions": {
+      "dimension": ["minecraft:overworld", "zombieworld:city"],
+      "mindist": 32, "maxdist": 96, "maxthis": 3, "minheight": 60,
+      "and": { "seesky": true }
+    }
+  },
+  {
+    "mob": ["alexsmobs:cockroach"],
+    "persecond": 0.02,
+    "attempts": 6,
+    "amount": { "minimum": 1, "maximum": 2 },
+    "conditions": {
+      "dimension": ["minecraft:overworld", "zombieworld:city"],
+      "mindist": 24, "maxdist": 72, "maxthis": 2,
+      "and": { "minlight": 0, "maxlight": 6 }
+    }
+  },
+  {
+    "mob": ["alexsmobs:bald_eagle", "alexsmobs:moose", "alexsmobs:grizzly_bear"],
+    "persecond": 0.008,
+    "attempts": 5,
+    "amount": { "minimum": 1, "maximum": 1 },
+    "conditions": {
+      "dimension": ["minecraft:overworld", "zombieworld:city"],
+      "mindist": 48, "maxdist": 110, "maxthis": 2, "minheight": 62,
       "and": { "seesky": true }
     }
   },
