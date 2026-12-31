@@ -1,0 +1,13 @@
+name = "Just Barricades"
+filename = "just_barricades-1.0.0.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/uhiZ3Sl7/versions/jNJV5nWE/just_barricades-1.0.0.jar"
+hash-format = "sha512"
+hash = "9f420ff0517ac6d3ae61ad61bd2b9a4ae101d21ba21eb8c01c1ae793b22a5c9c176a87d05f82913428805f0b578fbf3ae448cbb6dc154ad69b38da954a15d1ea"
+
+[update]
+[update.modrinth]
+mod-id = "uhiZ3Sl7"
+version = "jNJV5nWE"

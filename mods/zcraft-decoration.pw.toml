@@ -1,0 +1,13 @@
+name = "Zcraft Decoration"
+filename = "Zcraft_Decorations-1.0.4.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/PcjtUcFj/versions/FrOzoB5K/Zcraft_Decorations-1.0.4.jar"
+hash-format = "sha512"
+hash = "10e8d843f9970546d90924ef7ab8ef736c138bc84a1add860f7b70f847a63aeeea7a63c856acb8dae562f37c9dc6d01495023535ceb768ddf1dd03e337c9ed10"
+
+[update]
+[update.modrinth]
+mod-id = "PcjtUcFj"
+version = "FrOzoB5K"

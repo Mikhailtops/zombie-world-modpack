@@ -1,0 +1,13 @@
+name = "TarkovZ Essentials"
+filename = "tarkovdayz-1.0.0-forge-1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/ZfIOhd4C/versions/hcvGEXEh/tarkovdayz-1.0.0-forge-1.20.1.jar"
+hash-format = "sha512"
+hash = "9d1cd38b6b6621d297d16c987e0492a7b611c9dbb442346481fdd92f21ff4d3c419e8b35a34e51f00af32e6414bbb4ebe96e535101276d92f38f0c9ed2d5831f"
+
+[update]
+[update.modrinth]
+mod-id = "ZfIOhd4C"
+version = "hcvGEXEh"

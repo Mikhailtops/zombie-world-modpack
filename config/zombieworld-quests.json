@@ -1,19 +1,21 @@
 {
-  "_comment": "Zombie World 0.17.0 faction contracts — meaningful raid/hunt goals matched to cash & rep rewards.",
+  "_comment": "Zombie World 0.18.0 contracts — 3 difficulties, cooldown 30 min, max 3 completed per faction per real day.",
+  "cooldownMinutes": 30,
+  "maxPerDayPerFaction": 3,
   "contracts": [
-    { "id": "oplot_zombies_30", "factionId": "oplot", "type": "KILL_ZOMBIE", "title": "Зачистить 30 заражённых в городе", "target": "", "goal": 30, "rewardCash": 150, "rewardRep": 12 },
-    { "id": "oplot_elites_6",   "factionId": "oplot", "type": "KILL_ELITE",  "title": "Убрать 6 сильных/элитных зомби",   "target": "", "goal": 6,  "rewardCash": 180, "rewardRep": 14 },
-    { "id": "oplot_cloth_24",   "factionId": "oplot", "type": "DELIVER",     "title": "Принести 24 ткани для лазарета",   "target": "marbledsfirstaid:cloth",    "goal": 24, "rewardCash": 140, "rewardRep": 12 },
-    { "id": "oplot_bandages_8", "factionId": "oplot", "type": "DELIVER",     "title": "Доставить 8 бинтов Соколову",      "target": "marbledsfirstaid:bandages", "goal": 8,  "rewardCash": 170, "rewardRep": 14 },
+    { "id": "oplot_zombies_30", "factionId": "oplot", "difficulty": "EASY",   "type": "KILL_ZOMBIE", "title": "Зачистить 30 заражённых в городе", "target": "", "goal": 30, "rewardCash": 140, "rewardRep": 8 },
+    { "id": "oplot_cloth_24",   "factionId": "oplot", "difficulty": "EASY",   "type": "DELIVER",     "title": "Принести 24 ткани для лазарета",   "target": "marbledsfirstaid:cloth",    "goal": 24, "rewardCash": 130, "rewardRep": 8 },
+    { "id": "oplot_bandages_8", "factionId": "oplot", "difficulty": "MEDIUM", "type": "DELIVER",     "title": "Доставить 8 бинтов Соколову",      "target": "marbledsfirstaid:bandages", "goal": 8,  "rewardCash": 180, "rewardRep": 12 },
+    { "id": "oplot_elites_8",   "factionId": "oplot", "difficulty": "HARD",   "type": "KILL_ELITE",  "title": "Убрать 8 сильных/элитных зомби",   "target": "", "goal": 8,  "rewardCash": 240, "rewardRep": 16 },
 
-    { "id": "kordon_bd_6",      "factionId": "kordon", "type": "KILL_BD",     "title": "Ликвидировать 6 бойцов ЧР",          "target": "", "goal": 6,  "rewardCash": 260, "rewardRep": 15 },
-    { "id": "kordon_bandit_8",  "factionId": "kordon", "type": "KILL_BANDIT", "title": "Зачистить 8 уличных бандитов",       "target": "", "goal": 8,  "rewardCash": 210, "rewardRep": 15 },
-    { "id": "kordon_elites_10", "factionId": "kordon", "type": "KILL_ELITE",  "title": "Уничтожить 10 сильных/элитных зомби","target": "", "goal": 10, "rewardCash": 240, "rewardRep": 15 },
-    { "id": "kordon_steel_16",  "factionId": "kordon", "type": "DELIVER",     "title": "Поставить 16 слитков стали КПП",     "target": "mcore:steel_ingot", "goal": 16, "rewardCash": 220, "rewardRep": 15 },
+    { "id": "kordon_bandit_6",  "factionId": "kordon", "difficulty": "EASY",   "type": "KILL_BANDIT", "title": "Зачистить 6 уличных бандитов",       "target": "", "goal": 6,  "rewardCash": 160, "rewardRep": 8 },
+    { "id": "kordon_steel_16",  "factionId": "kordon", "difficulty": "MEDIUM", "type": "DELIVER",     "title": "Поставить 16 слитков стали КПП",     "target": "mcore:steel_ingot", "goal": 16, "rewardCash": 220, "rewardRep": 12 },
+    { "id": "kordon_elites_10", "factionId": "kordon", "difficulty": "MEDIUM", "type": "KILL_ELITE",  "title": "Уничтожить 10 сильных/элитных зомби","target": "", "goal": 10, "rewardCash": 250, "rewardRep": 12 },
+    { "id": "kordon_bd_8",      "factionId": "kordon", "difficulty": "HARD",   "type": "KILL_BD",     "title": "Ликвидировать 8 бойцов ЧР",          "target": "", "goal": 8,  "rewardCash": 340, "rewardRep": 18 },
 
-    { "id": "sterv_bd_4",       "factionId": "stervyatniki", "type": "KILL_BD",    "title": "Снять 4 бойцов Чёрного Рассвета", "target": "", "goal": 4, "rewardCash": 250, "rewardRep": 15 },
-    { "id": "sterv_elites_6",   "factionId": "stervyatniki", "type": "KILL_ELITE", "title": "Охота: 6 элитных/сильных зомби",  "target": "", "goal": 6, "rewardCash": 220, "rewardRep": 15 },
-    { "id": "sterv_boards_4",   "factionId": "stervyatniki", "type": "DELIVER",    "title": "Принести 4 печатные платы",       "target": "kubejs:circuit_board", "goal": 4, "rewardCash": 260, "rewardRep": 15 },
-    { "id": "sterv_titan_4",    "factionId": "stervyatniki", "type": "DELIVER",    "title": "Принести 4 слитка титана",        "target": "mcore:titanium_ingot", "goal": 4, "rewardCash": 300, "rewardRep": 15 }
+    { "id": "sterv_elites_6",   "factionId": "stervyatniki", "difficulty": "EASY",   "type": "KILL_ELITE", "title": "Охота: 6 элитных/сильных зомби",  "target": "", "goal": 6, "rewardCash": 190, "rewardRep": 8 },
+    { "id": "sterv_boards_4",   "factionId": "stervyatniki", "difficulty": "MEDIUM", "type": "DELIVER",    "title": "Принести 4 печатные платы",       "target": "kubejs:circuit_board", "goal": 4, "rewardCash": 260, "rewardRep": 12 },
+    { "id": "sterv_titan_4",    "factionId": "stervyatniki", "difficulty": "MEDIUM", "type": "DELIVER",    "title": "Принести 4 слитка титана",        "target": "mcore:titanium_ingot", "goal": 4, "rewardCash": 300, "rewardRep": 12 },
+    { "id": "sterv_bd_6",       "factionId": "stervyatniki", "difficulty": "HARD",   "type": "KILL_BD",    "title": "Снять 6 бойцов Чёрного Рассвета", "target": "", "goal": 6, "rewardCash": 360, "rewardRep": 18 }
   ]
 }

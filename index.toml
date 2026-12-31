@@ -1410,7 +1410,7 @@ hash = "6a8b9cf03b5e0d44d80e343e4686921f6326c273d85a9c5355305cef93fe4b91"
 
 [[files]]
 file = "config/hordes-common.toml"
-hash = "24dd9b9015c4823e98db737c25b6dd2c7dc29c8522bbc968d1a5e5e281503286"
+hash = "47fd35a56c3e0f5b9e525a48132614c2c23519e9a6861a682975a527a6864c54"
 
 [[files]]
 file = "config/hordes/assets/hordes/lang/en_us.json"
@@ -1594,7 +1594,7 @@ hash = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 
 [[files]]
 file = "config/incontrol/phases.json"
-hash = "565c0b11e72526f50c0f4c7c2da8438730b2bf8190d6df78a731e47a2db93097"
+hash = "d93cf86e54e60c5ea74eff683f3afdead290305ebd0c09330ee2678f9d6f2ef8"
 
 [[files]]
 file = "config/incontrol/placeevents.json"
@@ -1610,7 +1610,7 @@ hash = "14216ad1ebcc0a5eea897602102af1e76f33dcd0d92ba8acc04b46e58d0edacd"
 
 [[files]]
 file = "config/incontrol/spawner.json"
-hash = "17a35c23cf7c15a71dea8ed3118a49ae9913b809e919f6409964b87275d03fb1"
+hash = "99e742636e229ad432d62088ec6e8b4914b1c32952ecb92dafcbcf10e4e7a23b"
 
 [[files]]
 file = "config/incontrol/summonaid.json"
@@ -3750,7 +3750,7 @@ hash = "1498b21ce9d0483314f86355bf3d55e9c1bf00c17bcfcb098a3769bb11b98523"
 
 [[files]]
 file = "config/zombieworld-quests.json"
-hash = "c8fa8b521eae9ccfc2c86bc9b83f746fd14b69f41983196601dfb95a057ea83c"
+hash = "b3afc4b9df263a065313c01f125c256d22eab2e925401e6ad3e1a694ec40ae29"
 
 [[files]]
 file = "config/zombieworld-shops.json"
@@ -3762,7 +3762,7 @@ hash = "48cb92ecbceb622d8448cf056353bd4b2063540d39feafc2c9d17fe6612fc090"
 
 [[files]]
 file = "config/zombieworld-zones.json"
-hash = "28d6e2b6f3a588115e3d30e2326a76dcfffc53096d9b6e1724b43752b36e6bfc"
+hash = "b7dec8b4d4177be180f3868df7cf3398857f3f649a7832b622db6ff29e30ab65"
 
 [[files]]
 file = "datapacks/datapacks/CWRecipeChanges/data/minecraft/tags/damage_type/bypasses_armor.json"
@@ -7083,11 +7083,6 @@ hash = "a5320178c1cc118331b309b2e5cc902375163992d2427e1563a692930106e3ee"
 metafile = true
 
 [[files]]
-file = "mods/immersive-aircraft.pw.toml"
-hash = "c4e39ca598bda86392de2afbe4eb09825cc6d526e7d54569e583abb9e9b6ad15"
-metafile = true
-
-[[files]]
 file = "mods/immersive-weathering-forge.pw.toml"
 hash = "0df8d2be472d58b97f73621390c6d3cbaf538de65e9092c03146f102bfed63fe"
 metafile = true
@@ -7173,6 +7168,11 @@ hash = "5f7c3cf35124bf96e880cc8562fc44ac15990a89b07db299aed9a88ce3752cb1"
 metafile = true
 
 [[files]]
+file = "mods/just-barricades.pw.toml"
+hash = "3beef75a41ec737886d3bde5b91720fad7db3de71557becd8e51e2b44da24fac"
+metafile = true
+
+[[files]]
 file = "mods/keerdm-zombie-apocalypse-essentials.pw.toml"
 hash = "b66cfbda9a91b0c72af71363cd38839d8378c730776383aab95e507247e425e0"
 metafile = true
@@ -7189,7 +7189,7 @@ metafile = true
 
 [[files]]
 file = "mods/kotlin-for-forge.pw.toml"
-hash = "1678327ac50408273c1828b631929128d3fdfd54cda7b2e823ce9352495a68ff"
+hash = "4ddbcb4b40cfb767f4b57e031c9e7c2aabd99b3ee172e9639f79367428f1fd0c"
 metafile = true
 
 [[files]]
@@ -7200,6 +7200,11 @@ metafile = true
 [[files]]
 file = "mods/lc2h.pw.toml"
 hash = "4567b118676dd36bff776d7b53f3e21c60bf19116e6f36865d8beb572b0c6033"
+metafile = true
+
+[[files]]
+file = "mods/lesraisins-weapon.pw.toml"
+hash = "199449c61573ecbda4e3caa7b76f5f0f9aa8d23ffd2b8c8c116b274d97e87073"
 metafile = true
 
 [[files]]
@@ -7593,13 +7598,28 @@ hash = "5dfd5e42573659ad84a5d870082aae38aaa8469aba2655e5b2cb14de4ca4cbdd"
 metafile = true
 
 [[files]]
+file = "mods/superb-warfare.pw.toml"
+hash = "7187c4c816949a5f7b7fb5aa5c19ef5613da8607892b226aa65fcae60a752d72"
+metafile = true
+
+[[files]]
 file = "mods/tacz-biome-soldiers.pw.toml"
 hash = "aff8c56592fce27ca3ed05664cd9eeec4ca3eae9c70c8e7e4eefa32a6c9d9e8b"
 metafile = true
 
 [[files]]
+file = "mods/tacz-durability.pw.toml"
+hash = "536a7272e566ad6315debd15789d553ffe67218a98ff204cb3c7741209be443e"
+metafile = true
+
+[[files]]
 file = "mods/taczaddon.pw.toml"
 hash = "c55006c93f24eb32b3c9d1d18d09c459362beb332d73715ab5900ab21816bf87"
+metafile = true
+
+[[files]]
+file = "mods/tarkovz-essentials.pw.toml"
+hash = "a000d995b099007f1e9bdf57d219849df3d6cc8faddbec6a076289827f028362"
 metafile = true
 
 [[files]]
@@ -7644,7 +7664,7 @@ metafile = true
 
 [[files]]
 file = "mods/timeless-and-classics-zero.pw.toml"
-hash = "9bfaf7f4d2a7440218859c5173f1b8a6e67751e3dc48eae3fc2f45bfdd756308"
+hash = "a60c348bff2f7e1214cfb9aae908b5abce7c685827c441eb26902db9531604af"
 metafile = true
 
 [[files]]
@@ -7740,6 +7760,11 @@ metafile = true
 [[files]]
 file = "mods/yungs-better-mineshafts-forge.pw.toml"
 hash = "e0d77569aa19c6b72d30cb895cef575837a5740bee489d3ae537edf40a900ab1"
+metafile = true
+
+[[files]]
+file = "mods/zcraft-decoration.pw.toml"
+hash = "37a6754af31549091dad93d966125f06d7be6ded1b34d743a1816cce5a51ce03"
 metafile = true
 
 [[files]]
