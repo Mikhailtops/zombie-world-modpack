@@ -15,9 +15,9 @@
       ],
       "sell": [
         { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",           "count": 4,  "price": 10,  "label": "Ткань ×4" },
-        { "id": "s_rice",      "item": "farmersdelight:rice",              "count": 8,  "price": 10,  "label": "Рис ×8" },
+        { "id": "s_rice",      "item": "farmersdelight:rice",              "count": 8,  "price": 8,   "label": "Рис ×8" },
         { "id": "s_pasta",     "item": "farmersdelight:raw_pasta",         "count": 8,  "price": 12,  "label": "Макароны ×8" },
-        { "id": "s_coal",      "item": "minecraft:coal",                   "count": 8,  "price": 8,   "label": "Уголь ×8" }
+        { "id": "s_coal",      "item": "minecraft:coal",                   "count": 8,  "price": 5,   "label": "Уголь ×8" }
       ]
     },
     "oplot_karp": {
@@ -36,12 +36,12 @@
       ],
       "sell": [
         { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",           "count": 4,  "price": 10,  "label": "Ткань ×4" },
-        { "id": "s_rice",      "item": "farmersdelight:rice",              "count": 8,  "price": 10,  "label": "Рис ×8" },
+        { "id": "s_rice",      "item": "farmersdelight:rice",              "count": 8,  "price": 8,   "label": "Рис ×8" },
         { "id": "s_pasta",     "item": "farmersdelight:raw_pasta",         "count": 8,  "price": 12,  "label": "Макароны ×8" },
         { "id": "s_paper",     "item": "minecraft:paper",                  "count": 12, "price": 8,   "label": "Бумага ×12" },
         { "id": "s_string",    "item": "minecraft:string",                 "count": 8,  "price": 9,   "label": "Нить ×8" },
         { "id": "s_leather",   "item": "minecraft:leather",                "count": 4,  "price": 12,  "label": "Кожа ×4" },
-        { "id": "s_coal",      "item": "minecraft:coal",                   "count": 8,  "price": 8,   "label": "Уголь ×8" },
+        { "id": "s_coal",      "item": "minecraft:coal",                   "count": 8,  "price": 5,   "label": "Уголь ×8" },
         { "id": "s_raw_iron",  "item": "minecraft:raw_iron",               "count": 4,  "price": 11,  "label": "Сырое железо ×4" },
         { "id": "s_raw_cop",   "item": "minecraft:raw_copper",             "count": 6,  "price": 10,  "label": "Сырая медь ×6" },
         { "id": "s_iron",      "item": "minecraft:iron_ingot",             "count": 2,  "price": 12,  "label": "Железный слиток ×2" },
@@ -64,7 +64,7 @@
       ],
       "sell": [
         { "id": "s_cloth",     "item": "marbledsfirstaid:cloth",           "count": 4,  "price": 10,  "label": "Ткань ×4" },
-        { "id": "s_bandages",  "item": "marbledsfirstaid:bandages",        "count": 2,  "price": 12,  "label": "Бинты ×2" },
+        { "id": "s_bandages",  "item": "marbledsfirstaid:bandages",        "count": 2,  "price": 8,   "label": "Бинты ×2" },
         { "id": "s_pills",     "item": "marbledsfirstaid:pain_pills",      "count": 2,  "price": 12,  "label": "Обезболивающее ×2" },
         { "id": "s_first_aid", "item": "marbledsfirstaid:first_aid_kit",   "count": 1,  "price": 20,  "label": "Аптечка" },
         { "id": "s_medkit",    "item": "marbledsfirstaid:medkit",          "count": 1,  "price": 30,  "label": "Медкит" }
@@ -86,8 +86,8 @@
       "sell": [
         { "id": "s_antidote",  "item": "marbledsfirstaid:antidote",        "count": 1,  "price": 25,  "label": "Антидот" },
         { "id": "s_curative",  "item": "marbledsfirstaid:curative_pills",  "count": 1,  "price": 40,  "label": "Лечебные таблетки" },
-        { "id": "s_shot_a",    "item": "kubejs:adrenaline_shot",           "count": 1,  "price": 35,  "label": "Шприц адреналина" },
-        { "id": "s_shot_m",    "item": "kubejs:morphine_shot",             "count": 1,  "price": 35,  "label": "Шприц морфина" },
+        { "id": "s_shot_a",    "item": "kubejs:adrenaline_shot",           "count": 1,  "price": 28,  "label": "Шприц адреналина" },
+        { "id": "s_shot_m",    "item": "kubejs:morphine_shot",             "count": 1,  "price": 28,  "label": "Шприц морфина" },
         { "id": "s_bottle",    "item": "minecraft:glass_bottle",           "count": 6,  "price": 10,  "label": "Стеклянные бутылки ×6" },
         { "id": "s_redstone",  "item": "minecraft:redstone",               "count": 8,  "price": 14,  "label": "Редстоун ×8" }
       ]
@@ -197,7 +197,7 @@
         { "id": "s_key_g",     "item": "zombieworld:keycard_green",                                                      "count": 1, "price": 70,  "label": "Зелёная ключ-карта" },
         { "id": "s_key_b",     "item": "zombieworld:keycard_blue",                                                       "count": 1, "price": 150, "label": "Синяя ключ-карта" },
         { "id": "s_key_r",     "item": "zombieworld:keycard_red",                                                        "count": 1, "price": 280, "label": "Красная ключ-карта" },
-        { "id": "s_vaccine",   "item": "cure:vaccine",                                                                   "count": 1, "price": 120, "label": "Вакцина" },
+        { "id": "s_vaccine",   "item": "cure:vaccine",                                                                   "count": 1, "price": 95,  "label": "Вакцина" },
         { "id": "s_flare_r",   "item": "zombieworld:flare_red",                                                          "count": 1, "price": 30,  "label": "Красная шашка" }
       ]
     }

@@ -16,7 +16,16 @@
     "minecraft:bread": 0.030,
     "minecraft:paper": 0.020,
     "minecraft:string": 0.025,
-    "marbledsfirstaid:cloth": 0.025
+    "marbledsfirstaid:cloth": 0.025,
+    "minecraft:coal": 0.020,
+    "minecraft:raw_iron": 0.018,
+    "minecraft:iron_ingot": 0.016,
+    "minecraft:raw_copper": 0.020,
+    "minecraft:copper_ingot": 0.018,
+    "minecraft:redstone": 0.018,
+    "minecraft:lapis_lazuli": 0.018,
+    "minecraft:quartz": 0.018,
+    "minecraft:leather": 0.020
   },
   "recoveryIntervalMinutes": 15,
   "recoveryStep": 0.12,

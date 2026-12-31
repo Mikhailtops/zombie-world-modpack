@@ -3730,7 +3730,7 @@ hash = "867a450a85932eaca2d4a41d79c36271f2f855cfdca34574638aa23df2b63bf9"
 
 [[files]]
 file = "config/zombieworld-economy.json"
-hash = "4d8811ab10518f4160413a020c09228578e4e3be7ec70ae8ebe3d0b43a8a7d5a"
+hash = "f7074644af745195f49d41fcdaab2ed540481af255ca3ac96ba41b42b3c4742a"
 
 [[files]]
 file = "config/zombieworld-events.json"
@@ -3750,11 +3750,11 @@ hash = "1498b21ce9d0483314f86355bf3d55e9c1bf00c17bcfcb098a3769bb11b98523"
 
 [[files]]
 file = "config/zombieworld-quests.json"
-hash = "8d2e92fccaaa9e8188f2ab7632ed5f4b27e9416a2508b8645caacf9852bbffdf"
+hash = "22a404d0fb98a072dc7e02b42d8187cf01c14ecf1d139795525010f4a9f02d0e"
 
 [[files]]
 file = "config/zombieworld-shops.json"
-hash = "490c3b5d9359425083fb1831adc640c89e400905a782ca82b137c94f0a78189a"
+hash = "e5169bcfebdd252fdd359d94b86ba00169027f2db9fa8c2b1e79fa8421533cec"
 
 [[files]]
 file = "config/zombieworld-towers.json"
