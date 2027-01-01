@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "10";
+    private static final String PROTOCOL = "11";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -80,6 +80,15 @@ public final class ModNetwork {
         channel.messageBuilder(SkillActionPacket.class, 12, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SkillActionPacket::encode).decoder(SkillActionPacket::decode)
                 .consumerMainThread(SkillActionPacket::handle).add();
+        channel.messageBuilder(GroupActionPacket.class, 13, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GroupActionPacket::encode).decoder(GroupActionPacket::decode)
+                .consumerMainThread(GroupActionPacket::handle).add();
+        channel.messageBuilder(SyncGroupPacket.class, 14, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncGroupPacket::encode).decoder(SyncGroupPacket::decode)
+                .consumerMainThread(SyncGroupPacket::handle).add();
+        channel.messageBuilder(GroupNoticePacket.class, 15, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(GroupNoticePacket::encode).decoder(GroupNoticePacket::decode)
+                .consumerMainThread(GroupNoticePacket::handle).add();
     }
 
     public static void sendZonesToAll(MinecraftServer server, List<SyncEventZonesPacket.Zone> zones) {
@@ -156,5 +165,19 @@ public final class ModNetwork {
 
     public static void sendSkillAction(SkillActionPacket packet) {
         channel.sendToServer(packet);
+    }
+
+    public static void sendGroupAction(GroupActionPacket packet) {
+        channel.sendToServer(packet);
+    }
+
+    public static void sendGroup(ServerPlayer player, SyncGroupPacket packet) {
+        channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void noticeGroup(ServerPlayer player, net.minecraft.network.chat.Component message) {
+        if (player.connection != null) {
+            channel.send(PacketDistributor.PLAYER.with(() -> player), new GroupNoticePacket(message));
+        }
     }
 }

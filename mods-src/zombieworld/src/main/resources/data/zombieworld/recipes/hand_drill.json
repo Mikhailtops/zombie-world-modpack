@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " BI",
+    "PGP",
+    " CB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_pickaxe"
+    },
+    "P": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "create:precision_mechanism"
+    },
+    "C": {
+      "item": "minecraft:lever"
+    }
+  },
+  "result": {
+    "item": "zombieworld:hand_drill"
+  }
+}

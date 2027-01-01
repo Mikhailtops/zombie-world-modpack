@@ -96,6 +96,13 @@ public final class ModBlocks {
     public static final RegistryObject<Item> RADIO_TOWER_ITEM = ITEMS.register("radio_tower",
             () -> new RadioTowerBlock.TowerItem(RADIO_TOWER.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> GROUP_TERMINAL = BLOCKS.register("group_terminal",
+            () -> new GroupTerminalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
+                    .sound(SoundType.METAL).strength(4.0F, 12.0F)
+                    .pushReaction(PushReaction.BLOCK).lightLevel(state -> 4)));
+    public static final RegistryObject<Item> GROUP_TERMINAL_ITEM = ITEMS.register("group_terminal",
+            () -> new BlockItem(GROUP_TERMINAL.get(), new Item.Properties()));
+
     public static void addToCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(AIRDROP_CRATE_ITEM.get());

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "zombieworld:block/group_terminal_side",
+    "north": "zombieworld:block/group_terminal_front",
+    "south": "zombieworld:block/group_terminal_side",
+    "east": "zombieworld:block/group_terminal_side",
+    "west": "zombieworld:block/group_terminal_side",
+    "up": "zombieworld:block/group_terminal_top",
+    "down": "zombieworld:block/group_terminal_side"
+  }
+}

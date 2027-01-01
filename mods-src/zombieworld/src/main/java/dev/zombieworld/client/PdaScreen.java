@@ -1,6 +1,7 @@
 package dev.zombieworld.client;
 
 import dev.zombieworld.net.ContractActionPacket;
+import dev.zombieworld.net.GroupActionPacket;
 import dev.zombieworld.net.SkillActionPacket;
 import dev.zombieworld.skills.SkillBranch;
 import dev.zombieworld.net.ModNetwork;
@@ -194,27 +195,33 @@ public final class PdaScreen extends Screen {
             }));
         }
 
-        int contractsY = bodyY + 94;
+        int contractsY = bodyY + 89;
         g.fill(SX + 4, contractsY, SX + tabW - 4, contractsY + 22, C_CARD);
         drawBorder(g, SX + 4, contractsY, tabW - 8, 22, C_BORDER);
         g.drawString(font, "КОНТРАКТЫ", SX + 8, contractsY + 7, C_ACCENT, false);
         hits.add(new HitRect(SX + 4, contractsY, tabW - 8, 22, () ->
                 ModNetwork.sendContractAction(ContractActionPacket.Action.OPEN, "", "")));
 
-        int skillsY = contractsY + 26;
+        int skillsY = contractsY + 24;
         g.fill(SX + 4, skillsY, SX + tabW - 4, skillsY + 22, C_CARD);
         drawBorder(g, SX + 4, skillsY, tabW - 8, 22, C_BORDER);
         g.drawString(font, Component.translatable("skill.zombieworld.pda_button"), SX + 8, skillsY + 7, C_ACCENT, false);
         hits.add(new HitRect(SX + 4, skillsY, tabW - 8, 22, () ->
                 SkillsScreen.send(SkillActionPacket.Action.REFRESH, SkillBranch.NONE, true)));
 
+        int groupsY = skillsY + 24;
+        g.fill(SX + 4, groupsY, SX + tabW - 4, groupsY + 21, C_CARD);
+        drawBorder(g, SX + 4, groupsY, tabW - 8, 21, C_BORDER);
+        g.drawString(font, Component.translatable("group.zombieworld.pda"), SX + 8, groupsY + 7, C_ACCENT, false);
+        hits.add(new HitRect(SX + 4, groupsY, tabW - 8, 21, () ->
+                ModNetwork.sendGroupAction(GroupActionPacket.simple(GroupActionPacket.Action.OPEN))));
+
         // Zone badge at bottom of sidebar
-        int zy = bodyY + bodyH - 42;
-        g.fill(SX + 4, zy, SX + tabW - 4, zy + 36, C_CARD);
-        drawBorder(g, SX + 4, zy, tabW - 8, 36, C_BORDER);
-        g.drawString(font, "ЗОНА:", SX + 8, zy + 4, C_MUTED, false);
-        g.drawString(font, state.zoneTierId.toUpperCase(), SX + 8, zy + 14, state.online ? C_ACCENT : C_TEXT, false);
-        g.drawString(font, "-" + state.discountPct + "%", SX + 8, zy + 25, C_ACCENT, false);
+        int zy = bodyY + bodyH - 31;
+        g.fill(SX + 4, zy, SX + tabW - 4, zy + 28, C_CARD);
+        drawBorder(g, SX + 4, zy, tabW - 8, 28, C_BORDER);
+        g.drawString(font, state.zoneTierId.toUpperCase(), SX + 8, zy + 5, state.online ? C_ACCENT : C_TEXT, false);
+        g.drawString(font, "-" + state.discountPct + "%", SX + 8, zy + 16, C_MUTED, false);
 
         // Main content area
         int cx = SX + tabW + 7;

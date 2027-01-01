@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraft.client.KeyMapping;
@@ -13,6 +14,9 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 import dev.zombieworld.net.SkillActionPacket.Action;
 import dev.zombieworld.skills.SkillBranch;
+import dev.zombieworld.groups.GroupEntities;
+import dev.zombieworld.net.GroupActionPacket;
+import dev.zombieworld.net.ModNetwork;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.ModList;
@@ -28,14 +32,17 @@ public final class ClientBootstrap {
     private static boolean xaeroFailed;
     private static final KeyMapping SKILLS = new KeyMapping("key.zombieworld.skills", GLFW.GLFW_KEY_K, "key.categories.zombieworld");
     private static final KeyMapping MARK = new KeyMapping("key.zombieworld.mark", GLFW.GLFW_KEY_V, "key.categories.zombieworld");
+    private static final KeyMapping GROUP = new KeyMapping("key.zombieworld.group", GLFW.GLFW_KEY_F7, "key.categories.zombieworld");
 
     private ClientBootstrap() {}
 
     public static void init() {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientBootstrap::onRegisterOverlays);
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientBootstrap::registerKeys);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientBootstrap::registerRenderers);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientLogout);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::skillKeys);
+        MinecraftForge.EVENT_BUS.addListener(GroupOrderInput::click);
         if (ModList.get().isLoaded("xaeroworldmap")) {
             MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
         }
@@ -44,6 +51,11 @@ public final class ClientBootstrap {
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(SKILLS);
         event.register(MARK);
+        event.register(GROUP);
+    }
+
+    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(GroupEntities.RECRUIT.get(), GroupRecruitRenderer::new);
     }
 
     private static void skillKeys(TickEvent.ClientTickEvent event) {
@@ -56,6 +68,10 @@ public final class ClientBootstrap {
         while (MARK.consumeClick()) {
             SkillsScreen.send(Action.MARK_TARGET, SkillBranch.NONE, false);
         }
+        while (GROUP.consumeClick()) {
+            ModNetwork.sendGroupAction(GroupActionPacket.simple(GroupActionPacket.Action.OPEN));
+        }
+        GroupOrderInput.tick();
     }
 
     private static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
@@ -68,6 +84,7 @@ public final class ClientBootstrap {
         ClientCityZones.clear();
         ClientPda.clear();
         ZoneBannerOverlay.clear();
+        GroupOrderInput.clear();
         lastSession = null;
     }
 

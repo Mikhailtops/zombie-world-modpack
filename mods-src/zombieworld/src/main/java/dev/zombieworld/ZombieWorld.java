@@ -12,6 +12,8 @@ import dev.zombieworld.economy.MarketEconomy;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.factions.FactionNpcs;
+import dev.zombieworld.groups.GroupEntities;
+import dev.zombieworld.groups.Groups;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.loot.LootEvents;
 import dev.zombieworld.net.ModNetwork;
@@ -43,6 +45,8 @@ public final class ZombieWorld {
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus);
+        GroupEntities.ENTITIES.register(modBus);
+        modBus.addListener(GroupEntities::attributes);
         ModCreativeTab.TABS.register(modBus);
         modBus.addListener(CurrencyItems::addToIngredients);
         modBus.addListener(ModItems::addToCreative);
@@ -52,6 +56,12 @@ public final class ZombieWorld {
 
         var audit = new AuditEvents();
         var forgeBus = MinecraftForge.EVENT_BUS;
+        forgeBus.addListener(Groups::register);
+        forgeBus.addListener(Groups::tick);
+        forgeBus.addListener(Groups::attack);
+        forgeBus.addListener(EventPriority.LOWEST, Groups::death);
+        forgeBus.addListener(Groups::logout);
+        forgeBus.addListener(Groups::stopping);
         forgeBus.addListener(AirstrikeManager::tick);
         forgeBus.addListener(AirstrikeManager::started);
         forgeBus.addListener(AirstrikeManager::entityJoined);

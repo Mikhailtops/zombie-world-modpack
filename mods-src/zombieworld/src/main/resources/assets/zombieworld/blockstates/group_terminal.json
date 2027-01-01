@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zombieworld:block/group_terminal"
+    },
+    "facing=east": {
+      "model": "zombieworld:block/group_terminal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zombieworld:block/group_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zombieworld:block/group_terminal",
+      "y": 270
+    }
+  }
+}

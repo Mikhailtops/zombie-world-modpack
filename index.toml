@@ -7518,6 +7518,11 @@ hash = "773f5b99dc5c7d928660d6d3492bf5851cd9937d5dcedf0e08941e2bac4bf0c5"
 metafile = true
 
 [[files]]
+file = "mods/macaws-doors.pw.toml"
+hash = "dedd63a029e779fa904ae374de5dea1d655bb5527701fe262f8bea2a0c1d0d3d"
+metafile = true
+
+[[files]]
 file = "mods/majrusz-library.pw.toml"
 hash = "0ef781c42a9409729bab1b76403b1a1dcd1eae6e22ebbdedab180acd2a64952c"
 metafile = true
@@ -8048,8 +8053,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.19.0.jar"
-hash = "c41de4dec0f987615b6e1c61bbbb189abcb8c4dbe391eb789d2564b1c55f0c93"
+file = "mods/zombieworld-0.20.0.jar"
+hash = "9df70b7cd0a8928c1403d8264297d3fcd60ce3a5e8167d571bb3b828be818613"
 
 [[files]]
 file = "options.txt"

@@ -36,6 +36,8 @@ final class ModCreativeTab {
                         out.accept(ModBlocks.SIREN_BOX_ITEM.get());
                         out.accept(ModBlocks.VAULT_CRATE_ITEM.get());
                         out.accept(ModBlocks.RADIO_TOWER_ITEM.get());
+                        out.accept(ModBlocks.GROUP_TERMINAL_ITEM.get());
+                        out.accept(ModItems.HAND_DRILL.get());
                     })
                     .build());
 
