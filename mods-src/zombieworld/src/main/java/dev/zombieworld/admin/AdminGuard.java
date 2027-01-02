@@ -13,6 +13,7 @@ import dev.zombieworld.net.ModNetwork;
 import dev.zombieworld.net.SyncAdminPacket;
 import dev.zombieworld.net.SyncAdminPacket.AlertRow;
 import dev.zombieworld.net.SyncAdminPacket.PlayerRow;
+import dev.zombieworld.pda.PdaManager;
 import dev.zombieworld.skills.Skills;
 import dev.zombieworld.zones.ZoneManager;
 import java.time.LocalTime;
@@ -29,15 +30,19 @@ import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
@@ -75,6 +80,8 @@ public final class AdminGuard {
             "zombieworld:ruble_500"
     );
 
+    private record FreezeSpot(ResourceKey<Level> dim, double x, double y, double z) {}
+
     private static final class Track {
         long lastBalance;
         long windowStartMs;
@@ -92,6 +99,7 @@ public final class AdminGuard {
     }
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
+    private static final Map<UUID, FreezeSpot> FROZEN = new HashMap<>();
     private static final Map<String, Long> COOLDOWNS = new HashMap<>();
     private static final Deque<AlertRow> ALERTS = new ArrayDeque<>();
     private static final Set<UUID> MUTED_ADMINS = new HashSet<>();
@@ -121,6 +129,25 @@ public final class AdminGuard {
     public static void serverTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
+
+        // Keep frozen players locked smoothly in place (every 5 ticks)
+        if (!FROZEN.isEmpty() && server.getTickCount() % 5 == 0) {
+            for (var entry : new ArrayList<>(FROZEN.entrySet())) {
+                ServerPlayer p = server.getPlayerList().getPlayer(entry.getKey());
+                if (p == null) continue;
+                FreezeSpot spot = entry.getValue();
+                ServerLevel lvl = server.getLevel(spot.dim);
+                if (lvl != null && (p.serverLevel() != lvl || p.distanceToSqr(spot.x, spot.y, spot.z) > 0.25)) {
+                    markLegitMove(p, 2);
+                    p.teleportTo(lvl, spot.x, spot.y, spot.z, p.getYRot(), p.getXRot());
+                    p.setDeltaMovement(0, 0, 0);
+                }
+                if (server.getTickCount() % 20 == 0) {
+                    p.displayClientMessage(Component.literal("§c§lВы заморожены администратором для проверки."), true);
+                }
+            }
+        }
+
         if (server.getTickCount() % 20 != 0) return;
 
         long now = System.currentTimeMillis();
@@ -129,12 +156,10 @@ public final class AdminGuard {
             boolean creativeOrOp = player.isCreative() || player.isSpectator() || player.hasPermissions(2);
             String dim = player.serverLevel().dimension().location().toString();
 
-            // 1) Over-stack & forbidden item checks (survival non-OP only)
             if (!creativeOrOp) {
-                checkInventoryAnomalies(server, player, now);
+                checkInventoryAnomalies(server, player);
             }
 
-            // 2) Rapid money surge check (+$1500 within 30s)
             long balance = WalletItem.totalPlayerBalance(player);
             if (now - t.windowStartMs > 30_000L) {
                 t.windowStartMs = now;
@@ -149,12 +174,13 @@ public final class AdminGuard {
             }
             t.lastBalance = balance;
 
-            // 3) Speed / impossible teleport check
             if (!t.lastDim.isEmpty() && t.lastDim.equals(dim)) {
                 double dx = player.getX() - t.lastX;
                 double dz = player.getZ() - t.lastZ;
                 double dist = Math.hypot(dx, dz);
-                if (!creativeOrOp && now > t.legitMoveUntilMs && dist > SPEED_THRESHOLD_BPS && !player.isFallFlying() && !player.isPassenger()) {
+                if (!creativeOrOp && !FROZEN.containsKey(player.getUUID())
+                        && now > t.legitMoveUntilMs && dist > SPEED_THRESHOLD_BPS
+                        && !player.isFallFlying() && !player.isPassenger()) {
                     flag(server, player, "speed_jump", false,
                             String.format("Резкий скачок координат: %.0f бл/с (%s %d,%d,%d)",
                                     dist, shortDim(dim), player.getBlockX(), player.getBlockY(), player.getBlockZ()));
@@ -168,6 +194,10 @@ public final class AdminGuard {
 
     public static void onPickup(EntityItemPickupEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (FROZEN.containsKey(player.getUUID())) {
+            event.setCanceled(true);
+            return;
+        }
         if (player.isCreative() || player.hasPermissions(2)) return;
         ItemStack stack = event.getItem().getItem();
         if (stack.isEmpty()) return;
@@ -202,6 +232,10 @@ public final class AdminGuard {
 
     public static void onBreakAttempt(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) return;
+        if (FROZEN.containsKey(player.getUUID())) {
+            event.setCanceled(true);
+            return;
+        }
         if (player.isCreative() || player.hasPermissions(2)) return;
         if (!ZoneManager.isSafe(level, event.getPos())) return;
         long now = System.currentTimeMillis();
@@ -221,12 +255,14 @@ public final class AdminGuard {
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         TRACKS.remove(id);
+        FROZEN.remove(id);
         LAST_INSPECTED.remove(id);
         MUTED_ADMINS.remove(id);
     }
 
     public static void stopping(ServerStoppingEvent event) {
         TRACKS.clear();
+        FROZEN.clear();
         COOLDOWNS.clear();
         LAST_INSPECTED.clear();
         MUTED_ADMINS.clear();
@@ -244,7 +280,7 @@ public final class AdminGuard {
         return t;
     }
 
-    private static void checkInventoryAnomalies(MinecraftServer server, ServerPlayer player, long now) {
+    private static void checkInventoryAnomalies(MinecraftServer server, ServerPlayer player) {
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
@@ -326,6 +362,9 @@ public final class AdminGuard {
                     markLegitMove(target, 6);
                     target.teleportTo(admin.serverLevel(), admin.getX(), admin.getY(), admin.getZ(),
                             target.getYRot(), target.getXRot());
+                    if (FROZEN.containsKey(target.getUUID())) {
+                        FROZEN.put(target.getUUID(), new FreezeSpot(admin.serverLevel().dimension(), admin.getX(), admin.getY(), admin.getZ()));
+                    }
                     admin.sendSystemMessage(Component.literal("§a[Админ] §fПризван " + target.getGameProfile().getName()));
                 }
             }
@@ -345,6 +384,27 @@ public final class AdminGuard {
                     target.getFoodData().eat(20, 20.0F);
                     target.removeAllEffects();
                     admin.sendSystemMessage(Component.literal("§a[Админ] §fВылечен " + target.getGameProfile().getName()));
+                }
+            }
+            case TOGGLE_FREEZE -> {
+                if (target != null && target != admin) {
+                    if (FROZEN.remove(target.getUUID()) != null) {
+                        target.sendSystemMessage(Component.literal("§aПроверка завершена. Вы разморожены."));
+                        admin.sendSystemMessage(Component.literal("§a[Админ] §fРазморожен " + target.getGameProfile().getName()));
+                    } else {
+                        FROZEN.put(target.getUUID(), new FreezeSpot(target.serverLevel().dimension(),
+                                target.getX(), target.getY(), target.getZ()));
+                        target.sendSystemMessage(Component.literal("§cВы заморожены администратором для проверки."));
+                        admin.sendSystemMessage(Component.literal("§e[Админ] §fЗаморожен " + target.getGameProfile().getName()));
+                    }
+                }
+            }
+            case CONFISCATE_ILLEGAL -> {
+                if (target != null) {
+                    int removed = confiscateAnomalies(target);
+                    admin.sendSystemMessage(Component.literal(removed > 0
+                            ? "§e[Админ] §fИзъято/исправлено слотов у " + target.getGameProfile().getName() + ": " + removed
+                            : "§a[Админ] §fУ " + target.getGameProfile().getName() + " запрещённых/перестаканных предметов нет."));
                 }
             }
             case KICK -> {
@@ -379,13 +439,39 @@ public final class AdminGuard {
             }
             case RELOAD_CONFIGS -> {
                 MarketEconomy.reload(server);
+                int pdaCount = PdaManager.instance() != null ? PdaManager.instance().reloadMarket() : 0;
                 if (ZoneManager.instance() != null) ZoneManager.instance().reloadConfig(server);
                 if (EventManager.instance() != null) EventManager.instance().reloadConfig();
-                admin.sendSystemMessage(Component.literal("§a[Админ] §fКонфиги экономики, зон и ивентов обновлены."));
+                admin.sendSystemMessage(Component.literal("§a[Админ] §fОбновлены экономика, КПК (" + pdaCount + "), зоны и ивенты."));
             }
             case SAVE_WORLD -> {
                 server.saveEverything(false, true, true);
                 admin.sendSystemMessage(Component.literal("§a[Админ] §fМир сохранён."));
+            }
+            case CLEAR_MOBS -> {
+                ServerLevel lvl = admin.serverLevel();
+                AABB box = new AABB(admin.blockPosition()).inflate(80, 32, 80);
+                int removed = 0;
+                for (Monster m : lvl.getEntitiesOfClass(Monster.class, box,
+                        mob -> !mob.hasCustomName() && !mob.getPersistentData().hasUUID("zw_wave_group"))) {
+                    if (m.getPersistentData().contains("zw_guard_id")) continue;
+                    m.discard();
+                    removed++;
+                }
+                admin.sendSystemMessage(Component.literal("§e[Админ] §fУбрано обычных мобов рядом (80 бл.): " + removed));
+            }
+            case AUDIT_SNAPSHOT -> {
+                LOGGER.info("[ADMIN-SNAPSHOT] Requested by {}:", admin.getGameProfile().getName());
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                    long total = WalletItem.totalPlayerBalance(p);
+                    long wallet = walletBalanceOnly(p);
+                    LOGGER.info("[ADMIN-SNAPSHOT] {} | total=${} (wallet=${}, loose=${}) | {} {},{},{} | mode={}",
+                            p.getGameProfile().getName(), total, wallet, total - wallet,
+                            shortDim(p.serverLevel().dimension().location().toString()),
+                            p.getBlockX(), p.getBlockY(), p.getBlockZ(),
+                            p.gameMode.getGameModeForPlayer().getName());
+                }
+                admin.sendSystemMessage(Component.literal("§a[Админ] §fСнимок балансов и координат записан в latest.log."));
             }
             case RAID_C1 -> triggerGroupRaid(admin, pkt.text(), 1);
             case RAID_C2 -> triggerGroupRaid(admin, pkt.text(), 2);
@@ -393,6 +479,28 @@ public final class AdminGuard {
             case ZOMBIE_WAVE -> triggerGroupWave(admin, pkt.text());
         }
         sendSnapshot(admin, false, inspected);
+    }
+
+    private static int confiscateAnomalies(ServerPlayer target) {
+        int fixed = 0;
+        Inventory inv = target.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.isEmpty()) continue;
+            String id = BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+            if (ILLEGAL_ITEMS.contains(id)) {
+                LOGGER.warn("[ADMIN-CONFISCATE] Removed illegal {} x{} from {}", id, s.getCount(), target.getGameProfile().getName());
+                inv.setItem(i, ItemStack.EMPTY);
+                fixed++;
+            } else if (s.getCount() > s.getMaxStackSize()) {
+                LOGGER.warn("[ADMIN-CONFISCATE] Trimmed overstack {} x{} -> {} for {}",
+                        id, s.getCount(), s.getMaxStackSize(), target.getGameProfile().getName());
+                s.setCount(s.getMaxStackSize());
+                fixed++;
+            }
+        }
+        if (fixed > 0) inv.setChanged();
+        return fixed;
     }
 
     private static void startAdminEvent(ServerPlayer admin, EventType type, EventClass cls) {
@@ -427,12 +535,15 @@ public final class AdminGuard {
         int maxMb = (int) (rt.maxMemory() / (1024L * 1024L));
         int events = EventData.get(server).active().size();
         List<String> groupNames = Groups.groupNames(server);
+        int entitiesNear = admin.serverLevel().getEntities(admin, new AABB(admin.blockPosition()).inflate(96)).size();
 
+        long totalOnlineCash = 0L;
         List<PlayerRow> rows = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             long total = WalletItem.totalPlayerBalance(p);
             long wallet = walletBalanceOnly(p);
             long loose = Math.max(0L, total - wallet);
+            totalOnlineCash += total;
             Track t = TRACKS.get(p.getUUID());
             String gName = Groups.groupNameOf(server, p.getUUID());
             var snap = Skills.snapshot(p, false);
@@ -450,7 +561,7 @@ public final class AdminGuard {
                     shortDim(p.serverLevel().dimension().location().toString()),
                     p.getBlockX(), p.getBlockY(), p.getBlockZ(),
                     total, wallet, loose,
-                    gName, skill, t == null ? 0 : t.totalAlerts));
+                    gName, skill, t == null ? 0 : t.totalAlerts, FROZEN.containsKey(p.getUUID())));
         }
 
         List<AlertRow> alertList;
@@ -475,6 +586,7 @@ public final class AdminGuard {
         ModNetwork.sendAdmin(admin, new SyncAdminPacket(
                 open, MUTED_ADMINS.contains(admin.getUUID()),
                 tps, mspt, usedMb, maxMb, events, groupNames.size(),
+                totalOnlineCash, entitiesNear,
                 rows, alertList, groupNames, inspectedId, inspectedName, items));
     }
 

@@ -4,12 +4,12 @@ import dev.zombieworld.client.AdminScreen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
-import java.util.function.Supplier;
 
 public record SyncAdminPacket(
         boolean open,
@@ -20,6 +20,8 @@ public record SyncAdminPacket(
         int maxMemMb,
         int activeEvents,
         int groupCount,
+        long totalOnlineCash,
+        int loadedEntities,
         List<PlayerRow> players,
         List<AlertRow> alerts,
         List<String> groups,
@@ -31,7 +33,7 @@ public record SyncAdminPacket(
             UUID id, String name, int ping, int hp, int maxHp,
             String mode, String dim, int x, int y, int z,
             long totalCash, long walletCash, long looseCash,
-            String group, String skill, int alerts
+            String group, String skill, int alerts, boolean frozen
     ) {}
 
     public record AlertRow(String time, boolean high, String player, String reason) {}
@@ -45,6 +47,8 @@ public record SyncAdminPacket(
         buf.writeVarInt(p.maxMemMb);
         buf.writeVarInt(p.activeEvents);
         buf.writeVarInt(p.groupCount);
+        buf.writeLong(p.totalOnlineCash);
+        buf.writeVarInt(p.loadedEntities);
 
         buf.writeVarInt(p.players.size());
         for (PlayerRow r : p.players) {
@@ -64,6 +68,7 @@ public record SyncAdminPacket(
             buf.writeUtf(r.group, 32);
             buf.writeUtf(r.skill, 40);
             buf.writeVarInt(r.alerts);
+            buf.writeBoolean(r.frozen);
         }
 
         buf.writeVarInt(p.alerts.size());
@@ -99,6 +104,8 @@ public record SyncAdminPacket(
         int maxMem = buf.readVarInt();
         int activeEvents = buf.readVarInt();
         int groupCount = buf.readVarInt();
+        long totalCash = buf.readLong();
+        int loadedEntities = buf.readVarInt();
 
         int pCount = Math.min(64, buf.readVarInt());
         List<PlayerRow> players = new ArrayList<>(pCount);
@@ -107,7 +114,7 @@ public record SyncAdminPacket(
                     buf.readUUID(), buf.readUtf(32), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                     buf.readUtf(16), buf.readUtf(48), buf.readInt(), buf.readInt(), buf.readInt(),
                     buf.readLong(), buf.readLong(), buf.readLong(),
-                    buf.readUtf(32), buf.readUtf(40), buf.readVarInt()));
+                    buf.readUtf(32), buf.readUtf(40), buf.readVarInt(), buf.readBoolean()));
         }
 
         int aCount = Math.min(60, buf.readVarInt());
@@ -135,7 +142,7 @@ public record SyncAdminPacket(
             }
         }
         return new SyncAdminPacket(open, muted, tps, mspt, usedMem, maxMem, activeEvents, groupCount,
-                players, alerts, groups, inspectedId, inspectedName, inspectedItems);
+                totalCash, loadedEntities, players, alerts, groups, inspectedId, inspectedName, inspectedItems);
     }
 
     public static void handle(SyncAdminPacket pkt, Supplier<NetworkEvent.Context> ctx) {

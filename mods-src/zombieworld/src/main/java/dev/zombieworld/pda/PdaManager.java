@@ -103,17 +103,25 @@ public final class PdaManager {
         radioLog.clear();
     }
 
+    public int reloadMarket() {
+        var loaded = MarketCatalog.load();
+        if (loaded.isEmpty()) {
+            return 0;
+        }
+        market = loaded;
+        return market.size();
+    }
+
     public void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("zwpda").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("reload").executes(ctx -> {
-                    var loaded = MarketCatalog.load();
-                    if (loaded.isEmpty()) {
+                    int count = reloadMarket();
+                    if (count == 0) {
                         ctx.getSource().sendFailure(Component.literal("Каталог КПК не загружен."));
                         return 0;
                     }
-                    market = loaded;
-                    ctx.getSource().sendSuccess(() -> Component.literal("Каталог КПК обновлён. Товаров — " + market.size()), false);
-                    return market.size();
+                    ctx.getSource().sendSuccess(() -> Component.literal("Каталог КПК обновлён. Товаров — " + count), false);
+                    return count;
                 })));
     }
 
