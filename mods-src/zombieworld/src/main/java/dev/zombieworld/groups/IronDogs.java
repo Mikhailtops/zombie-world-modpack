@@ -23,8 +23,10 @@ final class IronDogs {
     static final int HQ_ZONE_RADIUS = 24;
     static final int HQ_ZONE_HEIGHT = 12;
 
-    private static final long LIGHT_COOLDOWN = 25 * 60 * 20L;    // 25 min: C1 or C2
-    private static final long HEAVY_COOLDOWN = 40 * 60 * 20L;    // 40 min: C2 or C3
+    private static final long LIGHT_MIN_COOLDOWN = 40 * 60 * 20L;  // 40–60 min: C1 or C2
+    private static final long LIGHT_MAX_COOLDOWN = 60 * 60 * 20L;
+    private static final long HEAVY_MIN_COOLDOWN = 80 * 60 * 20L;  // 80–140 min: C2 or C3
+    private static final long HEAVY_MAX_COOLDOWN = 140 * 60 * 20L;
     private static final long RAID_MAX_TTL = 12 * 60 * 20L;      // 12 min hard despawn cap
     private static final int CAPTURE_LIMIT_TICKS = 5 * 60 * 20;  // 5 min unguarded -> overrun penalty
     private static final int FINAL_WARNING_TICKS = 60 * 20;      // 1 min left warning
@@ -117,15 +119,15 @@ final class IronDogs {
             }
         }
 
-        // Dual independent schedules: 25 min (C1/C2) and 40 min (C2/C3)
+        // Dual independent schedules: 40–60 min (C1/C2) and 80–140 min (C2/C3)
         if (group.raidStarts == 0) {
             var data = GroupData.get(level.getServer());
             if (group.raidAfter == 0) {
-                group.raidAfter = now + LIGHT_COOLDOWN;
+                group.raidAfter = now + nextLightCooldown(level);
                 data.setDirty();
             }
             if (group.heavyRaidAfter == 0) {
-                group.heavyRaidAfter = now + HEAVY_COOLDOWN;
+                group.heavyRaidAfter = now + nextHeavyCooldown(level);
                 data.setDirty();
             }
             if (!group.raiders.isEmpty()) {
@@ -134,8 +136,8 @@ final class IronDogs {
             if (now >= group.heavyRaidAfter) {
                 int heavyTier = level.random.nextBoolean() ? 2 : 3;
                 if (schedule(level, group, now, heavyTier)) {
-                    group.heavyRaidAfter = now + HEAVY_COOLDOWN;
-                    if (group.raidAfter < now + 12000L) group.raidAfter = now + LIGHT_COOLDOWN;
+                    group.heavyRaidAfter = now + nextHeavyCooldown(level);
+                    if (group.raidAfter < now + 12000L) group.raidAfter = now + nextLightCooldown(level);
                 } else {
                     group.heavyRaidAfter = now + 2400L;
                 }
@@ -143,7 +145,7 @@ final class IronDogs {
             } else if (now >= group.raidAfter) {
                 int lightTier = level.random.nextBoolean() ? 1 : 2;
                 if (schedule(level, group, now, lightTier)) {
-                    group.raidAfter = now + LIGHT_COOLDOWN;
+                    group.raidAfter = now + nextLightCooldown(level);
                 } else {
                     group.raidAfter = now + 2400L;
                 }
@@ -161,6 +163,14 @@ final class IronDogs {
             return;
         }
         deploy(level, group, now);
+    }
+
+    private static long nextLightCooldown(ServerLevel level) {
+        return LIGHT_MIN_COOLDOWN + (long) (level.random.nextDouble() * (LIGHT_MAX_COOLDOWN - LIGHT_MIN_COOLDOWN));
+    }
+
+    private static long nextHeavyCooldown(ServerLevel level) {
+        return HEAVY_MIN_COOLDOWN + (long) (level.random.nextDouble() * (HEAVY_MAX_COOLDOWN - HEAVY_MIN_COOLDOWN));
     }
 
     private static boolean defenderInHqZone(ServerLevel level, Group group) {
