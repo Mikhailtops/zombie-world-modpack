@@ -136,16 +136,29 @@ final class GroupHeadquarters {
 
     static void detect(ServerLevel level, Group group, long now) {
         if (group.headquarters == null || group.alarmUntil > now || !level.isLoaded(group.headquarters)) return;
-        var area = new net.minecraft.world.phys.AABB(group.headquarters).inflate(ALARM_RANGE);
+        BlockPos hq = group.headquarters;
+        var area = new net.minecraft.world.phys.AABB(hq).inflate(ALARM_RANGE);
         var data = GroupData.get(level.getServer());
-        var threats = level.getEntitiesOfClass(LivingEntity.class, area, actor -> actor.isAlive()
-                && actor.blockPosition().distSqr(group.headquarters) < ALARM_RANGE * ALARM_RANGE
+        // Hostile factions (Iron Dogs / groups at WAR) trigger full-range alarm immediately.
+        var raiders = level.getEntitiesOfClass(LivingEntity.class, area, actor -> actor.isAlive()
+                && actor.blockPosition().distSqr(hq) < ALARM_RANGE * ALARM_RANGE
                 && !ZoneManager.isSafe(level, actor.blockPosition())
-                && (actor instanceof Monster || (actor instanceof GroupRecruit
+                && (actor instanceof GroupRecruit
                         || actor instanceof Player victim && !victim.isCreative() && !victim.isSpectator())
-                        && GroupDiplomacy.relation(data, group.id, GroupDiplomacy.groupOf(data, actor), now) == Relation.WAR));
-        if (threats.isEmpty()) return;
-        alarm(level, group, threats.get(0).blockPosition(), now);
+                && GroupDiplomacy.relation(data, group.id, GroupDiplomacy.groupOf(data, actor), now) == Relation.WAR);
+        if (!raiders.isEmpty()) {
+            alarm(level, group, raiders.get(0).blockPosition(), now);
+            return;
+        }
+        // Ordinary monsters only raise the alarm when a real pack (3+) reaches the surface perimeter (18m, ±6y).
+        var nearArea = new net.minecraft.world.phys.AABB(hq).inflate(18, 6, 18);
+        var monsters = level.getEntitiesOfClass(Monster.class, nearArea, actor -> actor.isAlive()
+                && Math.abs(actor.getBlockY() - hq.getY()) <= 6
+                && actor.blockPosition().distSqr(hq) <= 18 * 18
+                && !ZoneManager.isSafe(level, actor.blockPosition()));
+        if (monsters.size() >= 3) {
+            alarm(level, group, monsters.get(0).blockPosition(), now);
+        }
     }
 
     static void alarm(ServerLevel level, Group group, BlockPos pos, long now) {
