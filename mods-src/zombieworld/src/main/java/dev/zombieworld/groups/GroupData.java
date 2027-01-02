@@ -57,7 +57,9 @@ public final class GroupData extends SavedData {
         BlockPos alarmPos;
         long raidAfter, heavyRaidAfter, raidStarts, raidEnds;
         int raidTier = 1;
+        int raidCaptureTicks;
         boolean raidFinalWarned;
+        boolean raidUnguardedWarned;
         int mortarsLeft;
         long nextMortarTick;
         long waveAfter, waveStarts, waveEnds;
@@ -121,7 +123,9 @@ public final class GroupData extends SavedData {
             tag.putLong("RaidStarts", raidStarts);
             tag.putLong("RaidEnds", raidEnds);
             tag.putInt("RaidTier", raidTier);
+            tag.putInt("RaidCaptureTicks", raidCaptureTicks);
             tag.putBoolean("RaidFinalWarned", raidFinalWarned);
+            tag.putBoolean("RaidUnguardedWarned", raidUnguardedWarned);
             tag.putInt("MortarsLeft", mortarsLeft);
             tag.putLong("NextMortarTick", nextMortarTick);
             tag.putLong("WaveAfter", waveAfter);
@@ -188,7 +192,9 @@ public final class GroupData extends SavedData {
             group.raidStarts = tag.getLong("RaidStarts");
             group.raidEnds = tag.getLong("RaidEnds");
             group.raidTier = Math.max(1, Math.min(3, tag.contains("RaidTier") ? tag.getInt("RaidTier") : 1));
+            group.raidCaptureTicks = Math.max(0, tag.getInt("RaidCaptureTicks"));
             group.raidFinalWarned = tag.getBoolean("RaidFinalWarned");
+            group.raidUnguardedWarned = tag.getBoolean("RaidUnguardedWarned");
             group.mortarsLeft = Math.max(0, tag.getInt("MortarsLeft"));
             group.nextMortarTick = tag.getLong("NextMortarTick");
             group.waveAfter = tag.getLong("WaveAfter");

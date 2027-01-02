@@ -3,6 +3,7 @@ package dev.zombieworld.groups;
 import dev.zombieworld.groups.GroupCatalog.Armor;
 import dev.zombieworld.groups.GroupCatalog.Weapon;
 import dev.zombieworld.groups.GroupData.Group;
+import dev.zombieworld.groups.GroupData.Recruit;
 import dev.zombieworld.items.ModItems;
 import dev.zombieworld.zones.ZoneManager;
 import java.util.ArrayList;
@@ -19,10 +20,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 final class IronDogs {
-    private static final long LIGHT_COOLDOWN = 25 * 60 * 20L; // 25 min: C1 or C2
-    private static final long HEAVY_COOLDOWN = 40 * 60 * 20L; // 40 min: C2 or C3
-    private static final long RAID_TTL = 5 * 60 * 20L;        // 5 min to clear raiders before HQ falls!
-    private static final long FINAL_WARNING_LEFT = 60 * 20L;  // 1 min left warning
+    static final int HQ_ZONE_RADIUS = 24;
+    static final int HQ_ZONE_HEIGHT = 12;
+
+    private static final long LIGHT_COOLDOWN = 25 * 60 * 20L;    // 25 min: C1 or C2
+    private static final long HEAVY_COOLDOWN = 40 * 60 * 20L;    // 40 min: C2 or C3
+    private static final long RAID_MAX_TTL = 12 * 60 * 20L;      // 12 min hard despawn cap
+    private static final int CAPTURE_LIMIT_TICKS = 5 * 60 * 20;  // 5 min unguarded -> overrun penalty
+    private static final int FINAL_WARNING_TICKS = 60 * 20;      // 1 min left warning
 
     private static final List<Weapon> C1_WEAPONS = List.of(Weapon.GLOCK_17, Weapon.UZI, Weapon.M870, Weapon.MP5A5);
     private static final List<Weapon> C2_WEAPONS = List.of(Weapon.MP5A5, Weapon.M16A1, Weapon.AK47, Weapon.M870, Weapon.UZI);
@@ -56,7 +61,9 @@ final class IronDogs {
         }
         int tier = Math.max(1, Math.min(3, forcedTier > 0 ? forcedTier : (level.random.nextBoolean() ? 1 : 2)));
         group.raidTier = tier;
+        group.raidCaptureTicks = 0;
         group.raidFinalWarned = false;
+        group.raidUnguardedWarned = false;
         group.dogCamp = camp;
         group.lastDogs = camp;
         int seconds = group.profile == GroupCatalog.Profile.OUTPOST ? 90 : 60;
@@ -66,27 +73,42 @@ final class IronDogs {
         return true;
     }
 
+    /** Called once per second (every 20 ticks). */
     static void tick(ServerLevel level, Group group, long now) {
-        // Active raid handling: 1-minute final warning + 5-minute HQ overrun penalty!
         if (!group.raiders.isEmpty()) {
-            // Prune dead/unloaded invalid UUIDs only if dead in loaded world
             group.raiders.removeIf(id -> {
                 Entity e = level.getEntity(id);
                 return e != null && !e.isAlive();
             });
             if (group.raiders.isEmpty()) {
                 group.mortarsLeft = 0;
+                group.raidCaptureTicks = 0;
+                group.raidFinalWarned = false;
+                group.raidUnguardedWarned = false;
                 GroupData.get(level.getServer()).setDirty();
-            } else {
-                long remaining = group.raidEnds - now;
-                if (!group.raidFinalWarned && remaining <= FINAL_WARNING_LEFT && remaining > 0) {
-                    group.raidFinalWarned = true;
+            } else if (now >= group.raidEnds) {
+                clearRaiders(level, group);
+                Groups.radio(level.getServer(), group, "dogs_withdrew");
+            } else if (onDuty(level, group)) {
+                if (defenderInHqZone(level, group)) {
+                    // Holding the HQ zone pauses capture cleanly.
+                    group.raidUnguardedWarned = false;
+                } else {
+                    group.raidCaptureTicks += 20;
+                    int leftTicks = Math.max(0, CAPTURE_LIMIT_TICKS - group.raidCaptureTicks);
+                    if (!group.raidUnguardedWarned) {
+                        group.raidUnguardedWarned = true;
+                        Groups.radio(level.getServer(), group, "dogs_unguarded", Math.max(1, leftTicks / 20), HQ_ZONE_RADIUS);
+                    }
+                    if (!group.raidFinalWarned && leftTicks <= FINAL_WARNING_TICKS && leftTicks > 0) {
+                        group.raidFinalWarned = true;
+                        Groups.radio(level.getServer(), group, "dogs_final_warning", Math.max(1, leftTicks / 20), group.raiders.size());
+                    }
                     GroupData.get(level.getServer()).setDirty();
-                    Groups.radio(level.getServer(), group, "dogs_final_warning", Math.max(1, (int) (remaining / 20L)), group.raiders.size());
-                }
-                if (now >= group.raidEnds) {
-                    handleRaidTimeout(level, group);
-                    return;
+                    if (group.raidCaptureTicks >= CAPTURE_LIMIT_TICKS) {
+                        applyOverrunPenalty(level, group);
+                        return;
+                    }
                 }
             }
         }
@@ -111,7 +133,7 @@ final class IronDogs {
                     group.heavyRaidAfter = now + HEAVY_COOLDOWN;
                     if (group.raidAfter < now + 12000L) group.raidAfter = now + LIGHT_COOLDOWN;
                 } else {
-                    group.heavyRaidAfter = now + 2400L; // retry in 2 min
+                    group.heavyRaidAfter = now + 2400L;
                 }
                 data.setDirty();
             } else if (now >= group.raidAfter) {
@@ -119,7 +141,7 @@ final class IronDogs {
                 if (schedule(level, group, now, lightTier)) {
                     group.raidAfter = now + LIGHT_COOLDOWN;
                 } else {
-                    group.raidAfter = now + 2400L; // retry in 2 min
+                    group.raidAfter = now + 2400L;
                 }
                 data.setDirty();
             }
@@ -137,32 +159,72 @@ final class IronDogs {
         deploy(level, group, now);
     }
 
-    private static void handleRaidTimeout(ServerLevel level, Group group) {
+    private static boolean defenderInHqZone(ServerLevel level, Group group) {
+        if (group.headquarters == null) return false;
+        BlockPos hq = group.headquarters;
+        int r2 = HQ_ZONE_RADIUS * HQ_ZONE_RADIUS;
+        for (UUID member : group.members) {
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(member);
+            if (p == null || p.serverLevel() != level || !p.isAlive() || p.isSpectator()) continue;
+            int dx = p.getBlockX() - hq.getX();
+            int dz = p.getBlockZ() - hq.getZ();
+            int dy = Math.abs(p.getBlockY() - hq.getY());
+            if (dy <= HQ_ZONE_HEIGHT && (dx * dx + dz * dz) <= r2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void clearRaiders(ServerLevel level, Group group) {
         for (UUID id : group.raiders) {
             Entity entity = level.getEntity(id);
             if (entity instanceof GroupRecruit raider && raider.raider()) raider.discard();
         }
         group.raiders.clear();
         group.mortarsLeft = 0;
+        group.raidCaptureTicks = 0;
         group.raidFinalWarned = false;
+        group.raidUnguardedWarned = false;
+        GroupData.get(level.getServer()).setDirty();
+    }
 
-        var data = GroupData.get(level.getServer());
-        // Safety guard: never delete a group if nobody was online/loaded to defend.
-        if (!onDuty(level, group)) {
-            data.setDirty();
-            Groups.radio(level.getServer(), group, "dogs_withdrew");
-            return;
-        }
+    /**
+     * HQ overrun penalty: group stays ALIVE, loses 70% treasury, XP resets to 0,
+     * and every recruit except 1 survivor is killed/removed.
+     */
+    private static void applyOverrunPenalty(ServerLevel level, Group group) {
+        clearRaiders(level, group);
 
-        // Defenders failed to clear Iron Dogs within 5 minutes -> HQ falls!
         long lost = (group.treasury * 70L) / 100L;
         group.treasury = Math.max(0L, group.treasury - lost);
         group.xp = 0;
 
-        Groups.radio(level.getServer(), group, "dogs_overrun", group.name, lost);
-        data.groups.remove(group.id);
-        data.relations.keySet().removeIf(pair -> group.id.equals(pair.a()) || group.id.equals(pair.b()));
-        data.setDirty();
+        int killed = 0;
+        if (group.recruits.size() > 1) {
+            List<UUID> ids = new ArrayList<>(group.recruits.keySet());
+            // Keep the very first recruit alive as the lone survivor
+            UUID survivor = ids.get(0);
+            for (int i = 1; i < ids.size(); i++) {
+                UUID rid = ids.get(i);
+                Recruit recruit = group.recruits.remove(rid);
+                if (recruit != null) {
+                    killed++;
+                    GroupRecruit mob = Groups.loaded(level, recruit);
+                    if (mob != null) mob.discard();
+                }
+            }
+            Recruit kept = group.recruits.get(survivor);
+            if (kept != null) {
+                kept.order = GroupCatalog.Order.HOME;
+                kept.operation = null;
+                kept.expedition = null;
+                kept.missing = false;
+            }
+        }
+
+        GroupData.get(level.getServer()).setDirty();
+        Groups.radio(level.getServer(), group, "dogs_overrun", group.name, lost, killed, group.recruits.size());
         for (UUID member : group.members) {
             ServerPlayer online = level.getServer().getPlayerList().getPlayer(member);
             if (online != null) {
@@ -202,8 +264,10 @@ final class IronDogs {
         if (pool.isEmpty()) return;
         List<Armor> armors = tier == 3 ? C3_ARMOR : tier == 2 ? C2_ARMOR : C1_ARMOR;
 
-        group.raidEnds = now + RAID_TTL;
+        group.raidEnds = now + RAID_MAX_TTL;
+        group.raidCaptureTicks = 0;
         group.raidFinalWarned = false;
+        group.raidUnguardedWarned = false;
         BlockPos primary = group.dogCamp;
         if (walkable(level, primary) && Groups.unclaimed(level, primary)) {
             level.setBlock(primary, Blocks.BLACK_BANNER.defaultBlockState(), 3);
@@ -258,7 +322,7 @@ final class IronDogs {
         if (spawned > 0) {
             GroupMortar.startBarrage(group, now, tier);
             GroupHeadquarters.alarm(level, group, primary, now);
-            Groups.radio(level.getServer(), group, "dogs_arrived_tier", "C" + tier, spawned, sniperCount, tier);
+            Groups.radio(level.getServer(), group, "dogs_arrived_tier", "C" + tier, spawned, sniperCount, tier, HQ_ZONE_RADIUS);
             GroupData.get(level.getServer()).setDirty();
         }
     }
@@ -303,7 +367,12 @@ final class IronDogs {
         var data = GroupData.get(level.getServer());
         Group target = data.groups.get(recruit.raidTarget());
         if (target == null || !target.raiders.remove(recruit.getUUID())) return;
-        if (target.raiders.isEmpty()) target.mortarsLeft = 0;
+        if (target.raiders.isEmpty()) {
+            target.mortarsLeft = 0;
+            target.raidCaptureTicks = 0;
+            target.raidFinalWarned = false;
+            target.raidUnguardedWarned = false;
+        }
         data.setDirty();
         if (target.raiders.isEmpty() && GroupDiplomacy.groupOf(data, killer) != null
                 && !GroupDiplomacy.IRON_DOGS.equals(GroupDiplomacy.groupOf(data, killer))) {
