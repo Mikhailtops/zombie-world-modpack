@@ -11,6 +11,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,9 +19,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 final class IronDogs {
-    private static final long MIN_COOLDOWN = 25 * 60 * 20L; // 25 min
-    private static final long MAX_COOLDOWN = 35 * 60 * 20L; // 35 min
-    private static final long RAID_TTL = 7 * 60 * 20L;
+    private static final long LIGHT_COOLDOWN = 25 * 60 * 20L; // 25 min: C1 or C2
+    private static final long HEAVY_COOLDOWN = 40 * 60 * 20L; // 40 min: C2 or C3
+    private static final long RAID_TTL = 5 * 60 * 20L;        // 5 min to clear raiders before HQ falls!
+    private static final long FINAL_WARNING_LEFT = 60 * 20L;  // 1 min left warning
 
     private static final List<Weapon> C1_WEAPONS = List.of(Weapon.GLOCK_17, Weapon.UZI, Weapon.M870, Weapon.MP5A5);
     private static final List<Weapon> C2_WEAPONS = List.of(Weapon.MP5A5, Weapon.M16A1, Weapon.AK47, Weapon.M870, Weapon.UZI);
@@ -34,7 +36,8 @@ final class IronDogs {
     private static final String[] SNIPER_SIGNS = {"Vulture", "Owl"};
 
     static boolean schedule(ServerLevel level, Group group, long now, boolean manual) {
-        return schedule(level, group, now, manual ? tierForRank(GroupCatalog.rank(group.xp)) : 0);
+        int tier = manual ? (level.random.nextBoolean() ? 1 : 2) : 0;
+        return schedule(level, group, now, tier);
     }
 
     static boolean schedule(ServerLevel level, Group group, long now, int forcedTier) {
@@ -43,18 +46,17 @@ final class IronDogs {
                 || group.raidStarts > 0 || !group.raiders.isEmpty()) {
             return false;
         }
-        if (forcedTier <= 0 && (now < group.raidAfter || !onDuty(level, group))) {
+        if (forcedTier <= 0 && !onDuty(level, group)) {
             return false;
         }
         double angle = level.random.nextDouble() * Math.PI * 2.0;
         BlockPos camp = locateCamp(level, group, angle, 30, 42);
         if (camp == null) {
-            group.raidAfter = now + 1200L;
-            GroupData.get(level.getServer()).setDirty();
             return false;
         }
-        int tier = forcedTier > 0 ? Math.max(1, Math.min(3, forcedTier)) : tierForRank(GroupCatalog.rank(group.xp));
+        int tier = Math.max(1, Math.min(3, forcedTier > 0 ? forcedTier : (level.random.nextBoolean() ? 1 : 2)));
         group.raidTier = tier;
+        group.raidFinalWarned = false;
         group.dogCamp = camp;
         group.lastDogs = camp;
         int seconds = group.profile == GroupCatalog.Profile.OUTPOST ? 90 : 60;
@@ -65,28 +67,67 @@ final class IronDogs {
     }
 
     static void tick(ServerLevel level, Group group, long now) {
-        if (!group.raiders.isEmpty() && now >= group.raidEnds) {
-            for (UUID id : group.raiders) {
-                var entity = level.getEntity(id);
-                if (entity instanceof GroupRecruit raider && raider.raider()) raider.discard();
-            }
-            group.raiders.clear();
-            group.mortarsLeft = 0;
-            GroupData.get(level.getServer()).setDirty();
-            Groups.radio(level.getServer(), group, "dogs_withdrew");
-        }
-        if (group.raidStarts == 0) {
-            if (group.raidAfter == 0) {
-                group.raidAfter = now + nextCooldown(level);
+        // Active raid handling: 1-minute final warning + 5-minute HQ overrun penalty!
+        if (!group.raiders.isEmpty()) {
+            // Prune dead/unloaded invalid UUIDs only if dead in loaded world
+            group.raiders.removeIf(id -> {
+                Entity e = level.getEntity(id);
+                return e != null && !e.isAlive();
+            });
+            if (group.raiders.isEmpty()) {
+                group.mortarsLeft = 0;
                 GroupData.get(level.getServer()).setDirty();
+            } else {
+                long remaining = group.raidEnds - now;
+                if (!group.raidFinalWarned && remaining <= FINAL_WARNING_LEFT && remaining > 0) {
+                    group.raidFinalWarned = true;
+                    GroupData.get(level.getServer()).setDirty();
+                    Groups.radio(level.getServer(), group, "dogs_final_warning", Math.max(1, (int) (remaining / 20L)), group.raiders.size());
+                }
+                if (now >= group.raidEnds) {
+                    handleRaidTimeout(level, group);
+                    return;
+                }
+            }
+        }
+
+        // Dual independent schedules: 25 min (C1/C2) and 40 min (C2/C3)
+        if (group.raidStarts == 0) {
+            var data = GroupData.get(level.getServer());
+            if (group.raidAfter == 0) {
+                group.raidAfter = now + LIGHT_COOLDOWN;
+                data.setDirty();
+            }
+            if (group.heavyRaidAfter == 0) {
+                group.heavyRaidAfter = now + HEAVY_COOLDOWN;
+                data.setDirty();
+            }
+            if (!group.raiders.isEmpty()) {
+                return;
+            }
+            if (now >= group.heavyRaidAfter) {
+                int heavyTier = level.random.nextBoolean() ? 2 : 3;
+                if (schedule(level, group, now, heavyTier)) {
+                    group.heavyRaidAfter = now + HEAVY_COOLDOWN;
+                    if (group.raidAfter < now + 12000L) group.raidAfter = now + LIGHT_COOLDOWN;
+                } else {
+                    group.heavyRaidAfter = now + 2400L; // retry in 2 min
+                }
+                data.setDirty();
             } else if (now >= group.raidAfter) {
-                schedule(level, group, now, 0);
+                int lightTier = level.random.nextBoolean() ? 1 : 2;
+                if (schedule(level, group, now, lightTier)) {
+                    group.raidAfter = now + LIGHT_COOLDOWN;
+                } else {
+                    group.raidAfter = now + 2400L; // retry in 2 min
+                }
+                data.setDirty();
             }
             return;
         }
+
         if (now < group.raidStarts) return;
         group.raidStarts = 0;
-        group.raidAfter = now + nextCooldown(level);
         GroupData.get(level.getServer()).setDirty();
         if (!onDuty(level, group) || group.dogCamp == null || !level.isLoaded(group.dogCamp)
                 || !Groups.headquartersExists(group, level.getServer())) {
@@ -94,6 +135,40 @@ final class IronDogs {
             return;
         }
         deploy(level, group, now);
+    }
+
+    private static void handleRaidTimeout(ServerLevel level, Group group) {
+        for (UUID id : group.raiders) {
+            Entity entity = level.getEntity(id);
+            if (entity instanceof GroupRecruit raider && raider.raider()) raider.discard();
+        }
+        group.raiders.clear();
+        group.mortarsLeft = 0;
+        group.raidFinalWarned = false;
+
+        var data = GroupData.get(level.getServer());
+        // Safety guard: never delete a group if nobody was online/loaded to defend.
+        if (!onDuty(level, group)) {
+            data.setDirty();
+            Groups.radio(level.getServer(), group, "dogs_withdrew");
+            return;
+        }
+
+        // Defenders failed to clear Iron Dogs within 5 minutes -> HQ falls!
+        long lost = (group.treasury * 70L) / 100L;
+        group.treasury = Math.max(0L, group.treasury - lost);
+        group.xp = 0;
+
+        Groups.radio(level.getServer(), group, "dogs_overrun", group.name, lost);
+        data.groups.remove(group.id);
+        data.relations.keySet().removeIf(pair -> group.id.equals(pair.a()) || group.id.equals(pair.b()));
+        data.setDirty();
+        for (UUID member : group.members) {
+            ServerPlayer online = level.getServer().getPlayerList().getPlayer(member);
+            if (online != null) {
+                Groups.sync(online, false);
+            }
+        }
     }
 
     private static boolean onDuty(ServerLevel level, Group group) {
@@ -128,12 +203,12 @@ final class IronDogs {
         List<Armor> armors = tier == 3 ? C3_ARMOR : tier == 2 ? C2_ARMOR : C1_ARMOR;
 
         group.raidEnds = now + RAID_TTL;
+        group.raidFinalWarned = false;
         BlockPos primary = group.dogCamp;
         if (walkable(level, primary) && Groups.unclaimed(level, primary)) {
             level.setBlock(primary, Blocks.BLACK_BANNER.defaultBlockState(), 3);
         }
 
-        // Surround HQ from 2–3 distinct flanks
         List<BlockPos> camps = new ArrayList<>();
         camps.add(primary);
         double baseAngle = Math.atan2(primary.getZ() - group.headquarters.getZ(), primary.getX() - group.headquarters.getX());
@@ -152,7 +227,6 @@ final class IronDogs {
             if (raider == null) break;
             Weapon w = pool.get(i % pool.size());
             Armor a = armors.get(i % armors.size());
-            // One rear guard holds the primary camp; the rest converge on the HQ from their flanks.
             BlockPos anchor = (i == assaultCount - 1 && tier == 1) ? camp : group.headquarters;
             raider.enlistRaider(group.id, anchor, a, w, hp, i, CALLSIGNS[i % CALLSIGNS.length]);
             raider.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, level.random.nextFloat() * 360, 0);
@@ -162,7 +236,6 @@ final class IronDogs {
             }
         }
 
-        // Spawn overwatch snipers holding flanking perches (40–52 blocks)
         if (sniperCount > 0 && RecruitGuns.available(Weapon.M700)) {
             for (int s = 0; s < sniperCount; s++) {
                 double ang = baseAngle + (s == 0 ? 0.95 : -0.95);
@@ -219,15 +292,6 @@ final class IronDogs {
                     && Groups.unclaimed(level, top) && !ZoneManager.isSafe(level, top)) return top;
         }
         return null;
-    }
-
-    private static int tierForRank(int rank) {
-        return rank >= 4 ? 3 : rank >= 2 ? 2 : 1;
-    }
-
-    private static long nextCooldown(ServerLevel level) {
-        long span = MAX_COOLDOWN - MIN_COOLDOWN;
-        return MIN_COOLDOWN + (long) (level.random.nextDouble() * span);
     }
 
     private static boolean walkable(ServerLevel level, BlockPos pos) {

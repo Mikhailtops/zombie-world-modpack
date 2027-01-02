@@ -55,8 +55,9 @@ public final class GroupData extends SavedData {
         long treasury;
         long alarmUntil;
         BlockPos alarmPos;
-        long raidAfter, raidStarts, raidEnds;
+        long raidAfter, heavyRaidAfter, raidStarts, raidEnds;
         int raidTier = 1;
+        boolean raidFinalWarned;
         int mortarsLeft;
         long nextMortarTick;
         long waveAfter, waveStarts, waveEnds;
@@ -116,9 +117,11 @@ public final class GroupData extends SavedData {
             tag.putLong("AlarmUntil", alarmUntil);
             if (alarmPos != null) tag.put("AlarmPos", NbtUtils.writeBlockPos(alarmPos));
             tag.putLong("RaidAfter", raidAfter);
+            tag.putLong("HeavyRaidAfter", heavyRaidAfter);
             tag.putLong("RaidStarts", raidStarts);
             tag.putLong("RaidEnds", raidEnds);
             tag.putInt("RaidTier", raidTier);
+            tag.putBoolean("RaidFinalWarned", raidFinalWarned);
             tag.putInt("MortarsLeft", mortarsLeft);
             tag.putLong("NextMortarTick", nextMortarTick);
             tag.putLong("WaveAfter", waveAfter);
@@ -181,9 +184,11 @@ public final class GroupData extends SavedData {
             group.alarmUntil = tag.getLong("AlarmUntil");
             if (tag.contains("AlarmPos")) group.alarmPos = NbtUtils.readBlockPos(tag.getCompound("AlarmPos"));
             group.raidAfter = tag.getLong("RaidAfter");
+            group.heavyRaidAfter = tag.getLong("HeavyRaidAfter");
             group.raidStarts = tag.getLong("RaidStarts");
             group.raidEnds = tag.getLong("RaidEnds");
             group.raidTier = Math.max(1, Math.min(3, tag.contains("RaidTier") ? tag.getInt("RaidTier") : 1));
+            group.raidFinalWarned = tag.getBoolean("RaidFinalWarned");
             group.mortarsLeft = Math.max(0, tag.getInt("MortarsLeft"));
             group.nextMortarTick = tag.getLong("NextMortarTick");
             group.waveAfter = tag.getLong("WaveAfter");

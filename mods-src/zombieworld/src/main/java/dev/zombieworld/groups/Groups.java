@@ -559,13 +559,15 @@ public final class Groups {
         if (server.getTickCount() % 20 != 0) return;
         long now = clock(server);
         INVITES.values().removeIf(invite -> invite.expires <= now);
-        for (Group group : GroupData.get(server).groups.values()) {
+        var data = GroupData.get(server);
+        for (Group group : new ArrayList<>(data.groups.values())) {
             if (group.headquarters == null) continue;
             ServerLevel level = headquartersLevel(server, group);
             if (level == null) continue;
             GroupHeadquarters.detect(level, group, now);
             GroupOperations.tick(level, group, now);
             IronDogs.tick(level, group, now);
+            if (!data.groups.containsKey(group.id)) continue;
             GroupMortar.tickGroup(level, group, now);
             GroupZombieWave.tick(level, group, now);
         }
