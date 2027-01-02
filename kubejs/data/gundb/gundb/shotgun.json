@@ -1,10 +1,10 @@
 {
     "RepairItem":  "#forge:ingots/iron",
     "MaxDurability":  420,
-    "Jam":  true,
+    "Jam":  false,
     "RepairCost":  10,
     "XpCost":  1,
-    "JamChance":  0.4,
+    "JamChance":  0.0,
     "Stats":  [
                   {
                       "Type":  "AmmoSpeed",

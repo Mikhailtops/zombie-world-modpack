@@ -6662,31 +6662,35 @@ hash = "8d5a4f61747f9f13899ac9fe3fe344278573111b38d3d865c12c2332a434cfe3"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/dmr.json"
-hash = "79b6ab748a98d3dc5294438b2ce7ec8e89c3f16a01ccfb5f816c2599f2df41ac"
+hash = "df96b7e1f8dc0486b2c5cb1ffe02919ff6e1901577a6d1088e3eda642a71384d"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/mg.json"
-hash = "21ed0ab5a7c7b43986cb034f2a262faf87987b40aa9df9eeef7c0424e44962e2"
+hash = "d84f3d458209e132f4783ff82f9b94c3a707a9d5e283b6500166ae03d108bbd6"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/pistol.json"
-hash = "78dd8f05939d67757a1d8441f6e71c3e2ccfb38ddd9c16624393e96e213c9518"
+hash = "ac94fde879590d24a95d81e6c3a14d2f7f5b78af6f0aa4d63f3d92ecd3bd040b"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/rifle.json"
-hash = "01392082c9776174c9d0157c960ff1bb5aee411fbd67bd55ab085c3456dbbe4c"
+hash = "62da24d168a11ebc21002c8190109390c0b03a9a4fa89e2987b573504b0980f7"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/shotgun.json"
-hash = "45d9cd122e581da080acc48b57539392098f96c7f12fcaaec16fa42b1f0a9278"
+hash = "c1135c0aaf384c2089255c5cdd71632f3a1f3939bb6a22abc0b3762e51044116"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/smg.json"
-hash = "f8a68b48cfae4c84397b6284f3ba67476be8227c204e7d3f6ba6294bb5d39007"
+hash = "ed61e10b43d087acb69319dde117a7a90a57c18c913c67bd7dd0540707f706f0"
 
 [[files]]
 file = "kubejs/data/gundb/gundb/sniper.json"
-hash = "51d4051289381a1c3a73f190cb901f63900f326707db3a06278ecb346f4a675c"
+hash = "32f684309b3a93501ce6a4611597e4e5edc987b2df88290adec72c525dfdfca9"
+
+[[files]]
+file = "kubejs/data/gundb/gundb/tacz/springfield1873.json"
+hash = "13d3a04a90130f74ed2749b2ddd531f697efa2e7ed98bdb25a9cf04dcdc028bd"
 
 [[files]]
 file = "kubejs/data/lradd/recipes/gun/acr.json"

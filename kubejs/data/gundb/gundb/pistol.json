@@ -1,8 +1,8 @@
 {
     "RepairItem":  "#forge:ingots/copper",
     "MaxDurability":  450,
-    "Jam":  true,
-    "JamChance":  0.35,
+    "Jam":  false,
+    "JamChance":  0.0,
     "RepairCost":  16,
     "XpCost":  0.25,
     "Stats":  [
