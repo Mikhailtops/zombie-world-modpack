@@ -9,6 +9,7 @@ import dev.zombieworld.blocks.RadioTowerBlock;
 import dev.zombieworld.blocks.RadioTowerData;
 import dev.zombieworld.client.ClientBootstrap;
 import dev.zombieworld.economy.MarketEconomy;
+import dev.zombieworld.evac.HeliEvacManager;
 import dev.zombieworld.events.EventManager;
 import dev.zombieworld.factions.FactionCommands;
 import dev.zombieworld.factions.FactionNpcs;
@@ -64,6 +65,9 @@ public final class ZombieWorld {
         forgeBus.addListener(Groups::logout);
         forgeBus.addListener(Groups::stopping);
         forgeBus.addListener(AirstrikeManager::tick);
+        forgeBus.addListener(HeliEvacManager::serverTick);
+        forgeBus.addListener(HeliEvacManager::logout);
+        forgeBus.addListener(HeliEvacManager::stopping);
         forgeBus.addListener(AirstrikeManager::started);
         forgeBus.addListener(AirstrikeManager::entityJoined);
         forgeBus.addListener(SuperbWarfareCompatibility::starting);

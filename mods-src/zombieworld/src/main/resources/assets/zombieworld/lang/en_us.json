@@ -315,5 +315,10 @@
   "group.zombieworld.no_repairs": "The equipment is undamaged.",
   "group.zombieworld.repaired": "Equipment repaired for $%s.",
   "group.zombieworld.no_landing": "No landing site near HQ. Payment refunded.",
-  "group.zombieworld.early_sos": "Radio node intercepted an SOS. Medical site at %s, live in %s s."
+  "group.zombieworld.early_sos": "Radio node intercepted an SOS. Medical site at %s, live in %s s.",
+  "item.zombieworld.evac_flare_overworld": "Evac Flare (Overworld)",
+  "item.zombieworld.evac_flare_overworld.desc": "Calls a helicopter to fly from the city to a random Overworld spot.",
+  "item.zombieworld.evac_flare_city": "Return Flare (City)",
+  "item.zombieworld.evac_flare_city.desc": "Calls a helicopter to return from the Overworld to a random city spot.",
+  "item.zombieworld.evac_flare.pad": "Needs an open 3×3 sky pad. Picks up everyone standing on it."
 }

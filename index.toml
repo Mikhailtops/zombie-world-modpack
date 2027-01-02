@@ -3750,7 +3750,7 @@ hash = "5c30e20d26696c99dbc1d11590a0478bfdc731dcf7d68effdb0b3b153ed73aa0"
 
 [[files]]
 file = "config/zombieworld-pda-market.json"
-hash = "1498b21ce9d0483314f86355bf3d55e9c1bf00c17bcfcb098a3769bb11b98523"
+hash = "e1a6991c4af557cf28238e090fac10fbf89d18f13c11fa340f28ff14a7a8efa7"
 
 [[files]]
 file = "config/zombieworld-quests.json"
@@ -6245,6 +6245,74 @@ file = "generated_datapacks/item_scrapper_generated/pack.mcmeta"
 hash = "c626ee79e54fb4e3738ce869c66c120368f33bbd1033941b3fb322994510a548"
 
 [[files]]
+file = "graphify-out/.graphify_build.json"
+hash = "706c8883a0a9ba68893f68c69b1cd791094bab0be024e4ba765338fd93812a14"
+
+[[files]]
+file = "graphify-out/.graphify_labels.json"
+hash = "ae8654d300b4ddb29d34c8c1768dbb3c6549c8b618bdbe29f323ec81d08e1703"
+
+[[files]]
+file = "graphify-out/.graphify_python"
+hash = "72f0a3d1d8eece4e91005cc389677522134d56348ef0e3becf3950dde7409b98"
+
+[[files]]
+file = "graphify-out/.graphify_root"
+hash = "fdaa2735daf099abda6936f6d5f0fc110fc1c59e160dab7faf68b4387b38d7f0"
+
+[[files]]
+file = "graphify-out/GRAPH_REPORT.md"
+hash = "fd61a98826fab8b700d2648783829d6ffe0d6b443e3ca2b417dc56a8a852c3e6"
+
+[[files]]
+file = "graphify-out/graph.html"
+hash = "38265ea2f75b7a5a71812c5ceba71fccf46c92cf2c5e4f037df780d417f64d08"
+
+[[files]]
+file = "graphify-out/graph.json"
+hash = "680c30e0b2423437145cefd0608aa81ad0a6f3aa36e1b4e5537f19ac584a9273"
+
+[[files]]
+file = "graphify-out/mods-src/.graphify_build.json"
+hash = "0afb57ee1f206aac547d608ff6ad6caf3c776262923ab4f4cf085078f8d95a8b"
+
+[[files]]
+file = "graphify-out/mods-src/.graphify_labels.json"
+hash = "83a4d03e43dce072c459bb94567b8e5de3e51baf0a46c1fe3c90c8016966aded"
+
+[[files]]
+file = "graphify-out/mods-src/.graphify_python"
+hash = "72f0a3d1d8eece4e91005cc389677522134d56348ef0e3becf3950dde7409b98"
+
+[[files]]
+file = "graphify-out/mods-src/.graphify_root"
+hash = "fdaa2735daf099abda6936f6d5f0fc110fc1c59e160dab7faf68b4387b38d7f0"
+
+[[files]]
+file = "graphify-out/mods-src/GRAPH_REPORT.md"
+hash = "4880c848f7dc083d0d72e228d75d4a779e6cda0c401133c5d5a67835ec02d3d7"
+
+[[files]]
+file = "graphify-out/mods-src/cost.json"
+hash = "24578aa75b77e0db8f31141c40ea311b15ddc36d67ebd852dd4534cbbc8202da"
+
+[[files]]
+file = "graphify-out/mods-src/diagnostics.json"
+hash = "7b7534570a9c2cec790add7e6878227993d4f269b2335b17be40f9d3abc13e61"
+
+[[files]]
+file = "graphify-out/mods-src/graph.html"
+hash = "7c2c1d8ca182112d5d00f0b82e98c86654ce60ba9ab9e8a638860c5cce5636bf"
+
+[[files]]
+file = "graphify-out/mods-src/graph.json"
+hash = "219a56bbe509344f37af7fa01db18cdbebf5f6383542383378096bd7621cf3cc"
+
+[[files]]
+file = "graphify-out/mods-src/manifest.json"
+hash = "f7ab856ba5c324330bb032d6296b7a76212939046c3ce20a3663dcc714d6aac7"
+
+[[files]]
 file = "kubejs/README.txt"
 hash = "989f3737ae4621b8ff6730bce4cbeeee756921e7e510e0c281c8a350501d98af"
 
@@ -8053,8 +8121,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.21.0.jar"
-hash = "eeaebb846b1de0553f6f6cb7e71ca26817995a7829da1e39171ac6220c58d20f"
+file = "mods/zombieworld-0.21.1.jar"
+hash = "d4a35138ac0ff7d736a8dd778f4047d2fdc255b01b78d95b5720284c65d61ecd"
 
 [[files]]
 file = "options.txt"

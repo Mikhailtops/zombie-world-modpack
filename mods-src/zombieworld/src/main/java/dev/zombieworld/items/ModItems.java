@@ -27,6 +27,10 @@ public final class ModItems {
             () -> new AirstrikeBeaconItem(new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> SPEC_RESET_TOKEN = ITEMS.register("spec_reset_token",
             () -> new SpecResetTokenItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> EVAC_FLARE_OVERWORLD = ITEMS.register("evac_flare_overworld",
+            () -> new EvacFlareItem(EvacFlareItem.Target.OVERWORLD, new Item.Properties().stacksTo(4)));
+    public static final RegistryObject<Item> EVAC_FLARE_CITY = ITEMS.register("evac_flare_city",
+            () -> new EvacFlareItem(EvacFlareItem.Target.CITY, new Item.Properties().stacksTo(4)));
 
     public static final RegistryObject<Item> KEYCARD_GREEN = ITEMS.register("keycard_green",
             () -> new Item(new Item.Properties()));

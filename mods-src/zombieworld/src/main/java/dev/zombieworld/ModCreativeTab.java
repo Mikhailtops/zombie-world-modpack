@@ -25,6 +25,8 @@ final class ModCreativeTab {
                         out.accept(ModItems.PDA.get());
                         out.accept(ModItems.AIRSTRIKE_BEACON.get());
                         out.accept(ModItems.SPEC_RESET_TOKEN.get());
+                        out.accept(ModItems.EVAC_FLARE_OVERWORLD.get());
+                        out.accept(ModItems.EVAC_FLARE_CITY.get());
                         out.accept(ModItems.FLARE_GREEN.get());
                         out.accept(ModItems.FLARE_RED.get());
                         out.accept(ModItems.KEYCARD_GREEN.get());

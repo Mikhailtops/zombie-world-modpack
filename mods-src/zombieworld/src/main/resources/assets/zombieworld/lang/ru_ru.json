@@ -315,5 +315,10 @@
   "group.zombieworld.no_repairs": "Снаряжение цело.",
   "group.zombieworld.repaired": "Снаряжение починено за $%s.",
   "group.zombieworld.no_landing": "У штаба нет места для сброса. Деньги возвращены.",
-  "group.zombieworld.early_sos": "Радиоузел перехватил SOS. Медлагерь у %s, до выхода %s с."
+  "group.zombieworld.early_sos": "Радиоузел перехватил SOS. Медлагерь у %s, до выхода %s с.",
+  "item.zombieworld.evac_flare_overworld": "Сигнальная шашка эвакуации (Пустошь)",
+  "item.zombieworld.evac_flare_overworld.desc": "Вызывает вертолёт для перелёта из города в случайную точку обычного мира.",
+  "item.zombieworld.evac_flare_city": "Сигнальная шашка возврата (Город)",
+  "item.zombieworld.evac_flare_city.desc": "Вызывает вертолёт для возвращения из обычного мира в случайную точку города.",
+  "item.zombieworld.evac_flare.pad": "Требуется открытая площадка 3×3 под небом. Забирает весь отряд в зоне."
 }
