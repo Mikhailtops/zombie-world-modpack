@@ -125,11 +125,21 @@ public final class GroupRecruit extends PathfinderMob {
     }
 
     void enlistRaider(UUID target, BlockPos anchor, Weapon weapon, int index, String callsign) {
+        enlistRaider(target, anchor, Armor.RIOT, weapon, 24, index, callsign);
+    }
+
+    void enlistRaider(UUID target, BlockPos anchor, Armor armor, Weapon weapon, int health, int index, String callsign) {
         group = GroupDiplomacy.IRON_DOGS;
         raidTarget = target;
         raidAnchor = anchor;
-        appearance(32 + index, Palette.WINE, 7, Armor.RIOT, weapon);
-        setCustomName(Component.translatable("group.zombieworld.iron_dogs_unit", callsign).withStyle(net.minecraft.ChatFormatting.RED));
+        appearance(32 + index, Palette.WINE, 7, armor, weapon);
+        String prefix = weapon == Weapon.M700 ? "⌖ " : "";
+        setCustomName(Component.translatable("group.zombieworld.iron_dogs_unit", prefix + callsign)
+                .withStyle(net.minecraft.ChatFormatting.RED));
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+        setHealth(getMaxHealth());
+        var follow = getAttribute(Attributes.FOLLOW_RANGE);
+        if (follow != null) follow.setBaseValue(weapon == Weapon.M700 ? 58.0 : 40.0);
         equipped = weapon;
         ammo = weapon.supply;
     }
@@ -259,7 +269,8 @@ public final class GroupRecruit extends PathfinderMob {
         if (raider()) {
             Group defending = data.groups.get(raidTarget);
             if (defending == null || !defending.raiders.contains(getUUID()) || now >= defending.raidEnds) { discard(); return; }
-            act(level, raidAnchor, weapon(), 36, true);
+            int raiderRange = weapon() == Weapon.M700 ? 54 : 38;
+            act(level, raidAnchor, weapon(), raiderRange, true);
             return;
         }
         Group group = data.groups.get(this.group);

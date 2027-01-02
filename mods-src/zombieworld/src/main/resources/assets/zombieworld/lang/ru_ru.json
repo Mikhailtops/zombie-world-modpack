@@ -320,5 +320,14 @@
   "item.zombieworld.evac_flare_overworld.desc": "Вызывает вертолёт для перелёта из города в случайную точку обычного мира.",
   "item.zombieworld.evac_flare_city": "Сигнальная шашка возврата (Город)",
   "item.zombieworld.evac_flare_city.desc": "Вызывает вертолёт для возвращения из обычного мира в случайную точку города.",
-  "item.zombieworld.evac_flare.pad": "Требуется открытая площадка 3×3 под небом. Забирает весь отряд в зоне."
+  "item.zombieworld.evac_flare.pad": "Требуется открытая площадка 3×3 под небом. Забирает весь отряд в зоне.",
+  "group.zombieworld.dogs_warning_tier": "«Железные Псы» (%s) замечены у %3$s. До штурма %2$s с. Ожидается миномётный обстрел (%4$s залп.).",
+  "group.zombieworld.dogs_arrived_tier": "Штурм «Железных Псов» (%s)! Бойцов: %s (снайперов: %s). Миномётных ударов: %s.",
+  "group.zombieworld.mortar_incoming": "Миномётный выстрел (%s/%s) в квадрат %s! В укрытие!",
+  "group.zombieworld.wave_warning": "Внимание! Волна заражённых (%s) идёт на штаб с %3$s. До подхода %2$s с.",
+  "group.zombieworld.wave_arrived": "Волна заражённых (%s) у периметра! Целей: %s.",
+  "group.zombieworld.wave_withdrew": "Волна заражённых рассеялась.",
+  "group.zombieworld.wave_defeated": "Волна заражённых отбита! Штаб получил %s XP.",
+  "group.zombieworld.wave_scheduled": "Волна заражённых на «%s» запущена.",
+  "group.zombieworld.wave_unavailable": "Не удалось запустить волну на «%s». Проверь штаб и место вокруг."
 }

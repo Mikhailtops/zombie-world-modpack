@@ -320,5 +320,14 @@
   "item.zombieworld.evac_flare_overworld.desc": "Calls a helicopter to fly from the city to a random Overworld spot.",
   "item.zombieworld.evac_flare_city": "Return Flare (City)",
   "item.zombieworld.evac_flare_city.desc": "Calls a helicopter to return from the Overworld to a random city spot.",
-  "item.zombieworld.evac_flare.pad": "Needs an open 3×3 sky pad. Picks up everyone standing on it."
+  "item.zombieworld.evac_flare.pad": "Needs an open 3×3 sky pad. Picks up everyone standing on it.",
+  "group.zombieworld.dogs_warning_tier": "Iron Dogs (%s) spotted at %3$s. Assault in %2$s s. Expect %4$s mortar shell(s).",
+  "group.zombieworld.dogs_arrived_tier": "Iron Dogs assault (%s)! Fighters: %s (snipers: %s). Mortar strikes: %s.",
+  "group.zombieworld.mortar_incoming": "Incoming mortar (%s/%s) near %s! Take cover!",
+  "group.zombieworld.wave_warning": "Warning! Infected wave (%s) approaching HQ from %3$s in %2$s s.",
+  "group.zombieworld.wave_arrived": "Infected wave (%s) at the perimeter! Targets: %s.",
+  "group.zombieworld.wave_withdrew": "The infected wave dispersed.",
+  "group.zombieworld.wave_defeated": "Infected wave repelled! HQ earned %s XP.",
+  "group.zombieworld.wave_scheduled": "Infected wave on %s scheduled.",
+  "group.zombieworld.wave_unavailable": "Could not start wave on %s. Check HQ and surrounding ground."
 }

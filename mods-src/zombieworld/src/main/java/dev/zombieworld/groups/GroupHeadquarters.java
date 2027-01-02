@@ -139,7 +139,8 @@ final class GroupHeadquarters {
         BlockPos hq = group.headquarters;
         var area = new net.minecraft.world.phys.AABB(hq).inflate(ALARM_RANGE);
         var data = GroupData.get(level.getServer());
-        // Hostile factions (Iron Dogs / groups at WAR) trigger full-range alarm immediately.
+        // Only hostile factions (Iron Dogs / groups at WAR) trigger automatic proximity alarms.
+        // Ordinary roaming monsters never raise alarms; only scheduled zombie waves notify defenders.
         var raiders = level.getEntitiesOfClass(LivingEntity.class, area, actor -> actor.isAlive()
                 && actor.blockPosition().distSqr(hq) < ALARM_RANGE * ALARM_RANGE
                 && !ZoneManager.isSafe(level, actor.blockPosition())
@@ -148,16 +149,6 @@ final class GroupHeadquarters {
                 && GroupDiplomacy.relation(data, group.id, GroupDiplomacy.groupOf(data, actor), now) == Relation.WAR);
         if (!raiders.isEmpty()) {
             alarm(level, group, raiders.get(0).blockPosition(), now);
-            return;
-        }
-        // Ordinary monsters only raise the alarm when a real pack (3+) reaches the surface perimeter (18m, ±6y).
-        var nearArea = new net.minecraft.world.phys.AABB(hq).inflate(18, 6, 18);
-        var monsters = level.getEntitiesOfClass(Monster.class, nearArea, actor -> actor.isAlive()
-                && Math.abs(actor.getBlockY() - hq.getY()) <= 6
-                && actor.blockPosition().distSqr(hq) <= 18 * 18
-                && !ZoneManager.isSafe(level, actor.blockPosition()));
-        if (monsters.size() >= 3) {
-            alarm(level, group, monsters.get(0).blockPosition(), now);
         }
     }
 

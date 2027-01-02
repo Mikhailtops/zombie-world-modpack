@@ -64,17 +64,19 @@ public final class Groups {
         event.getDispatcher().register(Commands.literal("zwgroup")
                 .executes(ctx -> { sync(ctx.getSource().getPlayerOrException(), true); return 1; })
                 .then(Commands.literal("raid").requires(source -> source.hasPermission(2))
-                        .then(Commands.argument("group", StringArgumentType.greedyString()).executes(ctx -> {
-                            var source = ctx.getSource();
-                            String name = StringArgumentType.getString(ctx, "group");
-                            Group target = GroupData.get(source.getServer()).groups.values().stream()
-                                    .filter(group -> group.name.equalsIgnoreCase(name)).findFirst().orElse(null);
-                            ServerLevel level = target == null ? null : headquartersLevel(source.getServer(), target);
-                            boolean success = level != null && IronDogs.schedule(level, target, clock(source.getServer()), true);
-                            if (success) source.sendSuccess(() -> Component.translatable("group.zombieworld.raid_scheduled", name), true);
-                            else source.sendFailure(Component.translatable("group.zombieworld.raid_unavailable", name));
-                            return success ? 1 : 0;
-                        })))
+                        .then(Commands.argument("group", StringArgumentType.string()).executes(ctx -> {
+                            return startAdminRaid(ctx.getSource(), StringArgumentType.getString(ctx, "group"), 0);
+                        }).then(Commands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                                .executes(ctx -> startAdminRaid(ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "group"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tier"))))))
+                .then(Commands.literal("wave").requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("group", StringArgumentType.string()).executes(ctx -> {
+                            return startAdminWave(ctx.getSource(), StringArgumentType.getString(ctx, "group"), 0);
+                        }).then(Commands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                                .executes(ctx -> startAdminWave(ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "group"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tier"))))))
                 .then(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player())
                         .executes(ctx -> { invite(ctx.getSource().getPlayerOrException(),
                                 EntityArgument.getPlayer(ctx, "player")); return 1; })))
@@ -88,6 +90,28 @@ public final class Groups {
                     kick(owner, StringArgumentType.getString(ctx, "name"));
                     return 1;
                 }))));
+    }
+
+    private static int startAdminRaid(net.minecraft.commands.CommandSourceStack source, String name, int tier) {
+        Group target = GroupData.get(source.getServer()).groups.values().stream()
+                .filter(group -> group.name.equalsIgnoreCase(name)).findFirst().orElse(null);
+        ServerLevel level = target == null ? null : headquartersLevel(source.getServer(), target);
+        int chosen = tier > 0 ? tier : (target == null ? 1 : GroupCatalog.rank(target.xp) >= 4 ? 3 : GroupCatalog.rank(target.xp) >= 2 ? 2 : 1);
+        boolean success = level != null && IronDogs.schedule(level, target, clock(source.getServer()), chosen);
+        if (success) source.sendSuccess(() -> Component.translatable("group.zombieworld.raid_scheduled", name + " (C" + chosen + ")"), true);
+        else source.sendFailure(Component.translatable("group.zombieworld.raid_unavailable", name));
+        return success ? 1 : 0;
+    }
+
+    private static int startAdminWave(net.minecraft.commands.CommandSourceStack source, String name, int tier) {
+        Group target = GroupData.get(source.getServer()).groups.values().stream()
+                .filter(group -> group.name.equalsIgnoreCase(name)).findFirst().orElse(null);
+        ServerLevel level = target == null ? null : headquartersLevel(source.getServer(), target);
+        int chosen = tier > 0 ? tier : (target == null ? 1 : GroupCatalog.rank(target.xp) >= 4 ? 3 : GroupCatalog.rank(target.xp) >= 2 ? 2 : 1);
+        boolean success = level != null && GroupZombieWave.schedule(level, target, clock(source.getServer()), chosen);
+        if (success) source.sendSuccess(() -> Component.translatable("group.zombieworld.wave_scheduled", name + " (C" + chosen + ")"), true);
+        else source.sendFailure(Component.translatable("group.zombieworld.wave_unavailable", name));
+        return success ? 1 : 0;
     }
 
     public static void action(ServerPlayer player, GroupActionPacket packet) {
@@ -529,8 +553,10 @@ public final class Groups {
     }
 
     public static void tick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 20 != 0) return;
+        if (event.phase != TickEvent.Phase.END) return;
         var server = event.getServer();
+        GroupMortar.tickShells(server);
+        if (server.getTickCount() % 20 != 0) return;
         long now = clock(server);
         INVITES.values().removeIf(invite -> invite.expires <= now);
         for (Group group : GroupData.get(server).groups.values()) {
@@ -540,6 +566,8 @@ public final class Groups {
             GroupHeadquarters.detect(level, group, now);
             GroupOperations.tick(level, group, now);
             IronDogs.tick(level, group, now);
+            GroupMortar.tickGroup(level, group, now);
+            GroupZombieWave.tick(level, group, now);
         }
     }
 
@@ -594,6 +622,7 @@ public final class Groups {
             return;
         }
         if (!(victim instanceof Monster)) return;
+        GroupZombieWave.death(level, victim, event.getSource().getEntity());
         Group group = null;
         if (event.getSource().getEntity() instanceof ServerPlayer player) group = data.forMember(player.getUUID());
         if (event.getSource().getEntity() instanceof GroupRecruit mob) group = data.groups.get(mob.groupId());
@@ -619,6 +648,7 @@ public final class Groups {
         INVITES.clear();
         ACTIONS.clear();
         GREETINGS.clear();
+        GroupMortar.clear();
     }
 
     public static void sync(ServerPlayer player, boolean open) {
