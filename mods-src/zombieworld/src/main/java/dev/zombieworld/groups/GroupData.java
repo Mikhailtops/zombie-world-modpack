@@ -47,6 +47,7 @@ public final class GroupData extends SavedData {
         final Map<UUID, Recruit> recruits = new LinkedHashMap<>();
         ResourceLocation dimension;
         BlockPos headquarters;
+        boolean adminSite;
         final Map<Post, BlockPos> posts = new EnumMap<>(Post.class);
         Armor defaultArmor = Armor.LEATHER;
         Weapon defaultWeapon = Weapon.AXE;
@@ -119,6 +120,7 @@ public final class GroupData extends SavedData {
             if (headquarters != null) {
                 tag.putString("Dimension", dimension.toString());
                 tag.put("Headquarters", NbtUtils.writeBlockPos(headquarters));
+                if (adminSite) tag.putBoolean("AdminSite", true);
             }
             tag.putInt("XP", xp);
             tag.putLong("KillDay", killDay);
@@ -148,6 +150,7 @@ public final class GroupData extends SavedData {
             group.dimension = ResourceLocation.tryParse(tag.getString("Dimension"));
             if (group.dimension != null && tag.contains("Headquarters", Tag.TAG_COMPOUND)) {
                 group.headquarters = NbtUtils.readBlockPos(tag.getCompound("Headquarters"));
+                group.adminSite = tag.getBoolean("AdminSite");
             }
             group.xp = Math.max(0, tag.getInt("XP"));
             group.defaultArmor = armor(tag.getString("DefaultArmor"));

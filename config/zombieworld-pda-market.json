@@ -31,7 +31,6 @@
     { "id": "pda_mor_shot",   "category": "special", "title": "Шприц морфина",      "item": "kubejs:morphine_shot",           "count": 1,  "basePrice": 85,  "minRep": 0 },
     { "id": "pda_vaccine",    "category": "special", "title": "Вакцина",            "item": "cure:vaccine",                   "count": 1,  "basePrice": 280, "minRep": 0 },
     { "id": "pda_flare_grn",  "category": "special", "title": "Зелёная шашка",      "item": "zombieworld:flare_green",        "count": 1,  "basePrice": 430, "minRep": 0 },
-    { "id": "pda_evac_out",   "category": "special", "title": "Вылет (Обычный мир)", "item": "zombieworld:evac_flare_overworld", "count": 1, "basePrice": 552, "minRep": 0 },
-    { "id": "pda_evac_city",  "category": "special", "title": "Возврат (Город)",     "item": "zombieworld:evac_flare_city",      "count": 1, "basePrice": 552, "minRep": 0 }
+    { "id": "pda_evac_pack",  "category": "special", "title": "Эвакуация (2 шашки)", "item": "zombieworld:evac_flare_overworld", "count": 1, "extraItems": [ { "item": "zombieworld:evac_flare_city", "count": 1 } ], "basePrice": 552, "minRep": 0 }
   ]
 }

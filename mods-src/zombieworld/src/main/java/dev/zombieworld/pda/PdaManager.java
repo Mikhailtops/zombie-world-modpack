@@ -320,13 +320,9 @@ public final class PdaManager {
         List<ItemStack> cargo = new ArrayList<>();
         int totalItems = unit.getCount() * qty;
         MarketEconomy.recordTrade(player.server, affinity.faction(), offer.itemId(), false, totalItems);
-        int maxStack = Math.max(1, unit.getMaxStackSize());
-        while (totalItems > 0) {
-            int take = Math.min(maxStack, totalItems);
-            ItemStack part = unit.copy();
-            part.setCount(take);
-            cargo.add(part);
-            totalItems -= take;
+        appendCargo(cargo, unit, totalItems);
+        for (ItemStack extra : offer.extraStacks()) {
+            appendCargo(cargo, extra, extra.getCount() * qty);
         }
         String label = qty > 1 ? (offer.title() + " ×" + qty) : offer.title();
         EventManager evm = EventManager.instance();
@@ -343,5 +339,17 @@ public final class PdaManager {
                 + totalPrice + (deliveredByDrop ? "). Мини-аирдроп сбрасывается рядом!" : "). Предметы выданы на месте.")));
         recordRadio("Заказ " + player.getGameProfile().getName() + ": " + label + " ($" + totalPrice + ")");
         sendState(player, false);
+    }
+
+    private static void appendCargo(List<ItemStack> cargo, ItemStack unit, int totalItems) {
+        int maxStack = Math.max(1, unit.getMaxStackSize());
+        int remaining = totalItems;
+        while (remaining > 0) {
+            int take = Math.min(maxStack, remaining);
+            ItemStack part = unit.copy();
+            part.setCount(take);
+            cargo.add(part);
+            remaining -= take;
+        }
     }
 }

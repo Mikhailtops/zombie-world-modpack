@@ -3750,7 +3750,7 @@ hash = "5c30e20d26696c99dbc1d11590a0478bfdc731dcf7d68effdb0b3b153ed73aa0"
 
 [[files]]
 file = "config/zombieworld-pda-market.json"
-hash = "e1a6991c4af557cf28238e090fac10fbf89d18f13c11fa340f28ff14a7a8efa7"
+hash = "fc4c4e3190494b71d0cc638985c5af08c32766175a6e14f38578cd9df5014cc8"
 
 [[files]]
 file = "config/zombieworld-quests.json"
@@ -8121,8 +8121,8 @@ hash = "69ead9f68b95d52d3709f7f6333645b46e87973e53ab6fe70b6eff7e3e4f8c64"
 metafile = true
 
 [[files]]
-file = "mods/zombieworld-0.21.1.jar"
-hash = "d4a35138ac0ff7d736a8dd778f4047d2fdc255b01b78d95b5720284c65d61ecd"
+file = "mods/zombieworld-0.21.2.jar"
+hash = "584f09f92736ab1aaa43cb702c7ad1dae03e64c09c1f1b5aaa88fcc239df08ac"
 
 [[files]]
 file = "options.txt"

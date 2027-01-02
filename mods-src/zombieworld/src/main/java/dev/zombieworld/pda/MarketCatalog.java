@@ -17,10 +17,12 @@ import net.minecraftforge.fml.loading.FMLPaths;
 
 public final class MarketCatalog {
     public record Offer(String id, String category, String title, ResourceLocation itemId,
-                        ItemStack stack, int basePrice, int minRep) {}
+                        ItemStack stack, List<ItemStack> extraStacks, int basePrice, int minRep) {}
 
     private record Category(String id, String title) {}
-    private record Row(String id, String category, String title, String item, String nbt, int count, int basePrice, int minRep) {}
+    private record ExtraItem(String item, String nbt, int count) {}
+    private record Row(String id, String category, String title, String item, String nbt, int count,
+                       List<ExtraItem> extraItems, int basePrice, int minRep) {}
     private record CatalogFile(List<Category> categories, List<Row> offers) {}
 
     private MarketCatalog() {}
@@ -56,8 +58,25 @@ public final class MarketCatalog {
                     if (row.nbt() != null && !row.nbt().isBlank()) {
                         stack.setTag(TagParser.parseTag(row.nbt()));
                     }
+                    List<ItemStack> extraStacks = new ArrayList<>();
+                    if (row.extraItems() != null) {
+                        for (ExtraItem extra : row.extraItems()) {
+                            var extraId = ResourceLocation.tryParse(extra.item());
+                            var extraItem = extraId == null ? Items.AIR : BuiltInRegistries.ITEM.get(extraId);
+                            if (extraItem == Items.AIR || ResourceLocation.parse("zombieworld:wallet").equals(extraId)
+                                    || extra.count() < 1 || extra.count() > 64) {
+                                throw new IllegalArgumentException("invalid extraItems entry: " + extra.item());
+                            }
+                            var extraStack = new ItemStack(extraItem, extra.count());
+                            if (extra.nbt() != null && !extra.nbt().isBlank()) {
+                                extraStack.setTag(TagParser.parseTag(extra.nbt()));
+                            }
+                            extraStacks.add(extraStack);
+                        }
+                    }
                     ids.add(row.id());
-                    offers.add(new Offer(row.id(), category, trim(row.title(), 64), id, stack, row.basePrice(), row.minRep()));
+                    offers.add(new Offer(row.id(), category, trim(row.title(), 64), id, stack,
+                            List.copyOf(extraStacks), row.basePrice(), row.minRep()));
                 } catch (Exception invalid) {
                     logger.warn("Skipping PDA offer {}: {}", row == null ? "<empty>" : row.id(), invalid.toString());
                 }

@@ -129,7 +129,9 @@ public final class Groups {
         Group group = data.forMember(player.getUUID());
         if (group != null && group.owner.equals(player.getUUID()) && !atTerminal(group, player.serverLevel(), pos)) {
             ServerLevel level = player.serverLevel();
-            if (!Claims.API.allowsOwner(level, pos, player.getUUID()) || ZoneManager.isSafe(level, pos)) {
+            boolean protectedSite = !Claims.API.allowsOwner(level, pos, player.getUUID()) || ZoneManager.isSafe(level, pos);
+            boolean admin = isAdmin(player);
+            if (protectedSite && !admin) {
                 tell(player, "site_denied");
             } else if (data.groups.values().stream().anyMatch(other -> other != group && atTerminal(other, level, pos))) {
                 tell(player, "site_taken");
@@ -144,6 +146,7 @@ public final class Groups {
                 group.dogCamp = null;
                 group.headquarters = pos.immutable();
                 group.dimension = level.dimension().location();
+                group.adminSite = protectedSite && admin;
                 group.recruits.values().stream().filter(recruit -> recruit.order == Order.POST).forEach(recruit -> {
                     recruit.order = Order.HOME;
                     recruit.point = null;
@@ -153,6 +156,10 @@ public final class Groups {
             }
         }
         sync(player, true);
+    }
+
+    static boolean isAdmin(ServerPlayer player) {
+        return player.isCreative() || player.hasPermissions(2);
     }
 
     private static boolean atTerminal(Group group, ServerLevel level, BlockPos pos) {
@@ -343,8 +350,10 @@ public final class Groups {
             case FOLLOW -> player.blockPosition();
             case HOME -> group.headquarters;
         };
-        if (point == null || !player.serverLevel().isLoaded(point) || ZoneManager.isSafe(player.serverLevel(), point)
-                || ((order == Order.POST || order == Order.CLEAR)
+        boolean adminNearHq = group.adminSite && point != null && point.distSqr(group.headquarters) <= 56 * 56;
+        if (point == null || !player.serverLevel().isLoaded(point)
+                || (!adminNearHq && ZoneManager.isSafe(player.serverLevel(), point))
+                || (!adminNearHq && (order == Order.POST || order == Order.CLEAR)
                     && !Claims.API.allowsOwner(player.serverLevel(), point, group.owner))
                 || (order == Order.POST && point.distSqr(group.headquarters) > 56 * 56)) {
             tell(player, "bad_order");
@@ -657,7 +666,7 @@ public final class Groups {
                 || player.blockPosition().distSqr(group.headquarters) > LOCAL_RADIUS * LOCAL_RADIUS
                 || !player.serverLevel().isLoaded(group.headquarters)) return false;
         return player.serverLevel().getBlockState(group.headquarters).is(ModBlocks.GROUP_TERMINAL.get())
-                && Claims.API.allowsOwner(player.serverLevel(), group.headquarters, group.owner);
+                && (group.adminSite || Claims.API.allowsOwner(player.serverLevel(), group.headquarters, group.owner));
     }
 
     static ServerLevel headquartersLevel(MinecraftServer server, Group group) {
@@ -679,7 +688,7 @@ public final class Groups {
             if (site.distSqr(group.headquarters) < 2 || !level.isLoaded(site)
                     || !level.getBlockState(site).isAir() || !level.getBlockState(site.above()).isAir()
                     || !level.getBlockState(site.below()).isFaceSturdy(level, site.below(), net.minecraft.core.Direction.UP)
-                    || ZoneManager.isSafe(level, site) || !Claims.API.allowsOwner(level, site, group.owner)) continue;
+                    || (!group.adminSite && (ZoneManager.isSafe(level, site) || !Claims.API.allowsOwner(level, site, group.owner)))) continue;
             var box = GroupEntities.RECRUIT.get().getDimensions().makeBoundingBox(
                     site.getX() + 0.5, site.getY(), site.getZ() + 0.5);
             if (level.getEntities(null, box).isEmpty()) return site.immutable();

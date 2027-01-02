@@ -612,7 +612,9 @@ public final class GroupScreen extends Screen {
         } else if (step == 1) {
             text(g, label("armor_switch", armor.price), content + 74, 101, contentWidth - 74, MUTED);
         }
-        Component status = !state.owner() ? label("leader_only") : !state.nearTerminal() ? label("need_terminal")
+        Component status = !state.owner() ? label("leader_only")
+                : !state.hasTerminal() ? label("build_terminal")
+                : !state.nearTerminal() ? label("need_terminal")
                 : unit != null ? label("refit_hint") : role.rank > rank(state.xp()) ? label("rank_required", role.rank)
                 : !canHire() ? label("roster_limit") : label("garrison", memberCount(), capacity(state.xp()));
         text(g, status, content + 74, 153, contentWidth - 74, MUTED);

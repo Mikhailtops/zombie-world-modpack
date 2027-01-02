@@ -72,8 +72,8 @@ final class GroupHeadquarters {
                 case SET_POST -> {
                     BlockPos spot = Groups.aimPoint(player);
                     if (spot == null || !player.serverLevel().isLoaded(spot) || spot.distSqr(group.headquarters) > 36 * 36
-                            || ZoneManager.isSafe(player.serverLevel(), spot)
-                            || !Groups.allows(player.serverLevel(), spot, group.owner)) {
+                            || (!group.adminSite && (ZoneManager.isSafe(player.serverLevel(), spot)
+                            || !Groups.allows(player.serverLevel(), spot, group.owner)))) {
                         Groups.tell(player, "bad_order");
                         return;
                     }
