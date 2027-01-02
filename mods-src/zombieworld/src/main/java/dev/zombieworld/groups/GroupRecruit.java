@@ -270,6 +270,14 @@ public final class GroupRecruit extends PathfinderMob {
             Group defending = data.groups.get(raidTarget);
             if (defending == null || !defending.raiders.contains(getUUID()) || now >= defending.raidEnds) { discard(); return; }
             int raiderRange = weapon() == Weapon.M700 ? 54 : 38;
+            // Snipers reposition 8 blocks closer toward HQ if stuck without a target/LOS for ~15s.
+            if (weapon() == Weapon.M700 && getTarget() == null && tickCount > 0 && tickCount % 300 == 0
+                    && defending.headquarters != null && raidAnchor != null
+                    && raidAnchor.distSqr(defending.headquarters) > 24 * 24) {
+                var dir = defending.headquarters.subtract(raidAnchor);
+                double len = Math.max(1.0, Math.sqrt(dir.getX() * dir.getX() + dir.getZ() * dir.getZ()));
+                raidAnchor = raidAnchor.offset((int) Math.round(dir.getX() / len * 8.0), 0, (int) Math.round(dir.getZ() / len * 8.0));
+            }
             act(level, raidAnchor, weapon(), raiderRange, true);
             return;
         }

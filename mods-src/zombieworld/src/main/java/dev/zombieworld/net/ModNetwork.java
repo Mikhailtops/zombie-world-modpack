@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "12";
+    private static final String PROTOCOL = "13";
     private static SimpleChannel channel;
 
     private ModNetwork() {}
@@ -89,6 +89,12 @@ public final class ModNetwork {
         channel.messageBuilder(GroupNoticePacket.class, 15, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(GroupNoticePacket::encode).decoder(GroupNoticePacket::decode)
                 .consumerMainThread(GroupNoticePacket::handle).add();
+        channel.messageBuilder(AdminActionPacket.class, 16, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AdminActionPacket::encode).decoder(AdminActionPacket::decode)
+                .consumerMainThread(AdminActionPacket::handle).add();
+        channel.messageBuilder(SyncAdminPacket.class, 17, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncAdminPacket::encode).decoder(SyncAdminPacket::decode)
+                .consumerMainThread(SyncAdminPacket::handle).add();
     }
 
     public static void sendZonesToAll(MinecraftServer server, List<SyncEventZonesPacket.Zone> zones) {
@@ -178,6 +184,18 @@ public final class ModNetwork {
     public static void noticeGroup(ServerPlayer player, net.minecraft.network.chat.Component message) {
         if (player.connection != null) {
             channel.send(PacketDistributor.PLAYER.with(() -> player), new GroupNoticePacket(message));
+        }
+    }
+
+    public static void sendAdmin(ServerPlayer player, SyncAdminPacket packet) {
+        if (player != null && player.connection != null) {
+            channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        }
+    }
+
+    public static void sendAdminAction(AdminActionPacket packet) {
+        if (channel != null) {
+            channel.sendToServer(packet);
         }
     }
 }

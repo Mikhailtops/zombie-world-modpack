@@ -115,6 +115,10 @@ public final class MarketEconomy {
     }
 
     public static void start(ServerStartedEvent event) {
+        reload(event.getServer());
+    }
+
+    public static void reload(MinecraftServer server) {
         var path = FMLPaths.CONFIGDIR.get().resolve("zombieworld-economy.json");
         settings = new Settings();
         try (var reader = Files.newBufferedReader(path)) {
@@ -126,7 +130,7 @@ public final class MarketEconomy {
         } catch (Exception invalid) {
             LogUtils.getLogger().warn("Using default market settings: {}", invalid.toString());
         }
-        state(event.getServer());
+        state(server);
     }
 
     public static int revision(MinecraftServer server) {

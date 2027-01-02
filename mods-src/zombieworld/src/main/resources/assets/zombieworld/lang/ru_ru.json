@@ -332,5 +332,6 @@
   "group.zombieworld.wave_withdrew": "Волна заражённых рассеялась.",
   "group.zombieworld.wave_defeated": "Волна заражённых отбита! Штаб получил %s XP.",
   "group.zombieworld.wave_scheduled": "Волна заражённых на «%s» запущена.",
-  "group.zombieworld.wave_unavailable": "Не удалось запустить волну на «%s». Проверь штаб и место вокруг."
+  "group.zombieworld.wave_unavailable": "Не удалось запустить волну на «%s». Проверь штаб и место вокруг.",
+  "key.zombieworld.admin": "Админ-панель (OP)"
 }

@@ -199,6 +199,11 @@ final class GroupMortar {
             if (Math.abs(y - anchor.getY()) > 16) y = anchor.getY();
             return new BlockPos(x, y, z);
         }
-        return null;
+        // Fallback when HQ is inside SAFE (e.g. admin base): land cinematically on the outskirts with zero damage inside SAFE.
+        double ang = level.random.nextDouble() * Math.PI * 2.0;
+        int fx = anchor.getX() + (int) Math.round(Math.cos(ang) * 14.0);
+        int fz = anchor.getZ() + (int) Math.round(Math.sin(ang) * 14.0);
+        int fy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
+        return new BlockPos(fx, Math.abs(fy - anchor.getY()) > 16 ? anchor.getY() : fy, fz);
     }
 }

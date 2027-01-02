@@ -15,6 +15,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.zombieworld.net.SkillActionPacket.Action;
 import dev.zombieworld.skills.SkillBranch;
 import dev.zombieworld.groups.GroupEntities;
+import dev.zombieworld.net.AdminActionPacket;
 import dev.zombieworld.net.GroupActionPacket;
 import dev.zombieworld.net.ModNetwork;
 import net.minecraftforge.common.MinecraftForge;
@@ -33,6 +34,7 @@ public final class ClientBootstrap {
     private static final KeyMapping SKILLS = new KeyMapping("key.zombieworld.skills", GLFW.GLFW_KEY_K, "key.categories.zombieworld");
     private static final KeyMapping MARK = new KeyMapping("key.zombieworld.mark", GLFW.GLFW_KEY_V, "key.categories.zombieworld");
     private static final KeyMapping GROUP = new KeyMapping("key.zombieworld.group", GLFW.GLFW_KEY_F7, "key.categories.zombieworld");
+    private static final KeyMapping ADMIN = new KeyMapping("key.zombieworld.admin", GLFW.GLFW_KEY_F8, "key.categories.zombieworld");
 
     private ClientBootstrap() {}
 
@@ -52,6 +54,7 @@ public final class ClientBootstrap {
         event.register(SKILLS);
         event.register(MARK);
         event.register(GROUP);
+        event.register(ADMIN);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -70,6 +73,9 @@ public final class ClientBootstrap {
         }
         while (GROUP.consumeClick()) {
             ModNetwork.sendGroupAction(GroupActionPacket.simple(GroupActionPacket.Action.OPEN));
+        }
+        while (ADMIN.consumeClick()) {
+            ModNetwork.sendAdminAction(AdminActionPacket.simple(AdminActionPacket.Action.OPEN));
         }
         GroupOrderInput.tick();
     }

@@ -40,6 +40,10 @@ final class IronDogs {
     private static final String[] CALLSIGNS = {"Rivet", "Muzzle", "Anvil", "Chain", "Axle", "Slag", "Crow", "Shale"};
     private static final String[] SNIPER_SIGNS = {"Vulture", "Owl"};
 
+    static boolean isRaidActive(Group group) {
+        return group.raidStarts > 0 || !group.raiders.isEmpty();
+    }
+
     static boolean schedule(ServerLevel level, Group group, long now, boolean manual) {
         int tier = manual ? (level.random.nextBoolean() ? 1 : 2) : 0;
         return schedule(level, group, now, tier);
@@ -51,7 +55,7 @@ final class IronDogs {
                 || group.raidStarts > 0 || !group.raiders.isEmpty()) {
             return false;
         }
-        if (forcedTier <= 0 && !onDuty(level, group)) {
+        if (forcedTier <= 0 && (!onDuty(level, group) || (group.adminSite && ZoneManager.isSafe(level, group.headquarters)))) {
             return false;
         }
         double angle = level.random.nextDouble() * Math.PI * 2.0;

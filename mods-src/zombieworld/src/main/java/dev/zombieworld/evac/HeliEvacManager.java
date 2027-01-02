@@ -282,6 +282,7 @@ public final class HeliEvacManager {
             double tz = landing.getZ() + 0.5 + oz;
 
             p.fallDistance = 0.0f;
+            dev.zombieworld.admin.AdminGuard.markLegitMove(p, 10);
             p.teleportTo(dest, tx, ty, tz, p.getYRot(), p.getXRot());
             p.removeEffect(MobEffects.BLINDNESS);
             p.removeEffect(MobEffects.DARKNESS);

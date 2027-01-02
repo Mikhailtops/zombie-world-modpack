@@ -771,5 +771,29 @@ public final class Groups {
         ModNetwork.noticeGroup(player, msg);
     }
 
+    public static List<String> groupNames(MinecraftServer server) {
+        return GroupData.get(server).groups.values().stream().map(g -> g.name).toList();
+    }
+
+    public static String groupNameOf(MinecraftServer server, UUID playerId) {
+        Group g = GroupData.get(server).forMember(playerId);
+        return g == null ? "" : g.name;
+    }
+
+    public static boolean adminStartRaid(MinecraftServer server, String name, int tier) {
+        Group target = GroupData.get(server).groups.values().stream()
+                .filter(g -> g.name.equalsIgnoreCase(name)).findFirst().orElse(null);
+        ServerLevel level = target == null ? null : headquartersLevel(server, target);
+        return level != null && IronDogs.schedule(level, target, clock(server), tier);
+    }
+
+    public static boolean adminStartWave(MinecraftServer server, String name, int tier) {
+        Group target = GroupData.get(server).groups.values().stream()
+                .filter(g -> g.name.equalsIgnoreCase(name)).findFirst().orElse(null);
+        ServerLevel level = target == null ? null : headquartersLevel(server, target);
+        int chosen = tier > 0 ? tier : (target == null ? 1 : GroupCatalog.rank(target.xp) >= 4 ? 3 : GroupCatalog.rank(target.xp) >= 2 ? 2 : 1);
+        return level != null && GroupZombieWave.schedule(level, target, clock(server), chosen);
+    }
+
     private Groups() {}
 }

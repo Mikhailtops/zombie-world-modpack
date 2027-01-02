@@ -36,7 +36,9 @@ final class GroupZombieWave {
                 || group.waveStarts > 0 || !group.waveMobs.isEmpty()) {
             return false;
         }
-        if (forcedTier <= 0 && (now < group.waveAfter || !online(level, group))) {
+        if (forcedTier <= 0 && (now < group.waveAfter || !online(level, group)
+                || IronDogs.isRaidActive(group)
+                || (group.adminSite && ZoneManager.isSafe(level, group.headquarters)))) {
             return false;
         }
         BlockPos approach = pickApproach(level, group, level.random.nextDouble() * Math.PI * 2.0, 26, 38);

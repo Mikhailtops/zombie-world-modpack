@@ -332,5 +332,6 @@
   "group.zombieworld.wave_withdrew": "The infected wave dispersed.",
   "group.zombieworld.wave_defeated": "Infected wave repelled! HQ earned %s XP.",
   "group.zombieworld.wave_scheduled": "Infected wave on %s scheduled.",
-  "group.zombieworld.wave_unavailable": "Could not start wave on %s. Check HQ and surrounding ground."
+  "group.zombieworld.wave_unavailable": "Could not start wave on %s. Check HQ and surrounding ground.",
+  "key.zombieworld.admin": "Admin panel (OP)"
 }
