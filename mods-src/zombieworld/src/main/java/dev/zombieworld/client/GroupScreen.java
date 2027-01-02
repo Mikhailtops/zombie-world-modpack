@@ -25,7 +25,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public final class GroupScreen extends Screen {
-    private enum Page { BASE, ROSTER, HIRE, OPERATIONS }
+    private enum Page { BASE, ROSTER, HIRE, OPERATIONS, HQ, DIPLOMACY }
 
     private static final int PANEL_HEIGHT = 224;
     private static final int TEXT = 0xE1E7E4;
@@ -52,6 +52,16 @@ public final class GroupScreen extends Screen {
     private Armor armor = Armor.LEATHER;
     private Weapon weapon = Weapon.AXE;
     private int selected;
+    private int step;
+    private int escortCount;
+    private int operationIndex;
+    private int diplomatIndex;
+    private Order assignment = Order.HOME;
+    private Post post = Post.GATE;
+    private Profile profile = Profile.OUTPOST;
+    private Armor uniformArmor;
+    private Weapon uniformWeapon;
+    private String deposit = "100";
     private boolean squad;
     private UUID fitting;
     private String draft = "";
@@ -64,6 +74,7 @@ public final class GroupScreen extends Screen {
         super(label("title"));
         this.state = state;
         this.previous = previous;
+        resetLoadout();
     }
 
     public static void receive(SyncGroupPacket packet) {
@@ -84,13 +95,17 @@ public final class GroupScreen extends Screen {
 
     private void update(SyncGroupPacket packet) {
         if (state.equals(packet)) return;
+        boolean settingsChanged = state.hq().armor() != packet.hq().armor() || state.hq().weapon() != packet.hq().weapon();
         boolean created = !state.name().equals(packet.name());
         boolean refresh = created || state.owner() != packet.owner() || state.nearTerminal() != packet.nearTerminal()
                 || state.balance() != packet.balance() || rank(state.xp()) != rank(packet.xp())
                 || !state.invitation().equals(packet.invitation()) || state.report() != packet.report()
                 || !state.candidates().equals(packet.candidates())
+                || state.hq().profile() != packet.hq().profile() || state.hq().treasury() != packet.hq().treasury()
+                || state.standings().size() != packet.standings().size()
                 || (state.dispatchIn() == 0) != (packet.dispatchIn() == 0) || rosterChanged(state.recruits(), packet.recruits());
         state = packet;
+        if (created || settingsChanged) resetLoadout();
         if (candidate >= state.candidates().size()) candidate = 0;
         if (fitting != null && refitting() == null) {
             fitting = null;
@@ -110,7 +125,8 @@ public final class GroupScreen extends Screen {
             Unit a = old.get(i);
             Unit b = now.get(i);
             if (!a.id().equals(b.id()) || a.operation() != b.operation() || a.ammo() != b.ammo()
-                    || a.armor() != b.armor() || a.weapon() != b.weapon()) return true;
+                    || a.armor() != b.armor() || a.weapon() != b.weapon() || a.missing() != b.missing()
+                    || a.wounded() != b.wounded() || a.escort() != b.escort()) return true;
         }
         return false;
     }
@@ -127,8 +143,14 @@ public final class GroupScreen extends Screen {
             return;
         }
         for (Page tab : Page.values()) {
-            var section = button(left + 8, 59 + tab.ordinal() * 30, 67, label(tab.name().toLowerCase(java.util.Locale.ROOT)),
-                    () -> { page = tab; fitting = null; pageAge = 0; rebuildWidgets(); });
+            var section = button(left + 8, 50 + tab.ordinal() * 24, 67, label(tab.name().toLowerCase(java.util.Locale.ROOT)),
+                    () -> {
+                        page = tab;
+                        fitting = null;
+                        if (tab == Page.HIRE) resetLoadout();
+                        pageAge = 0;
+                        rebuildWidgets();
+                    });
             section.active = tab != page;
         }
         switch (page) {
@@ -136,6 +158,8 @@ public final class GroupScreen extends Screen {
             case ROSTER -> roster();
             case HIRE -> hire();
             case OPERATIONS -> operations();
+            case HQ -> headquarters();
+            case DIPLOMACY -> diplomacy();
         }
     }
 
@@ -175,6 +199,8 @@ public final class GroupScreen extends Screen {
             box.setResponder(value -> invite = value);
             button(content + contentWidth - actionWidth, 168, actionWidth, label("invite"),
                     () -> send(Action.INVITE, invite, null, Order.HOME, Operation.CACHE));
+            button(content, 154, contentWidth, label("field_supply"), () -> simple(Action.SUPPLY_DROP)).active =
+                    state.nearTerminal() && Math.max(state.balance(), state.hq().treasury()) >= 300;
         } else {
             button(content, 168, contentWidth, label("leave"), () -> simple(Action.LEAVE));
         }
@@ -204,6 +230,7 @@ public final class GroupScreen extends Screen {
         if (!squad && unit.health() >= 0 && state.owner() && state.nearTerminal()) {
             button(content + contentWidth - 88, 76, 88, label("refit"), () -> {
                 fitting = unit.id();
+                step = 1;
                 armor = unit.armor();
                 weapon = unit.weapon();
                 page = Page.HIRE;
@@ -212,40 +239,78 @@ public final class GroupScreen extends Screen {
         }
     }
 
+    private void resetLoadout() {
+        armor = uniformArmor = state.hq().armor();
+        weapon = uniformWeapon = state.hq().weapon();
+        profile = state.hq().profile() == Profile.NONE ? Profile.OUTPOST : state.hq().profile();
+        step = 0;
+        assignment = Order.HOME;
+    }
+
     private void hire() {
         Unit unit = refitting();
         if (state.candidates().isEmpty() && unit == null) return;
-        if (unit == null) {
-            Button roleButton = button(content, 52, contentWidth, Component.translatable(key(role)),
+        int first = unit == null ? 0 : 1;
+        if (step == 0) {
+            button(content + 74, 99, contentWidth - 74, Component.translatable(key(role)),
                     () -> { role = next(Role.values(), role); rebuildWidgets(); });
-            roleButton.setTooltip(Tooltip.create(label("role_switch")));
-            selector(77, () -> changeCandidate(-1), () -> changeCandidate(1));
-        } else {
-            button(content, 52, contentWidth - 72, label("back_to_roster"), () -> {
-                fitting = null;
-                page = Page.ROSTER;
+            int half = (contentWidth - 80) / 2;
+            button(content + 74, 125, half, Component.literal("‹"), () -> changeCandidate(-1));
+            button(content + 80 + half, 125, half, Component.literal("›"), () -> changeCandidate(1));
+        } else if (step == 1 || step == 2) {
+            selectorAt(content + 74, contentWidth - 74, 118, direction -> {
+                if (step == 1) armor = cycle(Armor.values(), armor, direction);
+                else weapon = cycle(Weapon.values(), weapon, direction);
                 rebuildWidgets();
             });
-            button(content + contentWidth - 66, 52, 66, label("dismiss"), () ->
+        } else if (unit != null) {
+            int repair = state.hq().profile() == Profile.WORKSHOP ? 80 : 100;
+            button(content + 74, 113, contentWidth - 74, label("repair_button", repair), () ->
+                    send(Action.REPAIR, "", unit.id(), Order.HOME, Operation.CACHE)).active =
+                    state.owner() && state.nearTerminal() && !unit.wounded() && unit.health() > 0
+                    && Math.max(state.balance(), state.hq().treasury()) >= repair;
+        } else {
+            button(content + 74, 113, contentWidth - 74, Component.translatable(key(assignment)), () -> {
+                assignment = assignment == Order.POST ? Order.HOME : Order.POST;
+                rebuildWidgets();
+            });
+        }
+        if (unit != null && step == first) {
+            button(content + contentWidth - 65, 51, 65, label("dismiss"), () ->
                     minecraft.setScreen(new ConfirmScreen(answer -> {
                         minecraft.setScreen(this);
                         if (answer) send(Action.DISMISS, "", unit.id(), Order.HOME, Operation.CACHE);
                     }, label("dismiss"), label("dismiss_confirm"))));
         }
-        button(content + 69, 105, contentWidth - 69, Component.translatable(key(armor)), () -> {
-            armor = next(Armor.values(), armor);
+        int half = (contentWidth - 6) / 2;
+        button(content, 174, half, label("back"), () -> {
+            if (step > first) step--;
+            else { fitting = null; page = Page.ROSTER; }
             rebuildWidgets();
-        }).setTooltip(Tooltip.create(label("armor_switch", armor.price)));
-        button(content + 69, 128, contentWidth - 69, Component.translatable(key(weapon)), () -> {
-            weapon = next(Weapon.values(), weapon);
-            rebuildWidgets();
-        }).setTooltip(Tooltip.create(label("weapon_switch", weapon.price)));
-        int price = unit == null ? price(role, armor, weapon) : refitPrice(unit.armor(), unit.weapon(), armor, weapon);
-        Button enlist = button(content, 174, contentWidth, label(unit == null ? "hire_button" : "refit_button", price),
-                () -> send(unit == null ? Action.HIRE : Action.REFIT, "", unit == null ? null : unit.id(), Order.HOME, Operation.CACHE));
-        enlist.active = (unit == null ? canHire() : state.owner() && state.nearTerminal() && unit.health() > 0
-                && (unit.armor() != armor || unit.weapon() != weapon)) && state.balance() >= price;
+        });
+        if (step < 3) {
+            button(content + half + 6, 174, half, label("next"), () -> { step++; rebuildWidgets(); });
+        } else {
+            int price = quote(unit);
+            Button enlist = button(content + half + 6, 174, half,
+                    label(unit == null ? "hire_button" : "refit_button", price),
+                    () -> send(unit == null ? Action.HIRE : Action.REFIT, "", unit == null ? null : unit.id(), assignment, Operation.CACHE));
+            enlist.active = (unit == null ? canHire() : state.owner() && state.nearTerminal() && unit.health() > 0
+                    && !unit.wounded() && (unit.armor() != armor || unit.weapon() != weapon))
+                    && Math.max(state.balance(), state.hq().treasury()) >= price;
+        }
         preview = makePreview(unit == null ? state.candidates().get(candidate) : unit.skin(), armor, weapon);
+    }
+
+    private int quote(Unit unit) {
+        if (unit == null) return price(role, armor, weapon);
+        int cost = refitPrice(unit.armor(), unit.weapon(), armor, weapon);
+        return state.hq().profile() == Profile.WORKSHOP ? (cost * 4 + 4) / 5 : cost;
+    }
+
+    private void selectorAt(int x, int w, int y, java.util.function.IntConsumer turn) {
+        button(x, y, 22, Component.literal("‹"), () -> turn.accept(-1));
+        button(x + w - 22, y, 22, Component.literal("›"), () -> turn.accept(1));
     }
 
     private boolean canHire() {
@@ -259,20 +324,92 @@ public final class GroupScreen extends Screen {
         return state.recruits().stream().filter(unit -> unit.id().equals(fitting)).findFirst().orElse(null);
     }
 
+    private Operation operation() {
+        Operation[] options = switch (state.hq().profile()) {
+            case OUTPOST -> new Operation[]{Operation.CACHE, Operation.EVACUATION, Operation.ROADBLOCK, Operation.DEFENSE};
+            case WORKSHOP -> new Operation[]{Operation.CACHE, Operation.EVACUATION, Operation.ROADBLOCK, Operation.PARTS};
+            case RADIO_NODE -> new Operation[]{Operation.CACHE, Operation.EVACUATION, Operation.ROADBLOCK, Operation.SOS};
+            default -> new Operation[]{Operation.CACHE, Operation.EVACUATION, Operation.ROADBLOCK};
+        };
+        return options[Math.floorMod(operationIndex, options.length)];
+    }
+
     private void operations() {
-        int line = 67;
-        for (Operation operation : Operation.values()) {
-            Unit unit = unitFor(operation);
-            Button deploy = button(content + contentWidth - 71, line, 71, label("deploy"),
-                    () -> send(Action.DISPATCH, "", unit.id(), Order.HOME, operation));
-            deploy.active = unit != null && unit.health() > 0 && unit.operation() == null
-                    && state.dispatchIn() == 0 && state.report() == null && state.owner() && state.nearTerminal();
-            line += 35;
-        }
-        if (state.report() != null) {
-            button(content, 176, contentWidth, label("claim_report"), () -> simple(Action.CLAIM)).active =
+        selectorAt(content, contentWidth, 74, direction -> { operationIndex += direction; rebuildWidgets(); });
+        Operation mission = operation();
+        Unit unit = unitFor(mission);
+        int half = (contentWidth - 6) / 2;
+        button(content, 114, half, label("escort_count", escortCount), () -> {
+            escortCount = (escortCount + 1) % 3;
+            rebuildWidgets();
+        });
+        button(content + half + 6, 114, half, label("deploy"), () -> sendExtended(Action.DISPATCH, "", unit.id(),
+                Order.HOME, mission, post, profile, escortCount, armor, weapon)).active =
+                unit != null && unit.health() > 0 && !unit.wounded() && unit.operation() == null
+                && state.dispatchIn() == 0 && state.report() == null && state.owner() && state.nearTerminal();
+        if (state.recruits().stream().anyMatch(Unit::missing)) {
+            button(content, 173, half, label("recall"), () -> simple(Action.RECALL)).active = state.owner() && state.nearTerminal();
+            button(content + half + 6, 173, half, label("rescue"), () -> simple(Action.RESCUE));
+        } else if (state.report() != null) {
+            button(content, 173, contentWidth, label("claim_report"), () -> simple(Action.CLAIM)).active =
                     state.owner() && state.nearTerminal();
         }
+    }
+
+    private void headquarters() {
+        int half = (contentWidth - 6) / 2;
+        EditBox box = addRenderableWidget(new EditBox(font, content, top + 68, half, 20, label("deposit")));
+        box.setMaxLength(6);
+        box.setFilter(value -> value.matches("[0-9]*"));
+        box.setValue(deposit);
+        box.setResponder(value -> deposit = value);
+        button(content + half + 6, 68, half, label("deposit"), () ->
+                sendExtended(Action.DEPOSIT, "", null, Order.HOME, Operation.CACHE, post, profile,
+                        deposit.isEmpty() ? 0 : Integer.parseInt(deposit), armor, weapon));
+        boolean manager = state.owner() && state.nearTerminal();
+        button(content, 92, half, Component.translatable(key(uniformArmor)), () -> {
+            uniformArmor = next(Armor.values(), uniformArmor); rebuildWidgets();
+        }).active = manager;
+        button(content + half + 6, 92, half, Component.translatable(key(uniformWeapon)), () -> {
+            uniformWeapon = next(Weapon.values(), uniformWeapon); rebuildWidgets();
+        }).active = manager;
+        button(content, 116, half, label("uniform"), () -> sendExtended(Action.UNIFORM, "", null, Order.HOME,
+                Operation.CACHE, post, profile, 0, uniformArmor, uniformWeapon)).active = manager;
+        button(content + half + 6, 116, half, label("redeem"), () -> simple(Action.REDEEM)).active = manager;
+        button(content, 140, half, Component.translatable(key(profile)), () -> {
+            profile = next(Profile.values(), profile);
+            if (profile == Profile.NONE) profile = Profile.OUTPOST;
+            rebuildWidgets();
+        }).active = manager && rank(state.xp()) >= 2;
+        button(content + half + 6, 140, half, label("save_profile"), () -> sendExtended(Action.PROFILE, "", null,
+                Order.HOME, Operation.CACHE, post, profile, 0, armor, weapon)).active = manager && rank(state.xp()) >= 2;
+        boolean set = (state.hq().posts() & 1 << post.ordinal()) != 0;
+        button(content, 164, half, Component.translatable(key(post)).append(set ? " ✓" : ""), () -> {
+            post = next(Post.values(), post); rebuildWidgets();
+        }).active = manager;
+        button(content + half + 6, 164, half, label("bind_post"), () -> {
+            minecraft.setScreen(null);
+            GroupOrderInput.arm(post);
+        }).active = manager;
+    }
+
+    private SyncGroupPacket.Standing standing() {
+        return state.standings().get(Math.floorMod(diplomatIndex, state.standings().size()));
+    }
+
+    private void diplomacy() {
+        if (state.standings().isEmpty()) return;
+        selectorAt(content, contentWidth, 62, direction -> { diplomatIndex += direction; rebuildWidgets(); });
+        var target = standing();
+        int half = (contentWidth - 6) / 2;
+        if (target.name().equals("!iron_dogs") || !state.owner()) return;
+        button(content, 123, half, label("ally"), () -> send(Action.PROPOSE_ALLY, target.name(), null, Order.HOME, Operation.CACHE));
+        button(content + half + 6, 123, half, label("peace"), () ->
+                send(Action.PROPOSE_PEACE, target.name(), null, Order.HOME, Operation.CACHE));
+        button(content, 149, contentWidth, label("declare_war"), () -> minecraft.setScreen(new ConfirmScreen(answer -> {
+            minecraft.setScreen(this);
+            if (answer) send(Action.DECLARE_WAR, target.name(), null, Order.HOME, Operation.CACHE);
+        }, label("declare_war"), label("war_confirm", target.name()))));
     }
 
     private void changeCandidate(int by) {
@@ -346,9 +483,14 @@ public final class GroupScreen extends Screen {
     }
 
     private void send(Action action, String text, UUID id, Order order, Operation operation) {
+        sendExtended(action, text, id, order, operation, post, profile, 0, armor, weapon);
+    }
+
+    private void sendExtended(Action action, String text, UUID id, Order order, Operation operation,
+                              Post chosenPost, Profile chosenProfile, int amount, Armor armor, Weapon weapon) {
         int skin = state.candidates().isEmpty() ? 0 : state.candidates().get(candidate);
         ModNetwork.sendGroupAction(new GroupActionPacket(action, text, palette, emblem, skin, role, armor, weapon,
-                id, order, operation));
+                id, order, operation, chosenPost, chosenProfile, amount));
     }
 
     private GroupRecruit makePreview(int skin, Armor armor, Weapon weapon) {
@@ -398,6 +540,8 @@ public final class GroupScreen extends Screen {
                 case ROSTER -> renderRoster(g, color);
                 case HIRE -> renderHire(g, mx, my, color);
                 case OPERATIONS -> renderOperations(g, color);
+                case HQ -> renderHeadquarters(g, color);
+                case DIPLOMACY -> renderDiplomacy(g, color);
             }
         }
 
@@ -434,7 +578,8 @@ public final class GroupScreen extends Screen {
             return;
         }
         text(g, label("unit_count", selected + 1, state.recruits().size()), content, 79, contentWidth, MUTED);
-        Component order = unit.operation() != null ? label("unit_away", minutes(unit.returnsIn()))
+        Component order = unit.wounded() ? label("wounded_short") : unit.missing() ? label("missing", unit.lastPosition())
+                : unit.escort() ? label("escort_away") : unit.operation() != null ? label("unit_away", minutes(unit.returnsIn()))
                 : unit.health() < 0 ? label("unit_unloaded") : Component.translatable(key(unit.order()));
         text(g, order, content, 93, contentWidth, color);
         if (unit.health() >= 0) text(g, label("unit_stats", unit.health(), unit.ammo()), content, 110,
@@ -447,43 +592,72 @@ public final class GroupScreen extends Screen {
             text(g, label("no_candidates"), content, 63, contentWidth, MUTED);
             return;
         }
-        selectedText(g, 83, unit == null ? label("candidate", candidate + 1) : unitName(unit), color);
+        text(g, label("loadout_step_" + step), content, 56, contentWidth - (unit == null ? 0 : 68), color);
         int skin = unit == null ? state.candidates().get(candidate) : unit.skin();
         ResourceLocation texture = GroupCatalog.skin(skin);
-        g.blit(texture, content + 51, top + 79, 0, 8, 8, 8, 8, 64, 64);
-        g.blit(texture, content + 51, top + 79, 0, 40, 8, 8, 8, 64, 64);
-        g.fill(content + 1, top + 100, content + 63, top + 170, CARD);
-        if (preview != null) InventoryScreen.renderEntityInInventoryFollowsMouse(g, content + 33,
-                top + 161, 31, content + 33 - mx, top + 126 - my, preview);
-        Component status;
-        if (!state.owner()) status = label("leader_only");
-        else if (!state.nearTerminal()) status = label("need_terminal");
-        else if (unit != null) status = label("refit_hint");
-        else if (role.rank > rank(state.xp())) status = label("rank_required", role.rank);
-        else if (!canHire()) status = label("roster_limit");
-        else status = label("garrison", memberCount(), capacity(state.xp()));
-        text(g, status, content + 70, 154, contentWidth - 70, canHire() ? MUTED : ALERT);
+        g.blit(texture, content + 49, top + 80, 0, 8, 8, 8, 8, 64, 64);
+        g.blit(texture, content + 49, top + 80, 0, 40, 8, 8, 8, 64, 64);
+        g.fill(content + 1, top + 76, content + 66, top + 170, CARD);
+        if (preview != null) InventoryScreen.renderEntityInInventoryFollowsMouse(g, content + 34,
+                top + 157, 35, content + 34 - mx, top + 118 - my, preview);
+        Component caption = switch (step) {
+            case 0 -> label("candidate", candidate + 1);
+            case 1 -> Component.translatable(key(armor));
+            case 2 -> Component.translatable(key(weapon));
+            default -> label("loadout_cost", quote(unit));
+        };
+        text(g, caption, content + 74, 83, contentWidth - 74, TEXT);
+        if (step == 2) {
+            text(g, label("weapon_stats", weapon.range, weapon.supply), content + 74, 101, contentWidth - 74, MUTED);
+        } else if (step == 1) {
+            text(g, label("armor_switch", armor.price), content + 74, 101, contentWidth - 74, MUTED);
+        }
+        Component status = !state.owner() ? label("leader_only") : !state.nearTerminal() ? label("need_terminal")
+                : unit != null ? label("refit_hint") : role.rank > rank(state.xp()) ? label("rank_required", role.rank)
+                : !canHire() ? label("roster_limit") : label("garrison", memberCount(), capacity(state.xp()));
+        text(g, status, content + 74, 153, contentWidth - 74, MUTED);
     }
 
     private void renderOperations(GuiGraphics g, int color) {
-        if (state.report() != null) {
-            text(g, label("report_coords", state.reportCoordinates()), content, 53, contentWidth, color);
-        } else {
-            text(g, state.dispatchIn() == 0 ? label("ops_ready") : label("ops_wait", minutes(state.dispatchIn())),
-                    content, 53, contentWidth, MUTED);
+        Operation operation = operation();
+        Unit unit = unitFor(operation);
+        text(g, state.report() != null ? label("report_coords", state.reportCoordinates())
+                : state.dispatchIn() == 0 ? label("ops_ready") : label("ops_wait", minutes(state.dispatchIn())),
+                content, 53, contentWidth, MUTED);
+        selectedText(g, 80, Component.translatable(key(operation)), color);
+        text(g, label("operation_cost", operation.minutes, operation.reward + 25 * escortCount), content, 101, contentWidth, TEXT);
+        text(g, unit == null ? Component.translatable(key(operation.role)) : unitName(unit), content, 144, contentWidth, color);
+        for (Unit active : state.recruits()) {
+            if (active.missing()) {
+                text(g, label("missing", active.lastPosition()), content, 158, contentWidth, ALERT);
+                break;
+            }
+            if (active.operation() != null)
+                text(g, label("unit_away", minutes(active.returnsIn())), content, 158, contentWidth, MUTED);
         }
-        int y = 67;
-        for (Operation operation : Operation.values()) {
-            g.fill(content - 2, top + y - 2, content + contentWidth, top + y + 29, CARD);
-            int avail = contentWidth - 77;
-            text(g, Component.translatable(key(operation)), content + 4, y + 1, avail, TEXT);
-            Unit unit = unitFor(operation);
-            Component detail = unit == null ? Component.translatable(key(operation.role))
-                    : unit.operation() == operation ? label("unit_away", minutes(unit.returnsIn()))
-                    : label("operation_cost", operation.minutes, operation.reward);
-            text(g, detail, content + 4, y + 14, avail, color);
-            y += 35;
-        }
+    }
+
+    private void renderHeadquarters(GuiGraphics g, int color) {
+        text(g, label("treasury", state.hq().treasury()), content, 54, contentWidth, color);
+        Component situation = state.hq().raidIn() > 0 ? label("raid_timer", state.hq().raidIn())
+                : state.hq().alarmIn() > 0 ? label("alarm_active", state.hq().alarmIn())
+                : state.hq().lastDogs().isEmpty() ? label("no_sightings") : label("last_dogs", state.hq().lastDogs());
+        text(g, situation, content, 189, contentWidth, state.hq().alarmIn() > 0 ? ALERT : MUTED);
+    }
+
+    private void renderDiplomacy(GuiGraphics g, int color) {
+        if (state.standings().isEmpty()) return;
+        var target = standing();
+        boolean dogs = target.name().equals("!iron_dogs");
+        selectedText(g, 68, dogs ? label("iron_dogs") : Component.literal(target.name()), color);
+        Component status = Component.translatable(key(target.relation()));
+        text(g, status, content, 91, contentWidth, target.relation() == Relation.WAR ? ALERT : color);
+        Component detail = target.startsIn() > 0 ? label("war_timer", target.startsIn())
+                : target.truceIn() > 0 ? label("truce_timer", target.truceIn())
+                : target.offer() == Action.PROPOSE_ALLY ? label("received_ally")
+                : target.offer() == Action.PROPOSE_PEACE ? label("received_peace")
+                : dogs ? label("permanent_war") : Component.empty();
+        text(g, detail, content, 106, contentWidth, MUTED);
     }
 
     private void emblem(GuiGraphics g, int x, int y, int index, int color) {
@@ -507,7 +681,11 @@ public final class GroupScreen extends Screen {
     }
 
     private static <E extends Enum<E>> E next(E[] options, E value) {
-        return options[(value.ordinal() + 1) % options.length];
+        return cycle(options, value, 1);
+    }
+
+    private static <E extends Enum<E>> E cycle(E[] options, E value, int direction) {
+        return options[Math.floorMod(value.ordinal() + direction, options.length)];
     }
 
     private static Component label(String key, Object... args) {

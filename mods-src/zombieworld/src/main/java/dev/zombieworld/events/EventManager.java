@@ -1219,6 +1219,9 @@ public final class EventManager {
             }
             data.markDirty();
         } else {
+            if (type == EventType.SOS) {
+                dev.zombieworld.groups.Groups.interceptSos(server, ev.pos, config.warningSeconds());
+            }
             String msg = switch (type) {
                 case AIRDROP -> "транспортный борт над городом";
                 case CONVOY -> "стрельба и радиоперехват";
@@ -1746,7 +1749,10 @@ public final class EventManager {
     }
 
     public boolean spawnMarketDrop(ServerLevel city, ServerPlayer player, List<ItemStack> cargo, String label) {
-        BlockPos base = player.blockPosition();
+        return spawnMarketDrop(city, player.blockPosition(), cargo, label);
+    }
+
+    public boolean spawnMarketDrop(ServerLevel city, BlockPos base, List<ItemStack> cargo, String label) {
         BlockPos spot = validMarketSpot(city, base) ? base : null;
         for (int attempt = 0; attempt < 16; attempt++) {
             double ang = random.nextDouble() * Math.PI * 2.0;

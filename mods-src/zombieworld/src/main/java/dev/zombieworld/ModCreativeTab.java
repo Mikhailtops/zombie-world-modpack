@@ -38,6 +38,7 @@ final class ModCreativeTab {
                         out.accept(ModBlocks.RADIO_TOWER_ITEM.get());
                         out.accept(ModBlocks.GROUP_TERMINAL_ITEM.get());
                         out.accept(ModItems.HAND_DRILL.get());
+                        out.accept(ModItems.GROUP_DOGTAG.get());
                     })
                     .build());
 

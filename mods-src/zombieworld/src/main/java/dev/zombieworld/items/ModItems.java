@@ -34,6 +34,7 @@ public final class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> KEYCARD_RED = ITEMS.register("keycard_red",
             () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GROUP_DOGTAG = ITEMS.register("group_dogtag", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> HAND_DRILL = ITEMS.register("hand_drill",
             () -> new HandDrillItem(new Item.Properties().durability(480)));
 

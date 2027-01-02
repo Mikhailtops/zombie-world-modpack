@@ -3,6 +3,7 @@ package dev.zombieworld.groups;
 import dev.zombieworld.groups.GroupCatalog.*;
 import static dev.zombieworld.groups.GroupCatalog.*;
 import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -21,6 +22,8 @@ public final class GroupData extends SavedData {
     public static final int MAX_MEMBERS = 8;
     public static final int MAX_RECRUITS = 7;
     final Map<UUID, Group> groups = new LinkedHashMap<>();
+
+    final Map<GroupDiplomacy.Pair, GroupDiplomacy.Pact> relations = new LinkedHashMap<>();
 
     static GroupData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(GroupData::load, GroupData::new, "zombieworld_groups");
@@ -44,6 +47,17 @@ public final class GroupData extends SavedData {
         final Map<UUID, Recruit> recruits = new LinkedHashMap<>();
         ResourceLocation dimension;
         BlockPos headquarters;
+        final Map<Post, BlockPos> posts = new EnumMap<>(Post.class);
+        Armor defaultArmor = Armor.LEATHER;
+        Weapon defaultWeapon = Weapon.AXE;
+        Profile profile = Profile.NONE;
+        long treasury;
+        long alarmUntil;
+        BlockPos alarmPos;
+        long raidAfter, raidStarts, raidEnds;
+        BlockPos dogCamp, lastDogs;
+        final Set<UUID> raiders = new LinkedHashSet<>();
+        int reportEscorts;
         int xp;
         long killDay = Long.MIN_VALUE;
         int killXp;
@@ -67,9 +81,14 @@ public final class GroupData extends SavedData {
         }
 
         String callsign(Role role, int skin) {
-            String[] callsigns = {"Quartz", "Dusk", "Hawk", "Flint", "North", "Moss", "Cinder", "Rook",
-                    "Ash", "Frost", "Pike", "Sable", "Wren", "Lynx", "Echo", "Reed"};
-            return callsigns[Math.floorMod(id.hashCode() + skin * 17 + role.ordinal() * 5, callsigns.length)];
+            String[][] callsigns = {
+                    {"Moss", "Hawk", "Wren", "Lynx", "Ivy", "Reed", "Bear", "Wolfsbane"},
+                    {"Quartz", "Flint", "Rivet", "Sleet", "North", "Slate", "Pike", "Frost"},
+                    {"Cinder", "Ember", "Copper", "Tinder", "Beacon", "Flare", "Torch", "Spark"},
+                    {"Dusk", "Sable", "Rook", "Echo", "Ash", "Thorn", "Moth", "Wisp"}
+            };
+            String[] pool = callsigns[palette.ordinal()];
+            return pool[Math.floorMod(id.hashCode() + skin * 17 + role.ordinal() * 5, pool.length)];
         }
 
         private CompoundTag save() {
@@ -79,6 +98,24 @@ public final class GroupData extends SavedData {
             tag.putString("Name", name);
             tag.putString("Palette", palette.name());
             tag.putInt("Emblem", emblem);
+            tag.putString("DefaultArmor", defaultArmor.name());
+            tag.putString("DefaultWeapon", defaultWeapon.name());
+            tag.putString("Profile", profile.name());
+            tag.putLong("Treasury", treasury);
+            var spots = new CompoundTag();
+            posts.forEach((spot, pos) -> spots.put(spot.name(), NbtUtils.writeBlockPos(pos)));
+            tag.put("Posts", spots);
+            tag.putLong("AlarmUntil", alarmUntil);
+            if (alarmPos != null) tag.put("AlarmPos", NbtUtils.writeBlockPos(alarmPos));
+            tag.putLong("RaidAfter", raidAfter);
+            tag.putLong("RaidStarts", raidStarts);
+            tag.putLong("RaidEnds", raidEnds);
+            if (dogCamp != null) tag.put("DogCamp", NbtUtils.writeBlockPos(dogCamp));
+            if (lastDogs != null) tag.put("LastDogs", NbtUtils.writeBlockPos(lastDogs));
+            ListTag raidUnits = new ListTag();
+            raiders.forEach(raider -> raidUnits.add(NbtUtils.createUUID(raider)));
+            tag.put("Raiders", raidUnits);
+            tag.putInt("ReportEscorts", reportEscorts);
             if (headquarters != null) {
                 tag.putString("Dimension", dimension.toString());
                 tag.put("Headquarters", NbtUtils.writeBlockPos(headquarters));
@@ -113,6 +150,22 @@ public final class GroupData extends SavedData {
                 group.headquarters = NbtUtils.readBlockPos(tag.getCompound("Headquarters"));
             }
             group.xp = Math.max(0, tag.getInt("XP"));
+            group.defaultArmor = armor(tag.getString("DefaultArmor"));
+            group.defaultWeapon = weapon(tag.getString("DefaultWeapon"));
+            group.profile = read(Profile.class, tag.getString("Profile"), Profile.NONE);
+            group.treasury = Math.max(0, Math.min(GroupHeadquarters.MAX_TREASURY, tag.getLong("Treasury")));
+            var spots = tag.getCompound("Posts");
+            for (Post post : Post.values()) if (spots.contains(post.name(), Tag.TAG_COMPOUND))
+                group.posts.put(post, NbtUtils.readBlockPos(spots.getCompound(post.name())));
+            group.alarmUntil = tag.getLong("AlarmUntil");
+            if (tag.contains("AlarmPos")) group.alarmPos = NbtUtils.readBlockPos(tag.getCompound("AlarmPos"));
+            group.raidAfter = tag.getLong("RaidAfter");
+            group.raidStarts = tag.getLong("RaidStarts");
+            group.raidEnds = tag.getLong("RaidEnds");
+            if (tag.contains("DogCamp")) group.dogCamp = NbtUtils.readBlockPos(tag.getCompound("DogCamp"));
+            if (tag.contains("LastDogs")) group.lastDogs = NbtUtils.readBlockPos(tag.getCompound("LastDogs"));
+            for (Tag entry : tag.getList("Raiders", Tag.TAG_INT_ARRAY)) group.raiders.add(NbtUtils.loadUUID(entry));
+            group.reportEscorts = tag.getInt("ReportEscorts");
             group.killDay = tag.getLong("KillDay");
             group.killXp = tag.getInt("KillXP");
             group.nextDispatch = tag.getLong("NextDispatch");
@@ -141,6 +194,10 @@ public final class GroupData extends SavedData {
         Operation operation;
         long returns;
         BlockPos operationPoint;
+        UUID expedition;
+        int escorts;
+        boolean missing;
+        String callsign = "";
 
         Recruit(UUID id, Role role, int skin, Armor armor, Weapon weapon) {
             this.id = id;
@@ -162,6 +219,10 @@ public final class GroupData extends SavedData {
             if (following != null) tag.putUUID("Following", following);
             if (entity != null) tag.putUUID("Entity", entity);
             if (absent != null) tag.put("Absent", absent);
+            if (!callsign.isBlank()) tag.putString("Callsign", callsign);
+            if (expedition != null) tag.putUUID("Expedition", expedition);
+            tag.putInt("Escorts", escorts);
+            tag.putBoolean("Missing", missing);
             if (operation != null) {
                 tag.putString("Operation", operation.name());
                 tag.putLong("Returns", returns);
@@ -172,13 +233,16 @@ public final class GroupData extends SavedData {
 
         private static Recruit load(CompoundTag tag) {
             Recruit recruit = new Recruit(tag.getUUID("Id"), read(Role.class, tag.getString("Role"), Role.MEMBER),
-                    tag.getInt("Skin"), read(Armor.class, tag.getString("Armor"), Armor.LEATHER),
-                    read(Weapon.class, tag.getString("Weapon"), Weapon.AXE));
+                    tag.getInt("Skin"), armor(tag.getString("Armor")), weapon(tag.getString("Weapon")));
             recruit.order = read(Order.class, tag.getString("Order"), Order.HOME);
             if (tag.contains("Point", Tag.TAG_COMPOUND)) recruit.point = NbtUtils.readBlockPos(tag.getCompound("Point"));
             if (tag.hasUUID("Following")) recruit.following = tag.getUUID("Following");
             if (tag.hasUUID("Entity")) recruit.entity = tag.getUUID("Entity");
             if (tag.contains("Absent", Tag.TAG_COMPOUND)) recruit.absent = tag.getCompound("Absent");
+            recruit.callsign = tag.getString("Callsign");
+            recruit.expedition = tag.hasUUID("Expedition") ? tag.getUUID("Expedition") : null;
+            recruit.escorts = tag.getInt("Escorts");
+            recruit.missing = tag.getBoolean("Missing");
             recruit.operation = read(Operation.class, tag.getString("Operation"), null);
             if (recruit.operation != null) {
                 recruit.returns = tag.getLong("Returns");
@@ -188,7 +252,19 @@ public final class GroupData extends SavedData {
         }
     }
 
-    private static <T extends Enum<T>> T read(Class<T> type, String name, T fallback) {
+    private static Armor armor(String name) {
+        return switch (name) {
+            case "CHAIN" -> Armor.RIOT;
+            case "IRON" -> Armor.SWAT;
+            default -> read(Armor.class, name, Armor.LEATHER);
+        };
+    }
+
+    private static Weapon weapon(String name) {
+        return "PISTOL".equals(name) ? Weapon.GLOCK_17 : read(Weapon.class, name, Weapon.AXE);
+    }
+
+    static <T extends Enum<T>> T read(Class<T> type, String name, T fallback) {
         try {
             return Enum.valueOf(type, name.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException invalid) {
@@ -202,6 +278,12 @@ public final class GroupData extends SavedData {
             Group group = Group.load((CompoundTag) entry);
             data.groups.put(group.id, group);
         }
+        for (Tag entry : root.getList("Relations", Tag.TAG_COMPOUND)) {
+            var tag = (CompoundTag) entry;
+            var pair = new GroupDiplomacy.Pair(tag.getUUID("A"), tag.getUUID("B"));
+            if (data.groups.containsKey(pair.a()) && data.groups.containsKey(pair.b()))
+                data.relations.put(pair, GroupDiplomacy.Pact.load(tag));
+        }
         return data;
     }
 
@@ -210,6 +292,9 @@ public final class GroupData extends SavedData {
         ListTag entries = new ListTag();
         groups.values().forEach(group -> entries.add(group.save()));
         root.put("Groups", entries);
+        ListTag pacts = new ListTag();
+        relations.forEach((pair, pact) -> pacts.add(pact.save(pair)));
+        root.put("Relations", pacts);
         return root;
     }
 }

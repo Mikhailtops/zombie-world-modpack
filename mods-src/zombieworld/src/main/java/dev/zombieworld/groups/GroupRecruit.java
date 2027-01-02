@@ -6,6 +6,7 @@ import dev.zombieworld.groups.GroupData.Recruit;
 import dev.zombieworld.zones.ZoneManager;
 import java.util.Comparator;
 import java.util.UUID;
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,21 +28,28 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public final class GroupRecruit extends PathfinderMob {
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(GroupRecruit.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PALETTE = SynchedEntityData.defineId(GroupRecruit.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> EMBLEM = SynchedEntityData.defineId(GroupRecruit.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> WOUNDED = SynchedEntityData.defineId(GroupRecruit.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> AIMING = SynchedEntityData.defineId(GroupRecruit.class, EntityDataSerializers.BOOLEAN);
     private UUID group;
+    private UUID raidTarget;
+    private BlockPos raidAnchor;
+    private Weapon equipped;
+    private long woundedUntil;
+    private boolean bleedingOut;
     private UUID recruit;
     private int ammo;
     private int attackDelay;
-    private boolean gunDrawn;
+    private boolean gunReady;
 
     public GroupRecruit(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -77,6 +84,8 @@ public final class GroupRecruit extends PathfinderMob {
         entityData.define(SKIN, 0);
         entityData.define(PALETTE, 0);
         entityData.define(EMBLEM, 0);
+        entityData.define(WOUNDED, false);
+        entityData.define(AIMING, false);
     }
 
     public int skin() {
@@ -105,22 +114,66 @@ public final class GroupRecruit extends PathfinderMob {
         appearance(recruit.skin, group.palette, group.emblem, recruit.armor, recruit.weapon);
         var name = recruit.role == Role.MEMBER ? Component.translatable("group.zombieworld.member_of", group.name)
                 : Component.translatable(GroupCatalog.key(recruit.role)).append(" · ")
-                        .append(group.callsign(recruit.role, recruit.skin));
+                        .append(Groups.callsign(group, recruit));
         setCustomName(name);
         setCustomNameVisible(false);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(recruit.role.health);
         setHealth(getMaxHealth());
+        equipped = recruit.weapon;
         ammo = recruit.weapon.supply;
+        gunReady = false;
+    }
+
+    void enlistRaider(UUID target, BlockPos anchor, Weapon weapon, int index, String callsign) {
+        group = GroupDiplomacy.IRON_DOGS;
+        raidTarget = target;
+        raidAnchor = anchor;
+        appearance(32 + index, Palette.WINE, 7, Armor.RIOT, weapon);
+        setCustomName(Component.translatable("group.zombieworld.iron_dogs_unit", callsign).withStyle(net.minecraft.ChatFormatting.RED));
+        equipped = weapon;
+        ammo = weapon.supply;
     }
 
     void resupply(Weapon weapon) {
+        equipped = weapon;
         ammo = weapon.supply;
-        gunDrawn = false;
+        setItemSlot(EquipmentSlot.MAINHAND, weapon.item());
+        gunReady = false;
     }
 
-    int supply() { return ammo; }
+    int supply() {
+        if (equipped != null && equipped.firearm() && hasNativeAmmo()) return RecruitGuns.remaining(getMainHandItem());
+        return ammo;
+    }
     UUID groupId() { return group; }
     UUID recruitId() { return recruit; }
+    UUID raidTarget() { return raidTarget; }
+    boolean raider() { return raidTarget != null; }
+    Weapon weapon() { return equipped == null ? Weapon.AXE : equipped; }
+    public boolean wounded() { return entityData.get(WOUNDED); }
+    public boolean aiming() { return entityData.get(AIMING); }
+
+    boolean down(long now) {
+        if (bleedingOut || wounded() || raider()) return false;
+        woundedUntil = now + 900;
+        entityData.set(WOUNDED, true);
+        setHealth(1);
+        setTarget(null);
+        getNavigation().stop();
+        setAiming(false);
+        return true;
+    }
+
+    void stabilize() {
+        woundedUntil = 0;
+        entityData.set(WOUNDED, false);
+        setHealth(Math.max(1, getMaxHealth() * 0.30F));
+    }
+
+    private boolean hasNativeAmmo() {
+        var tag = getMainHandItem().getTag();
+        return tag != null && tag.contains("DummyAmmo");
+    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -130,7 +183,13 @@ public final class GroupRecruit extends PathfinderMob {
         tag.putInt("Skin", skin());
         tag.putInt("Palette", palette());
         tag.putInt("Emblem", emblem());
-        tag.putInt("GroupAmmo", ammo);
+        tag.putInt("GroupAmmo", supply());
+        if (equipped != null) tag.putString("GroupWeapon", equipped.name());
+        if (raidTarget != null) {
+            tag.putUUID("RaidTarget", raidTarget);
+            tag.put("RaidAnchor", net.minecraft.nbt.NbtUtils.writeBlockPos(raidAnchor));
+        }
+        tag.putLong("WoundedUntil", woundedUntil);
     }
 
     @Override
@@ -142,17 +201,36 @@ public final class GroupRecruit extends PathfinderMob {
         entityData.set(PALETTE, Math.floorMod(tag.getInt("Palette"), Palette.values().length));
         entityData.set(EMBLEM, Math.floorMod(tag.getInt("Emblem"), GroupCatalog.EMBLEM_COUNT));
         ammo = Math.max(0, tag.getInt("GroupAmmo"));
+        equipped = GroupData.read(Weapon.class, tag.getString("GroupWeapon"), null);
+        if (tag.hasUUID("RaidTarget")) {
+            raidTarget = tag.getUUID("RaidTarget");
+            raidAnchor = net.minecraft.nbt.NbtUtils.readBlockPos(tag.getCompound("RaidAnchor"));
+        }
+        woundedUntil = tag.getLong("WoundedUntil");
+        entityData.set(WOUNDED, woundedUntil > 0);
     }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            if (wounded() && Groups.revive(serverPlayer, this)) return InteractionResult.CONSUME;
             if (Groups.belongs(serverPlayer, this)) {
                 Groups.sync(serverPlayer, true);
                 Groups.greet(serverPlayer, this);
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    protected void hurtArmor(net.minecraft.world.damagesource.DamageSource source, float damage) {
+        if (damage <= 0) return;
+        int wear = Math.max(1, (int) (damage / 4));
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack piece = getItemBySlot(slot);
+            if (slot.getType() == EquipmentSlot.Type.ARMOR && piece.isDamageableItem())
+                piece.hurtAndBreak(wear, this, mob -> mob.broadcastBreakEvent(slot));
+        }
     }
 
     @Override
@@ -166,51 +244,74 @@ public final class GroupRecruit extends PathfinderMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (!(level() instanceof ServerLevel level)) return;
         if (attackDelay > 0) attackDelay--;
-        if (!(level() instanceof ServerLevel level) || (tickCount + getId()) % 5 != 0) return;
-        Group group = GroupData.get(level.getServer()).groups.get(this.group);
-        Recruit recruit = group == null ? null : group.recruits.get(this.recruit);
-        if (recruit == null || !getUUID().equals(recruit.entity)) {
-            discard();
+        var data = GroupData.get(level.getServer());
+        long now = Groups.clock(level.getServer());
+        if (wounded()) {
+            getNavigation().stop();
+            if (now >= woundedUntil) {
+                bleedingOut = true;
+                hurt(damageSources().generic(), 1000F);
+            }
             return;
         }
-        BlockPos anchor = anchor(level, group, recruit);
-        if (anchor == null || !level.isLoaded(anchor)) {
+        if (raider()) {
+            Group defending = data.groups.get(raidTarget);
+            if (defending == null || !defending.raiders.contains(getUUID()) || now >= defending.raidEnds) { discard(); return; }
+            act(level, raidAnchor, weapon(), 36, true);
+            return;
+        }
+        Group group = data.groups.get(this.group);
+        Recruit unit = group == null ? null : group.recruits.get(this.recruit);
+        if (unit == null || !getUUID().equals(unit.entity)) { discard(); return; }
+        if (equipped != unit.weapon) {
+            if (equipped == null) unit.armor.equip(this);
+            equipped = unit.weapon;
+            if (equipped.firearm()) setItemSlot(EquipmentSlot.MAINHAND, RecruitGuns.item(equipped, Math.min(ammo, equipped.supply)));
+            gunReady = false;
+        }
+        BlockPos point = anchor(level, group, unit);
+        if (point == null || !level.isLoaded(point)) {
             setTarget(null);
             getNavigation().stop();
+            setAiming(false);
             return;
         }
+        if (unit.role != Role.MEMBER && unit.point != null && unit.order == Order.HOME && unit.operation != null
+                && unit.absent == null && blockPosition().distSqr(unit.point) <= 9) GroupOperations.arrived(level, group, unit);
+        int range = unit.order == Order.CLEAR || group.alarmUntil > now ? 34 : 19;
+        boolean alliedCombat = group.alarmUntil > now || unit.order == Order.FOLLOW;
+        act(level, point, unit.weapon, range, alliedCombat);
+        if (getTarget() == null && unit.order == Order.HOME && blockPosition().distSqr(point) <= 64
+                && (tickCount + getId()) % 240 == 0
+                && level.getNearestPlayer(this, 7) instanceof net.minecraft.server.level.ServerPlayer nearby) {
+            Groups.greet(nearby, this);
+        }
+    }
 
-        int range = recruit.order == Order.CLEAR ? 17 : 12;
+    private void act(ServerLevel level, BlockPos anchor, Weapon weapon, int range, boolean alert) {
+        if (weapon.firearm() && !gunReady && !getMainHandItem().isEmpty()) {
+            RecruitGuns.draw(this, true);
+            gunReady = true;
+            attackDelay = Math.max(attackDelay, 12);
+        }
+        int reach = Math.max(range, weapon.range);
         LivingEntity target = getTarget();
-        if (!validTarget(level, target, anchor, range)) {
+        if (!validTarget(level, target, anchor, reach)) {
             setTarget(null);
-            if ((tickCount + getId()) % 20 == 0 && blockPosition().distSqr(anchor) <= 25 * 25) {
-                target = level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(range),
-                                mob -> validTarget(level, mob, anchor, range) && hasLineOfSight(mob)).stream()
+            target = null;
+            if ((tickCount + getId()) % 12 == 0 && blockPosition().distSqr(anchor) <= 50 * 50) {
+                target = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 10, reach),
+                                mob -> validTarget(level, mob, anchor, reach) && hasLineOfSight(mob)).stream()
                         .min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
                 setTarget(target);
-            } else {
-                target = null;
             }
         }
-        if (target != null) {
-            fight(level, target, recruit.weapon);
-        } else {
-            boolean following = recruit.order == Order.FOLLOW;
-            if (blockPosition().distSqr(anchor) > (following ? 13 : 4) && !getNavigation().isInProgress()) {
-                getNavigation().moveTo(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5, following ? 1.05 : 0.85);
-            } else if (recruit.order == Order.HOME && blockPosition().distSqr(anchor) < 16
-                    && (tickCount + getId()) % 100 == 0 && random.nextBoolean() && !getNavigation().isInProgress()) {
-                var step = anchor.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
-                if (level.isLoaded(step)) getNavigation().moveTo(step.getX() + 0.5, step.getY(), step.getZ() + 0.5, 0.7);
-            }
-            if (recruit.order == Order.HOME && blockPosition().distSqr(anchor) <= 8 * 8
-                    && (tickCount + getId()) % 240 == 0 && random.nextInt(3) == 0) {
-                if (level.getNearestPlayer(this, 7) instanceof net.minecraft.server.level.ServerPlayer nearby) {
-                    Groups.greet(nearby, this);
-                }
-            }
+        if (target != null) { fight(level, target, weapon); return; }
+        setAiming(false);
+        if ((tickCount + getId()) % 10 == 0 && blockPosition().distSqr(anchor) > 4 && !getNavigation().isInProgress()) {
+            getNavigation().moveTo(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5, alert ? 1.08 : 0.85);
         }
     }
 
@@ -221,67 +322,70 @@ public final class GroupRecruit extends PathfinderMob {
                     && group.members.contains(leader.getUUID())) return leader.blockPosition();
         }
         if (!level.dimension().location().equals(group.dimension)) return null;
-        if ((recruit.order == Order.POST || recruit.order == Order.CLEAR) && recruit.point != null) return recruit.point;
-        return group.headquarters;
+        if (recruit.order == Order.CLEAR && recruit.point != null) return recruit.point;
+        return GroupHeadquarters.idle(group, recruit, Groups.clock(level.getServer()));
     }
 
     private boolean validTarget(ServerLevel level, LivingEntity mob, BlockPos anchor, int range) {
-        return mob instanceof Monster && mob.isAlive() && mob.blockPosition().distSqr(anchor) <= range * range
-                && distanceToSqr(mob) < 25 * 25 && !ZoneManager.isSafe(level, mob.blockPosition());
+        return GroupDiplomacy.hostile(level, this, mob) && mob.blockPosition().distSqr(anchor) <= range * range
+                && distanceToSqr(mob) <= (range + 6) * (range + 6);
     }
 
     private void fight(ServerLevel level, LivingEntity target, Weapon weapon) {
-        getLookControl().setLookAt(target, 40.0F, 40.0F);
+        getLookControl().setLookAt(target, 35F, 35F);
+        var direction = target.getEyePosition().subtract(getEyePosition());
+        float yaw = (float) (Mth.atan2(direction.z, direction.x) * (180 / Math.PI)) - 90;
+        float pitch = (float) (-Mth.atan2(direction.y, direction.horizontalDistance()) * (180 / Math.PI));
+        setYHeadRot(Mth.approachDegrees(getYHeadRot(), yaw, 35F));
+        setYBodyRot(Mth.approachDegrees(yBodyRot, yaw, 15F));
+        setYRot(Mth.approachDegrees(getYRot(), yaw, 25F));
+        setXRot(Mth.approachDegrees(getXRot(), pitch, 35F));
         double distance = distanceToSqr(target);
         boolean visible = hasLineOfSight(target);
-        if (weapon != Weapon.AXE && ammo > 0 && visible && distance <= 17 * 17 && distance >= 7) {
+        if (weapon != Weapon.AXE && supply() > 0 && visible && distance <= weapon.range * weapon.range) {
             getNavigation().stop();
-            if (attackDelay == 0) {
-                boolean shot;
-                boolean pistol = RecruitGuns.isPistol(getMainHandItem());
-                if (pistol) {
-                    boolean alreadyDrawn = gunDrawn;
-                    shot = RecruitGuns.fire(this, target, !gunDrawn);
-                    gunDrawn = true;
-                    if (!shot && alreadyDrawn) shot = fireProjectile(level, target, true);
-                    attackDelay = shot ? 20 : 8;
+            setAiming(weapon.firearm());
+            if (attackDelay == 0 && Math.abs(Mth.wrapDegrees(getYHeadRot() - yaw)) < 9) {
+                if (weapon == Weapon.BOW) {
+                    if (fireBow(level, target)) ammo--;
+                    attackDelay = weapon.cadence;
                 } else {
-                    shot = fireProjectile(level, target, false);
-                    attackDelay = weapon == Weapon.BOW ? 32 : 38;
+                    String result = RecruitGuns.fire(this);
+                    attackDelay = "SUCCESS".equals(result) ? weapon.cadence : switch (result) {
+                        case "NOT_DRAW", "NEED_BOLT", "NO_AMMO" -> 7;
+                        case "IS_DRAWING", "IS_RELOADING", "IS_BOLTING", "COOL_DOWN" -> 4;
+                        default -> 20;
+                    };
                 }
-                if (shot) ammo--;
             }
-        } else if (visible && distance < 7) {
-            getNavigation().stop();
-            if (attackDelay == 0) {
-                swing(InteractionHand.MAIN_HAND);
-                doHurtTarget(target);
-                attackDelay = 23;
+        } else {
+            setAiming(false);
+            if (visible && distance < 7) {
+                getNavigation().stop();
+                if (attackDelay == 0) {
+                    swing(InteractionHand.MAIN_HAND);
+                    doHurtTarget(target);
+                    attackDelay = 23;
+                }
+            } else if (!getNavigation().isInProgress() || (tickCount + getId()) % 15 == 0) {
+                getNavigation().moveTo(target, 1.08);
             }
-        } else if (!getNavigation().isInProgress() || (tickCount + getId()) % 20 == 0) {
-            getNavigation().moveTo(target, 1.08);
         }
     }
 
-    private boolean fireProjectile(ServerLevel level, LivingEntity target, boolean pistol) {
-        var projectile = new Arrow(level, this);
-        var direction = target.getEyePosition().subtract(projectile.position());
-        projectile.pickup = AbstractArrow.Pickup.DISALLOWED;
-        if (pistol) {
-            projectile.setInvisible(true);
-            projectile.setBaseDamage(2.0);
-        }
-        double lead = direction.horizontalDistance() * (pistol ? 0.025 : 0.12);
-        projectile.shoot(direction.x, direction.y + lead, direction.z, pistol ? 2.7F : 1.55F, pistol ? 2.5F : 6.0F);
-        boolean spawned = level.addFreshEntity(projectile);
-        if (spawned) playSound(pistol ? SoundEvents.FIREWORK_ROCKET_BLAST : SoundEvents.SKELETON_SHOOT, 0.8F, 0.95F);
+    private void setAiming(boolean aiming) {
+        if (aiming() == aiming) return;
+        entityData.set(AIMING, aiming);
+        if (weapon().firearm()) RecruitGuns.aim(this, aiming);
+    }
+
+    private boolean fireBow(ServerLevel level, LivingEntity target) {
+        var arrow = new Arrow(level, this);
+        var direction = target.getEyePosition().subtract(arrow.position());
+        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        arrow.shoot(direction.x, direction.y + direction.horizontalDistance() * 0.12, direction.z, 1.55F, 6.0F);
+        boolean spawned = level.addFreshEntity(arrow);
+        if (spawned) playSound(SoundEvents.SKELETON_SHOOT, 0.8F, 0.95F);
         return spawned;
-    }
-
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (source.getEntity() instanceof GroupRecruit) return false;
-        if (source.getEntity() instanceof Player player && Groups.belongs(player, this)) return false;
-        return super.hurt(source, amount);
     }
 }

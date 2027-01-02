@@ -21,7 +21,13 @@ final class GroupRecruitRenderer extends HumanoidMobRenderer<GroupRecruit, Playe
             .toArray(ResourceLocation[]::new);
 
     GroupRecruitRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.45F);
+        super(context, new PlayerModel<GroupRecruit>(context.bakeLayer(ModelLayers.PLAYER), false) {
+            @Override
+            public void setupAnim(GroupRecruit mob, float swing, float amount, float age, float yaw, float pitch) {
+                rightArmPose = mob.aiming() ? HumanoidModel.ArmPose.CROSSBOW_HOLD : HumanoidModel.ArmPose.EMPTY;
+                super.setupAnim(mob, swing, amount, age, yaw, pitch);
+            }
+        }, 0.45F);
         addLayer(new RenderLayer<>(this) {
             @Override
             public void render(PoseStack pose, MultiBufferSource buffers, int light, GroupRecruit recruit, float swing,
@@ -34,6 +40,15 @@ final class GroupRecruitRenderer extends HumanoidMobRenderer<GroupRecruit, Playe
         });
         addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
+    }
+
+    @Override
+    protected void setupRotations(GroupRecruit mob, PoseStack pose, float age, float yaw, float delta) {
+        super.setupRotations(mob, pose, age, yaw, delta);
+        if (mob.wounded()) {
+            pose.translate(0, 0.22, 0);
+            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(90));
+        }
     }
 
     @Override

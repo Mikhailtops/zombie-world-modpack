@@ -60,6 +60,7 @@ public final class ZombieWorld {
         forgeBus.addListener(Groups::tick);
         forgeBus.addListener(Groups::attack);
         forgeBus.addListener(EventPriority.LOWEST, Groups::death);
+        forgeBus.addListener(EventPriority.LOWEST, Groups::drops);
         forgeBus.addListener(Groups::logout);
         forgeBus.addListener(Groups::stopping);
         forgeBus.addListener(AirstrikeManager::tick);
